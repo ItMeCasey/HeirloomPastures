@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-22
-Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project, wiki, CI and first beta are left.
+Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project is made; CI secrets, wiki, sounds and first beta are left.
 Spend: none
 
 ## Artwork
@@ -23,12 +23,12 @@ Spend: none
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)
 - [x] Gallery pictures rendered with Diorama and captured in game (w:2)
-- [ ] CurseForge project created and id recorded (w:1)
+- [x] CurseForge project created and id recorded (w:1)
 - [ ] Wiki built (w:2)
 - [ ] Wiki live (w:1)
 
 ## Testing and release
-- [ ] Shared CI installed and green (w:1)
+- [~] Shared CI installed and green (w:1)
 - [~] Recipe viewer pages in BEI, JEI and REI checked; no SMWTI or Jade info yet (w:3)
 - [~] ModJS global tested with ModJS; KubeJS helper untried, no 26.3 build (w:3)
 - [ ] First beta on CurseForge (w:1)
