@@ -15,6 +15,7 @@
 | Required dependencies | Barely Core (`barely-core`) |
 | License | MIT |
 | Source / Issues | https://github.com/ItMeCasey/HeirloomPastures and `/issues` |
+| Wiki | https://itmecasey.com/wiki/heirloompastures/ |
 
 ## Summary
 
