@@ -48,8 +48,18 @@ Detailed 32px textures on normal blocks; vanilla shapes for anything vanilla alr
 - Q: New biomes for the trees? A: No, vanilla biomes and rare ancient trees.
 - Q: Minecraft versions newer than NeoForge 26.3? A: Not asked; 26.4 exists and can be a later port.
 
+## Decided while building NeoForge 26.3 (2026-12-22)
+
+- Raw meats smelt into vanilla cooked meats; no new cooked items (those belong to the Kitchen mod).
+- Vanilla bucket milking, egg laying and shearing stay as they are; the mod's timed bottles, pails, fleeces and feathers are extra.
+- Fish breed by feeding two of a kind in water; the fishing net catches catfish, perch and tilapia.
+- Animal data is a NeoForge data attachment and coats use NeoForge's render state modifiers (Core has neither; marked `core-bypass`).
+- Young vanilla animals wear the breed coat made for their young shape; young new animals are half size.
+- Not built, for lack of art or a design: pigs finding truffles, illness, grazing, herding, contests and working dogs.
+- Recipe viewers: BEI, JEI and REI. EMI has no NeoForge 26.3 build. KubeJS has no 26.3 build; its helper script is untried.
+
 ## Compatibility (required for the first release)
 
-- [ ] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
+- [x] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
 - [ ] SMWTI or Jade, or "adds no blocks or entities"
-- [ ] ModJS global, then the KubeJS bridge and datapack JSON
+- [x] ModJS global, then the KubeJS bridge and datapack JSON

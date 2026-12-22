@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-22
-Summary: Art made and care blocks and items registered on NeoForge 26.3; animals are not in game yet.
+Summary: Animals, breeding, care blocks, produce and compatibility work on NeoForge 26.3; waiting for Casey to play it.
 Spend: none
 
 ## Artwork
@@ -11,12 +11,12 @@ Spend: none
 
 ## Foundation
 - [x] Repository, pinned scaffold and Command Center entry (w:1)
-- [~] Care blocks and items registered with art, unseen by Casey in game (w:3)
-- [ ] Animal breeds and new animal entities in game (w:5)
+- [x] Care blocks and items in game with their art (w:3)
+- [x] Animal breeds and new animal entities in game, checked in a hidden client (w:5)
 
 ## First iteration
-- [ ] Feature code (w:5)
-- [ ] Unit tests and headless self test pass locally (w:2)
+- [x] Feature code: traits, breeding, ledger, care, produce, drops, spawning, recipes, config (w:5)
+- [x] Unit tests and headless self test pass locally (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
 ## Branding and listing
@@ -27,6 +27,6 @@ Spend: none
 
 ## Testing and release
 - [ ] Shared CI installed and green (w:1)
-- [ ] Recipe viewer and in-world info integrations (w:3)
-- [ ] ModJS global and KubeJS support (w:3)
+- [~] Recipe viewer pages in BEI, JEI and REI checked; no SMWTI or Jade info yet (w:3)
+- [~] ModJS global tested with ModJS; KubeJS helper untried, no 26.3 build (w:3)
 - [ ] First beta on CurseForge (w:1)
