@@ -106,7 +106,8 @@ for key, text in {
 }.items():
     m.lang[f"ledger.{ID}.{key}"] = text
 
-for key, text in {"husbandry": "Husbandry", "every": "Every %s days", "incubate": "Hatches in %s days", "drops": "Dropped",
+for key, text in {"husbandry": "Husbandry", "every": "Every %s days", "every_one": "Every day", "incubate": "Hatches in %s days",
+                  "incubate_one": "Hatches in 1 day", "drops": "Dropped",
                   "net": "Cast into water", "manure": "Sometimes, when animals eat"}.items():
     m.lang[f"gui.{ID}.{key}"] = text
 

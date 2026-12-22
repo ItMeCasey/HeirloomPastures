@@ -1,6 +1,7 @@
 package com.itmecasey.heirloompastures.neoforge.compat;
 
 import com.itmecasey.heirloompastures.ModInfo;
+import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
 import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
@@ -12,6 +13,7 @@ import mezz.jei.api.recipe.category.IRecipeCategory;
 import mezz.jei.api.recipe.types.IRecipeType;
 import mezz.jei.api.registration.IRecipeCategoryRegistration;
 import mezz.jei.api.registration.IRecipeRegistration;
+import mezz.jei.api.runtime.IJeiRuntime;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.core.registries.BuiltInRegistries;
@@ -24,6 +26,23 @@ import net.minecraft.world.item.Item;
 public class HeirloomJeiPlugin implements IModPlugin {
     private static final IRecipeType<HusbandryPages.Page> TYPE = IRecipeType.create(HusbandryPages.CATEGORY, HusbandryPages.Page.class);
 
+    private static IJeiRuntime runtime;
+
+    /** BEI runs JEI plugins too; it has our own BEI plugin, so this one stays out of its way. */
+    private static boolean bei() {
+        return BarelyCoreMods.isLoaded("bei");
+    }
+
+    @Override
+    public void onRuntimeAvailable(IJeiRuntime jeiRuntime) {
+        runtime = jeiRuntime;
+    }
+
+    /** For the dev check: opens the husbandry pages. */
+    public static void show() {
+        runtime.getRecipesGui().showTypes(java.util.List.of(TYPE));
+    }
+
     @Override
     public Identifier getPluginUid() {
         return Identifier.fromNamespaceAndPath(ModInfo.ID, "jei");
@@ -31,12 +50,17 @@ public class HeirloomJeiPlugin implements IModPlugin {
 
     @Override
     public void registerCategories(IRecipeCategoryRegistration registration) {
+        if (bei()) {
+            return;
+        }
         registration.addRecipeCategories(new Category(registration.getJeiHelpers().getGuiHelper()));
     }
 
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
-        registration.addRecipes(TYPE, HusbandryPages.pages());
+        if (!bei()) {
+            registration.addRecipes(TYPE, HusbandryPages.pages());
+        }
     }
 
     private static final class Category implements IRecipeCategory<HusbandryPages.Page> {

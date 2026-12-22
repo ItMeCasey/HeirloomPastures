@@ -53,6 +53,9 @@ public final class HusbandryPages {
     }
 
     private static Component days(String key, double days) {
+        if (days == 1) {
+            return Component.translatable("gui.heirloompastures." + key + "_one");
+        }
         return Component.translatable("gui.heirloompastures." + key, new DecimalFormat("0.##").format(days));
     }
 

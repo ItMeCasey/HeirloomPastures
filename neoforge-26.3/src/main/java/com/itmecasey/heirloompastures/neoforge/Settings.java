@@ -53,6 +53,7 @@ public final class Settings {
     public static Supplier<Double> netCatchChance;
     public static Supplier<Integer> championStars;
     public static Supplier<Double> spawnRate;
+    public static Supplier<Boolean> arcEffects;
 
     /** Food values are read while items are built, before any world, so they live in their own local file. */
     private static final Map<String, Supplier<Integer>> HUNGER = new LinkedHashMap<>();
@@ -107,6 +108,7 @@ public final class Settings {
         clipDays = b.comment("Days trimmed hooves last").define("clipDays", 7.0, 0.01, 100.0);
         b.pop();
         b.push("blocks");
+        arcEffects = b.comment("Use Arc Effects for particles when it is installed").define("arcEffects", true);
         troughCapacity = b.comment("Feeds a trough holds").define("troughCapacity", 16, 1, 64);
         troughRange = b.comment("How far a trough and nesting box reach, in blocks").define("troughRange", 6, 1, 16);
         waterDays = b.comment("Days a filled water trough lasts").define("waterDays", 3.0, 0.01, 100.0);

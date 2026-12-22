@@ -20,6 +20,8 @@ import net.minecraft.world.Difficulty;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntitySpawnReason;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
@@ -70,6 +72,10 @@ public final class Tour {
             return;
         }
         ticks++;
+        if ("viewer".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            viewer(mc);
+            return;
+        }
         if (step == 0) {
             if (ticks > 60 && mc.gui.screen() == null) {
                 y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
@@ -105,6 +111,36 @@ public final class Tour {
                     }
                 });
             }
+            next();
+        }
+    }
+
+    /** Opens the husbandry pages in whichever recipe viewer the run has, takes one picture and quits. */
+    private static void viewer(Minecraft mc) {
+        if (step == 0 && ticks > 100 && mc.gui.screen() == null) {
+            // BEI draws its pages over a container screen
+            mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            var mods = net.neoforged.fml.ModList.get();
+            try {
+                if (mods.isLoaded("bei")) {
+                    ItemStack cow = new ItemStack(Items.COW_SPAWN_EGG);
+                    Class.forName("com.itmecasey.bei.client.ViewerFacade").getMethod("showRecipes", ItemStack.class, boolean.class)
+                            .invoke(null, cow, true);
+                } else {
+                    String plugin = mods.isLoaded("roughlyenoughitems") ? "HeirloomReiPlugin" : "HeirloomJeiPlugin";
+                    Class.forName("com.itmecasey.heirloompastures.neoforge.compat." + plugin).getMethod("show").invoke(null);
+                }
+            } catch (ReflectiveOperationException e) {
+                e.printStackTrace();
+                System.out.println("PASTURES-TOUR viewer failed " + e);
+            }
+            next();
+        } else if (step == 1 && ticks > 40) {
+            shot(mc, "viewer");
+            next();
+        } else if (step == 2 && ticks > 4) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
             next();
         }
     }

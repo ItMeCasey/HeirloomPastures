@@ -31,6 +31,11 @@ import net.minecraft.world.item.ItemStack;
 public class HeirloomReiPlugin implements REIClientPlugin {
     private static final CategoryIdentifier<PageDisplay> ID = CategoryIdentifier.of(HusbandryPages.CATEGORY);
 
+    /** For the dev check: opens the husbandry pages. */
+    public static void show() {
+        me.shedaniel.rei.api.client.view.ViewSearchBuilder.builder().addCategory(ID).open();
+    }
+
     @Override
     public void registerCategories(CategoryRegistry registry) {
         registry.add(new Category());

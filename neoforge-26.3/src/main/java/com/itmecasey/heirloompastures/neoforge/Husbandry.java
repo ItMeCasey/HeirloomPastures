@@ -500,8 +500,7 @@ public final class Husbandry {
     }
 
     private static void hearts(Entity entity) {
-        ((ServerLevel) entity.level()).sendParticles(net.minecraft.core.particles.ParticleTypes.HAPPY_VILLAGER,
-                entity.getX(), entity.getY() + entity.getBbHeight(), entity.getZ(), 5, 0.3, 0.2, 0.3, 0.0);
+        Visuals.cheer((ServerLevel) entity.level(), entity);
     }
 
     // --- breeding

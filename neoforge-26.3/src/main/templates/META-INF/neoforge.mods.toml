@@ -43,3 +43,31 @@ config="heirloompastures.mixins.json"
     versionRange="[2026.12.12,)"
     ordering="BEFORE"
     side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="arceffects"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="bei"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="jei"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"
+
+[[dependencies.${mod_id}]]
+    modId="roughlyenoughitems"
+    type="optional"
+    versionRange="[0,)"
+    ordering="NONE"
+    side="BOTH"

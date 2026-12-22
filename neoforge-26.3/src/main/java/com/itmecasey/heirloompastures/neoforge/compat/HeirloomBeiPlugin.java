@@ -42,7 +42,7 @@ public class HeirloomBeiPlugin implements IBeiPlugin {
         @Override
         public void paint(GuiGraphicsExtractor g, CustomRecipe recipe, int mouseX, int mouseY) {
             if (recipe.data() instanceof HusbandryPages.Page page) {
-                g.text(Minecraft.getInstance().font, page.note(), 2, HusbandryPages.NOTE_Y, 0xFF404040, false);
+                g.text(Minecraft.getInstance().font, page.note(), 2, HusbandryPages.NOTE_Y, 0xFF909090, false);
             }
         }
     }
