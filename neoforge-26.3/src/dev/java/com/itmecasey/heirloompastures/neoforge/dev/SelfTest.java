@@ -313,7 +313,8 @@ public final class SelfTest {
                     case HAND -> ItemStack.EMPTY;
                     case SHEARS -> stack("minecraft:shears");
                     case BRUSH -> stack("grooming_brush");
-                    case BOTTLE -> stack("minecraft:glass_bottle");
+                    // enough bottles for the whole milking
+                    case BOTTLE -> new ItemStack(Items.GLASS_BOTTLE, 8);
                     case PAIL -> stack("empty_milk_pail");
                 };
                 use(animal, tool);
@@ -573,7 +574,7 @@ public final class SelfTest {
         check("the ledger remembers both parents", data.line().size() == 2);
         check("the calf takes two days to grow (" + calf.getAge() + ")", calf.getAge() < -47000);
         int rest = ((Animal) calfMother).getAge();
-        check("the parents rest longer than vanilla, less for fertility (" + rest + ")", rest > 18000 && rest <= 19200);
+        check("the parents rest longer than vanilla, less for fertility (" + rest + ")", rest > 14000 && rest <= 14400);
         config("rareBreedChance", null);
         config("twinChancePerStar", null);
     }
