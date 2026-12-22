@@ -294,9 +294,9 @@ public final class Husbandry {
             count += count(entity, data, kind, kind == Species.Kind.MILK && nearStool(entity));
             data = data.withGiven(kind, entity.level().getGameTime());
         }
-        // a pail holds the whole milking in one
+        // a pail holds the whole fresh milking in one; bottles already waiting stay for bottles
         ItemStack stack = new ItemStack(item(id), produce.tool() == Species.Tool.PAIL ? 1 : count);
-        set(entity, bottled(kind) ? data.withLeft(0) : data);
+        set(entity, bottled(kind) && produce.tool() != Species.Tool.PAIL ? data.withLeft(0) : data);
         if (kind == Species.Kind.EGG) {
             stack.set(Pastures.HATCH.get(), new Hatch(species.id(), data.breed(), data.traits()));
         }
