@@ -15,12 +15,12 @@ Vanilla animals gain breeds and traits, ten new animals join them, and good care
 
 ![Features](https://raw.githubusercontent.com/ItMeCasey/HeirloomPastures/main/branding/banners/h_features.png)
 
-- **Traits:** Size, Yield, Fertility and Temperament, one to five stars, passed on to the young with a chance to improve.
+- **Traits:** Size, Yield, Fertility and Temperament, one to five stars, passed on to the young, who sometimes come out a star better and, less often, a star worse.
 - **Lineage ledger:** an animal's breed, traits, state and ancestors.
-- **Care:** fed, happy animals give more and better. Neglect stops production and never kills.
+- **Care:** fed, happy animals give more and better. An unfed animal stops giving the mod's own produce until it eats; vanilla milking, shearing and egg laying carry on, and neglect never kills.
 - **Care blocks:** feed and water troughs, nesting box, incubator, milking stool, lead post, salt lick and animal crate.
 - **Produce by hand:** milk, eggs, fleece, feathers, silk, antlers and honey that takes after the flowers around the bee.
-- **Fishing net** for catfish, perch and tilapia.
+- **Fishing net** for pond fish, including catfish, perch and tilapia, and now and then a crayfish or snail.
 
 ![Settings](https://raw.githubusercontent.com/ItMeCasey/HeirloomPastures/main/branding/banners/h_settings.png)
 

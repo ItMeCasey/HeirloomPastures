@@ -101,6 +101,7 @@ public final class SelfTest {
                 ((CareBlockEntity) level.getBlockEntity(INCUBATOR)).work();
                 check("the incubator hatches a duckling", level.getEntities((Entity) null, new AABB(INCUBATOR).inflate(3),
                         e -> e instanceof Animal animal && animal.isBaby() && Husbandry.species(e) == Species.DUCK).size() == 1);
+                check("a script hears of the hatchling " + BORN, BORN.equals(List.of("duck")));
                 reset();
                 System.out.println("SELFTEST DONE failures=" + failures);
                 server.halt(false);
@@ -295,6 +296,7 @@ public final class SelfTest {
         bottles.setCount(8);
         use(cow, bottles);
         check("beside a milking stool she gives one more", has("heirloompastures:cow_milk_bottle") == 4);
+        bottles();
         config("stoolExtraChance", null);
 
         for (Species species : Species.values()) {
@@ -331,6 +333,69 @@ public final class SelfTest {
         check("honey and raw meat are food", honey.has(net.minecraft.core.component.DataComponents.FOOD)
                 && stack("raw_venison").has(net.minecraft.core.component.DataComponents.FOOD));
         config("happyExtraChance", null);
+        orchardHoney(bee);
+        for (var milky : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM)
+                .getTagOrEmpty(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
+                        Identifier.parse("c:drinks/milk")))) {
+            ItemStack drink = new ItemStack(milky);
+            check(BuiltInRegistries.ITEM.getKey(drink.getItem()) + " in the milk drinks tag can be drunk",
+                    drink.has(net.minecraft.core.component.DataComponents.CONSUMABLE));
+        }
+    }
+
+    /** Milk that finds no empty bottle waits in the animal; a stool is beside her and always gives its extra one. */
+    private static void bottles() {
+        config("stoolExtraChance", 1.0);
+        Entity cow = SPAWNED.get("cattle");
+        cow.setData(Pastures.DATA.get(), Husbandry.data(cow).withGiven(Species.Kind.MILK, level.getGameTime() - 24001));
+        List<Object> counts = new ArrayList<>();
+        com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.startupScripts().on("collect", info -> counts.add(info.get("count")));
+        empty();
+        use(cow, stack("minecraft:glass_bottle"));
+        check("one empty bottle takes one of 4 and the rest waits (" + Husbandry.data(cow).left() + ")",
+                has("heirloompastures:cow_milk_bottle") == 1 && Husbandry.data(cow).left() == 3);
+        check("a pail does not take the waiting bottles", !use(cow, stack("empty_milk_pail")));
+        empty();
+        ItemStack two = stack("minecraft:glass_bottle");
+        two.setCount(2);
+        use(cow, two);
+        check("two more bottles take two", has("heirloompastures:cow_milk_bottle") == 2 && Husbandry.data(cow).left() == 1);
+        cow.setData(Pastures.DATA.get(), Husbandry.data(cow).withGiven(Species.Kind.MILK, level.getGameTime() - 24001));
+        empty();
+        ItemStack eight = stack("minecraft:glass_bottle");
+        eight.setCount(8);
+        use(cow, eight);
+        check("the next milking adds to what waited", has("heirloompastures:cow_milk_bottle") == 5 && Husbandry.data(cow).left() == 0
+                && !use(cow, stack("minecraft:glass_bottle")));
+        check("scripts hear what was handed over " + counts, counts.equals(List.of(1, 2, 5)));
+        com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.startupScripts();
+    }
+
+    /** The tag names Orchards' own fruit blocks; with Orchards installed a bee beside one gives orchard honey. */
+    private static void orchardHoney(Entity bee) {
+        String json;
+        try (var in = SelfTest.class.getResourceAsStream("/data/heirloompastures/tags/block/honey/orchard.json")) {
+            json = new String(in.readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
+        }
+        check("orchard honey lists every apple and cherry", List.of("apple_crab", "apple_green", "apple_red", "apple_russet",
+                "apple_yellow", "sour_cherry", "sweet_cherry").stream().allMatch(f -> json.contains("heirloomorchards:hanging_" + f + "\"")));
+        BlockPos beside = bee.blockPosition().offset(2, 0, 0);
+        level.setBlock(beside, Blocks.AIR.defaultBlockState(), 2);
+        for (String fruit : new String[] {"apple_red", "sweet_cherry"}) {
+            var block = BuiltInRegistries.BLOCK.getOptional(Identifier.parse("heirloomorchards:hanging_" + fruit));
+            if (block.isEmpty()) {
+                System.out.println("SELFTEST SKIP orchard honey by " + fruit + ": Orchards is not installed");
+                continue;
+            }
+            level.setBlock(beside, block.get().defaultBlockState(), 2 | 16);
+            set(bee, 0, Traits.WILD);
+            empty();
+            use(bee, stack("minecraft:glass_bottle"));
+            check("a bee by " + fruit + " gives orchard honey", has("heirloompastures:orchard_honey") > 0);
+            level.setBlock(beside, Blocks.AIR.defaultBlockState(), 2);
+        }
     }
 
     private static BlockState block(String id) {
@@ -448,7 +513,14 @@ public final class SelfTest {
     private static Entity fishB;
 
     private static void scripts() {
-        var api = com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.API;
+        List<Object> reloaded = new ArrayList<>();
+        for (int load = 0; load < 3; load++) {
+            com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.serverScripts().on("born", info -> reloaded.add("server"));
+        }
+        com.itmecasey.heirloompastures.neoforge.script.ScriptApi.fire("born", Map.of());
+        check("a script reload drops the old listeners " + reloaded, reloaded.size() == 1);
+        com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.serverScripts();
+        var api = com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.startupScripts();
         Entity pig = SPAWNED.get("pig");
         check("a script reads and sets an animal", api.setBreed(pig, "tamworth") && "tamworth".equals(api.breed(pig))
                 && api.setTraits(pig, 5, 4, 3, 2) && api.traits(pig).get("size") == 5 && api.feed(pig) && !api.hungry(pig));
@@ -457,12 +529,17 @@ public final class SelfTest {
         set(goat, 1, Traits.WILD);
         fed(goat);
         List<Object> heard = new ArrayList<>();
+        api.on("born", info -> BORN.add(info.get("species")));
         api.on("collect", info -> heard.add(info.get("item")));
         use(goat, stack("minecraft:glass_bottle"));
         check("a script hears what an animal gives " + heard, heard.contains("heirloompastures:goat_milk_bottle"));
     }
 
+    /** Species of every birth scripts heard of. */
+    private static final List<Object> BORN = new ArrayList<>();
+
     private static void breedStart() {
+        BORN.clear();
         List<Entity> released = level.getEntities((Entity) null, new AABB(releasedAt).inflate(1.5), e -> Husbandry.species(e) == Species.DEER);
         check("and lets it out with its breed", released.size() == 1 && Husbandry.data(released.get(0)).breed() == 3
                 && Husbandry.data(released.get(0)).champion());
@@ -471,23 +548,28 @@ public final class SelfTest {
         use(fishA, stack("animal_feed"));
         List<Entity> fish = level.getEntities((Entity) null, new AABB(fishA.blockPosition()).inflate(3), e -> e.getType() == fishA.getType());
         check("two fed fish have young (" + fish.size() + ")", fish.size() == 3);
+        check("a script hears of a fish born " + BORN, BORN.equals(List.of("trout")));
+        BORN.clear();
 
         config("rareBreedChance", 0.0);
-        config("twinChancePerStar", 0.0);
+        // five fertility stars make twins certain
+        config("twinChancePerStar", 0.25);
         calfMother = spawn("minecraft:cow", 40, 18);
         calfFather = spawn("minecraft:cow", 41, 18);
-        set(calfMother, 1, new Traits(5, 5, 3, 5));
-        set(calfFather, 1, new Traits(5, 5, 3, 5));
+        set(calfMother, 1, new Traits(5, 5, 5, 5));
+        set(calfFather, 1, new Traits(5, 5, 5, 5));
         ((Animal) calfMother).spawnChildFromBreeding(level, (Animal) calfFather);
     }
 
     private static void breedCheck() {
         List<Entity> calves = level.getEntities((Entity) null, new AABB(calfMother.blockPosition()).inflate(3),
                 e -> e instanceof Animal animal && animal.isBaby());
-        check("cattle breed a calf", calves.size() == 1);
+        check("cattle breed a calf and its twin (" + calves.size() + ")", calves.size() == 2);
+        check("a script hears of both " + BORN, BORN.equals(List.of("cattle", "cattle")));
+        BORN.clear();
         Animal calf = (Animal) calves.get(0);
         AnimalData data = Husbandry.data(calf);
-        check("the calf takes its parents' breed and traits " + data.traits(), data.breed() == 1 && data.traits().total() >= 14);
+        check("the calf takes its parents' breed and traits " + data.traits(), data.breed() == 1 && data.traits().total() >= 16);
         check("the ledger remembers both parents", data.line().size() == 2);
         check("the calf takes two days to grow (" + calf.getAge() + ")", calf.getAge() < -47000);
         int rest = ((Animal) calfMother).getAge();

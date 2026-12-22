@@ -4,7 +4,23 @@
   "minecraft:flowering_azalea",
   "minecraft:flowering_azalea_leaves",
   {
-   "id": "heirloomorchards:hanging_apple",
+   "id": "heirloomorchards:hanging_apple_crab",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_apple_green",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_apple_red",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_apple_russet",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_apple_yellow",
    "required": false
   },
   {
@@ -24,7 +40,11 @@
    "required": false
   },
   {
-   "id": "heirloomorchards:hanging_cherry",
+   "id": "heirloomorchards:hanging_sour_cherry",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_sweet_cherry",
    "required": false
   },
   {

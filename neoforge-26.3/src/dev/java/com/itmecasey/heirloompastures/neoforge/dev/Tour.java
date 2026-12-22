@@ -80,6 +80,10 @@ public final class Tour {
             names(mc);
             return;
         }
+        if ("ledger".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            ledger(mc);
+            return;
+        }
         if (step == 0) {
             if (ticks > 60 && mc.gui.screen() == null) {
                 y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
@@ -143,6 +147,38 @@ public final class Tour {
             shot(mc, "viewer");
             next();
         } else if (step == 2 && ticks > 4) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            next();
+        }
+    }
+
+    /** The ledger of an animal with three generations behind it, at the top and scrolled to the end, then quits. */
+    private static void ledger(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (step == 0 && ticks > 60 && mc.gui.screen() == null) {
+            y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            server.execute(() -> {
+                Entity deer = spawn(server.overworld(), "heirloompastures:deer", 0.5, 4.5, 3);
+                AnimalData data = deer.getData(Pastures.DATA.get());
+                for (int generation = 0; generation < 3; generation++) {
+                    data = AnimalData.child(data, data, 3, data.traits(), 3);
+                }
+                var page = Ledger.page(deer, data);
+                System.out.println("PASTURES-TOUR ledger lines " + page.lines().size());
+                mc.execute(() -> Ledger.show.accept(page));
+            });
+            next();
+        } else if (step == 1 && ticks > 30) {
+            shot(mc, "ledger_top");
+            next();
+        } else if (step == 2 && ticks > 4) {
+            mc.gui.screen().mouseScrolled(mc.gui.screen().width / 2.0, mc.gui.screen().height / 2.0, 0, -100);
+            next();
+        } else if (step == 3 && ticks > 30) {
+            shot(mc, "ledger_end");
+            next();
+        } else if (step == 4 && ticks > 4) {
             System.out.println("PASTURES-TOUR DONE");
             mc.stop();
             next();

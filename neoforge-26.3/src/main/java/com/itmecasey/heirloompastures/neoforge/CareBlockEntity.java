@@ -167,6 +167,7 @@ public final class CareBlockEntity extends BlockEntity {
                         if (produce.kind() == Species.Kind.EGG && eggs() < Settings.nestCapacity.get()
                                 && Husbandry.ready(entity, Husbandry.data(entity), produce.kind())) {
                             ItemStack laid = Husbandry.collect(entity, produce);
+                            Husbandry.collected(entity, produce.kind(), laid.getItem(), laid.getCount());
                             for (int i = 0; i < laid.getCount(); i++) {
                                 addEgg(laid, Settings.nestCapacity.get());
                             }
@@ -210,7 +211,9 @@ public final class CareBlockEntity extends BlockEntity {
         AnimalData parent = AnimalData.of(hatch.breed(), hatch.traits());
         Husbandry.set(young, Husbandry.offspring(parent, parent, random));
         Husbandry.plainCoat(young);
-        level.addFreshEntity(young);
+        if (level.addFreshEntity(young)) {
+            Husbandry.born(young);
+        }
         level.playSound(null, worldPosition, SoundEvents.TURTLE_EGG_HATCH, SoundSource.BLOCKS, 1.0F, 1.0F);
         return true;
     }

@@ -11,12 +11,11 @@ import java.util.logging.Logger;
 
 /**
  * The optional script bridges, both without a compile-time dependency. ModJS gets a {@code HeirloomPastures} global in server and
- * startup scripts; KubeJS, where installed, gets a helper script that puts the same API in {@code global.HeirloomPastures}.
+ * startup scripts; KubeJS, where installed, gets helper scripts that put the same API in {@code global.HeirloomPastures}.
  */
 public final class ScriptBridges {
     private static final Logger LOG = Logger.getLogger("heirloompastures");
-    /** The object KubeJS scripts load. */
-    public static final ScriptApi API = new ScriptApi("kubejs");
+    private static final ScriptApi KUBEJS = new ScriptApi("kubejs");
 
     private ScriptBridges() {
     }
@@ -64,18 +63,41 @@ public final class ScriptBridges {
         }
     }
 
+    /** Called by the KubeJS startup helper each time startup scripts load: the listeners of the last load go. */
+    public static ScriptApi startupScripts() {
+        ScriptApi.clear("kubejs");
+        return KUBEJS;
+    }
+
+    /** Called by the KubeJS server helper each time server scripts load, ahead of the others: their old listeners go. */
+    public static ScriptApi serverScripts() {
+        ScriptApi.clear("kubejs-server");
+        return new ScriptApi("kubejs-server");
+    }
+
     static void kubeJs(Path gameDir) {
         try {
             Class.forName("dev.latvian.mods.kubejs.KubeJS", false, ScriptBridges.class.getClassLoader());
         } catch (ClassNotFoundException | LinkageError e) {
             return;
         }
-        Path file = gameDir.resolve("kubejs").resolve("startup_scripts").resolve("heirloompastures.js");
+        writeHelpers(gameDir);
+    }
+
+    static void writeHelpers(Path gameDir) {
+        helper(gameDir, "startup_scripts", "startupScripts");
+        helper(gameDir, "server_scripts", "serverScripts");
+    }
+
+    private static void helper(Path gameDir, String folder, String method) {
+        Path file = gameDir.resolve("kubejs").resolve(folder).resolve("heirloompastures.js");
         try {
             if (!Files.exists(file)) {
                 Files.createDirectories(file.getParent());
-                Files.writeString(file, "// Written by Heirloom Pastures. Existing files are never overwritten.\n"
-                        + "global.HeirloomPastures = Java.loadClass('" + ScriptBridges.class.getName() + "').API\n", StandardCharsets.UTF_8);
+                // the priority makes it load before the scripts that add listeners
+                Files.writeString(file, "// priority: 1000000\n// Written by Heirloom Pastures. Existing files are never overwritten.\n"
+                        + "global.HeirloomPastures = Java.loadClass('" + ScriptBridges.class.getName() + "')." + method + "()\n",
+                        StandardCharsets.UTF_8);
             }
         } catch (IOException e) {
             LOG.warning("Heirloom Pastures: could not write the KubeJS helper script: " + e);

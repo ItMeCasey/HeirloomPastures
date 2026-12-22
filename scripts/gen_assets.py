@@ -161,12 +161,13 @@ FISH = [P + f"raw_{n}" for n in ("carp", "catfish", "perch", "tilapia", "trout",
 tag("item", "minecraft:meat", MEATS)
 tag("item", "c:foods/raw_meat", MEATS)
 tag("item", "c:foods/raw_fish", FISH)
-MILKS = [P + f"{n}_milk_bottle" for n in ("cow", "goat", "sheep", "buffalo")] + [P + "milk_pail"]
+MILKS = [P + f"{n}_milk_bottle" for n in ("cow", "goat", "sheep", "buffalo")]
 tag("item", "c:drinks/milk", MILKS)
 tag("item", "c:feathers", [P + "duck_feather", P + "turkey_feather"])
 for kind, values in {
     "orchard": ["minecraft:cherry_leaves", "minecraft:flowering_azalea", "minecraft:flowering_azalea_leaves"]
-               + [optional(f"heirloomorchards:hanging_{f}") for f in ("apple", "pear", "plum", "peach", "apricot", "cherry", "orange", "lemon")],
+               + [optional(f"heirloomorchards:hanging_{f}") for f in ("apple_crab", "apple_green", "apple_red", "apple_russet", "apple_yellow", "pear", "plum",
+                                                                "peach", "apricot", "sour_cherry", "sweet_cherry", "orange", "lemon")],
     "lavender": ["minecraft:lilac", "minecraft:allium"],
     "clover": ["minecraft:azure_bluet", "minecraft:pink_petals", "minecraft:wildflowers"],
     "buckwheat": ["minecraft:oxeye_daisy", "minecraft:cornflower"],

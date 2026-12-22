@@ -2,7 +2,6 @@ package com.itmecasey.heirloompastures.neoforge;
 
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import com.itmecasey.heirloompastures.ModInfo;
-import com.itmecasey.heirloompastures.neoforge.script.ScriptApi;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.component.DataComponents;
@@ -72,9 +71,7 @@ public final class Events {
         Husbandry.set(child, Husbandry.offspring(a, b, child.level().getRandom()));
         Husbandry.plainCoat(child);
         BORN.add(new Born(child, event.getParentA(), event.getParentB()));
-        AnimalData born = Husbandry.data(child);
-        Species species = Husbandry.species(child);
-        ScriptApi.fire("born", java.util.Map.of("species", species.id(), "breed", species.breed(born.breed()), "animal", child));
+        Husbandry.born(child);
     }
 
     /** Runs the tick after a birth, once vanilla has set its own ages: young grow slower and parents rest longer. */
@@ -104,7 +101,9 @@ public final class Events {
                     twin.setAge(grow);
                     Husbandry.set(twin, Husbandry.offspring(first, Husbandry.data(birth.second), level.getRandom()));
                     Husbandry.plainCoat(twin);
-                    level.addFreshEntity(twin);
+                    if (level.addFreshEntity(twin)) {
+                        Husbandry.born(twin);
+                    }
                 }
             }
         }

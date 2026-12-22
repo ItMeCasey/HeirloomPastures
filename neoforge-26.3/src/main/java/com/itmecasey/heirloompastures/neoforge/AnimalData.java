@@ -13,9 +13,10 @@ import net.minecraft.network.codec.StreamCodec;
 /**
  * What the mod knows about one animal: its breed and traits, when it was last fed, groomed and trimmed, when it last gave each
  * thing, and its ancestors. Game times are in ticks; -1 means never.
+ * {@code left} counts the bottles of milk or honey still waiting for an empty bottle.
  */
 public record AnimalData(int breed, Traits traits, long fed, long groomed, long clipped, Map<String, Long> given,
-        List<Ancestor> line, boolean champion) {
+        List<Ancestor> line, boolean champion, int left) {
     /** A forebear. {@code path} is one letter per generation back: "a" or "b" for the first or second parent. */
     public record Ancestor(String path, int breed, Traits traits) {
         static final Codec<Ancestor> CODEC = RecordCodecBuilder.create(i -> i.group(
@@ -32,41 +33,46 @@ public record AnimalData(int breed, Traits traits, long fed, long groomed, long 
             Codec.LONG.optionalFieldOf("clipped", -1L).forGetter(AnimalData::clipped),
             Codec.unboundedMap(Codec.STRING, Codec.LONG).optionalFieldOf("given", Map.of()).forGetter(AnimalData::given),
             Ancestor.CODEC.listOf().optionalFieldOf("line", List.of()).forGetter(AnimalData::line),
-            Codec.BOOL.optionalFieldOf("champion", false).forGetter(AnimalData::champion)).apply(i, AnimalData::new));
+            Codec.BOOL.optionalFieldOf("champion", false).forGetter(AnimalData::champion),
+            Codec.INT.optionalFieldOf("left", 0).forGetter(AnimalData::left)).apply(i, AnimalData::new));
     public static final StreamCodec<ByteBuf, AnimalData> STREAM_CODEC = ByteBufCodecs.fromCodec(CODEC);
 
     public static AnimalData of(int breed, Traits traits) {
-        return new AnimalData(breed, traits, -1, -1, -1, Map.of(), List.of(), false);
+        return new AnimalData(breed, traits, -1, -1, -1, Map.of(), List.of(), false, 0);
     }
 
     public AnimalData withFed(long time) {
-        return new AnimalData(breed, traits, time, groomed, clipped, given, line, champion);
+        return new AnimalData(breed, traits, time, groomed, clipped, given, line, champion, left);
     }
 
     public AnimalData withGroomed(long time) {
-        return new AnimalData(breed, traits, fed, time, clipped, given, line, champion);
+        return new AnimalData(breed, traits, fed, time, clipped, given, line, champion, left);
     }
 
     public AnimalData withClipped(long time) {
-        return new AnimalData(breed, traits, fed, groomed, time, given, line, champion);
+        return new AnimalData(breed, traits, fed, groomed, time, given, line, champion, left);
     }
 
     public AnimalData withGiven(Species.Kind kind, long time) {
         Map<String, Long> map = new HashMap<>(given);
         map.put(kind.name(), time);
-        return new AnimalData(breed, traits, fed, groomed, clipped, map, line, champion);
+        return new AnimalData(breed, traits, fed, groomed, clipped, map, line, champion, left);
     }
 
     public AnimalData withBreed(int index) {
-        return new AnimalData(index, traits, fed, groomed, clipped, given, line, champion);
+        return new AnimalData(index, traits, fed, groomed, clipped, given, line, champion, left);
     }
 
     public AnimalData withTraits(Traits stars) {
-        return new AnimalData(breed, stars, fed, groomed, clipped, given, line, champion);
+        return new AnimalData(breed, stars, fed, groomed, clipped, given, line, champion, left);
     }
 
     public AnimalData asChampion() {
-        return new AnimalData(breed, traits, fed, groomed, clipped, given, line, true);
+        return new AnimalData(breed, traits, fed, groomed, clipped, given, line, true, left);
+    }
+
+    public AnimalData withLeft(int bottles) {
+        return new AnimalData(breed, traits, fed, groomed, clipped, given, line, champion, bottles);
     }
 
     public long given(Species.Kind kind) {
@@ -78,7 +84,7 @@ public record AnimalData(int breed, Traits traits, long fed, long groomed, long 
         List<Ancestor> line = new ArrayList<>();
         addParent(line, "a", a, depth);
         addParent(line, "b", b, depth);
-        return new AnimalData(breed, traits, -1, -1, -1, Map.of(), line, false);
+        return new AnimalData(breed, traits, -1, -1, -1, Map.of(), line, false, 0);
     }
 
     private static void addParent(List<Ancestor> line, String path, AnimalData parent, int depth) {

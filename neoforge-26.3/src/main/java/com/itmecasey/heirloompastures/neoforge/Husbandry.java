@@ -187,7 +187,16 @@ public final class Husbandry {
 
     // --- produce
 
+    private static boolean bottled(Species.Kind kind) {
+        return kind == Species.Kind.MILK || kind == Species.Kind.HONEY;
+    }
+
+    /** True when there is something to collect: it has refilled, or bottles of it are still waiting. */
     public static boolean ready(Entity entity, AnimalData data, Species.Kind kind) {
+        return bottled(kind) && data.left() > 0 || refilled(entity, data, kind);
+    }
+
+    private static boolean refilled(Entity entity, AnimalData data, Species.Kind kind) {
         long last = data.given(kind);
         return !hungry(entity, data) && (last < 0 || entity.level().getGameTime() - last >= Settings.refillTicks(kind));
     }
@@ -270,22 +279,41 @@ public final class Husbandry {
         return false;
     }
 
-    /** The stack one collection gives. Marks the animal as having given it. */
+    /**
+     * The stack one collection gives: a new yield once it has refilled, plus any bottles still waiting. Marks the animal as
+     * having given it; the caller reports it to scripts with what it actually handed over.
+     */
     static ItemStack collect(Entity entity, Species.Produce produce) {
         AnimalData data = data(entity);
         Species species = species(entity);
+        Species.Kind kind = produce.kind();
         String id = species == Species.BEE ? honey(entity) : produce.item(data.breed());
         int grade = grade(entity, data);
-        int count = count(entity, data, produce.kind(), produce.kind() == Species.Kind.MILK && nearStool(entity));
+        int count = bottled(kind) ? data.left() : 0;
+        if (refilled(entity, data, kind)) {
+            count += count(entity, data, kind, kind == Species.Kind.MILK && nearStool(entity));
+            data = data.withGiven(kind, entity.level().getGameTime());
+        }
         // a pail holds the whole milking in one
         ItemStack stack = new ItemStack(item(id), produce.tool() == Species.Tool.PAIL ? 1 : count);
-        set(entity, data.withGiven(produce.kind(), entity.level().getGameTime()));
-        if (produce.kind() == Species.Kind.EGG) {
+        set(entity, bottled(kind) ? data.withLeft(0) : data);
+        if (kind == Species.Kind.EGG) {
             stack.set(Pastures.HATCH.get(), new Hatch(species.id(), data.breed(), data.traits()));
         }
-        ScriptApi.fire("collect", java.util.Map.of("species", species.id(), "kind", produce.kind().name().toLowerCase(java.util.Locale.ROOT),
-                "item", id, "count", stack.getCount(), "animal", entity));
         return graded(stack, grade);
+    }
+
+    /** Tells scripts what an animal has just given. */
+    static void collected(Entity entity, Species.Kind kind, Item item, int count) {
+        ScriptApi.fire("collect", java.util.Map.of("species", species(entity).id(), "kind", kind.name().toLowerCase(java.util.Locale.ROOT),
+                "item", BuiltInRegistries.ITEM.getKey(item).toString(), "count", count, "animal", entity));
+    }
+
+    /** Tells scripts about a young animal: bred, a twin, hatched or a fish. */
+    static void born(Entity young) {
+        AnimalData data = data(young);
+        Species species = species(young);
+        ScriptApi.fire("born", java.util.Map.of("species", species.id(), "breed", species.breed(data.breed()), "animal", young));
     }
 
     private static Species.Tool tool(ItemStack held) {
@@ -452,7 +480,7 @@ public final class Husbandry {
             for (Species.Produce produce : species.produce()) {
                 if (produce.tool() == Species.Tool.BRUSH && ready(target, data, produce.kind())) {
                     if (server) {
-                        give(player, collect(target, produce));
+                        hand(player, target, produce);
                     }
                 }
             }
@@ -464,37 +492,50 @@ public final class Husbandry {
             return true;
         }
         for (Species.Produce produce : species.produce()) {
-            if (produce.tool() != tool || produce.item(data.breed()).isEmpty() || !ready(target, data, produce.kind())) {
+            // a pail takes a fresh milking only; bottles still waiting go into bottles
+            if (produce.tool() != tool || produce.item(data.breed()).isEmpty()
+                    || !(tool == Species.Tool.PAIL ? refilled(target, data, produce.kind()) : ready(target, data, produce.kind()))) {
                 continue;
             }
             if (produce.tool() == Species.Tool.SHEARS && target instanceof Sheep sheep) {
                 // the breed's fiber comes with vanilla's wool; vanilla still does the shearing
                 if (sheep.readyForShearing() && server) {
-                    give(player, collect(target, produce));
+                    hand(player, target, produce);
                 }
                 return false;
             }
             if (server) {
-                ItemStack result = collect(target, produce);
                 if (tool == Species.Tool.BOTTLE || tool == Species.Tool.PAIL) {
+                    ItemStack result = collect(target, produce);
                     int extra = result.getCount() - 1;
                     ItemStack more = extra > 0 ? result.split(extra) : ItemStack.EMPTY;
+                    Item filled = result.getItem();
                     player.setItemInHand(hand, ItemUtils.createFilledResult(stack, player, result));
-                    // further bottles need their own empty ones
-                    for (int i = 0; i < more.getCount(); i++) {
-                        if (take(player, Items.GLASS_BOTTLE)) {
-                            give(player, more.copyWithCount(1));
-                        }
+                    // further bottles need their own empty ones; the rest waits in the animal
+                    int handed = 1;
+                    while (handed <= extra && take(player, Items.GLASS_BOTTLE)) {
+                        give(player, more.copyWithCount(1));
+                        handed++;
                     }
+                    if (handed <= extra) {
+                        set(target, data(target).withLeft(extra + 1 - handed));
+                    }
+                    collected(target, produce.kind(), filled, handed);
                     sound(target, produce.kind() == Species.Kind.HONEY ? SoundEvents.BOTTLE_FILL : SoundEvents.COW_MILK);
                 } else {
-                    give(player, result);
+                    hand(player, target, produce);
                     sound(target, produce.kind() == Species.Kind.EGG ? SoundEvents.CHICKEN_EGG : SoundEvents.ITEM_PICKUP);
                 }
             }
             return true;
         }
         return false;
+    }
+
+    private static void hand(Player player, Entity animal, Species.Produce produce) {
+        ItemStack stack = collect(animal, produce);
+        collected(animal, produce.kind(), stack.getItem(), stack.getCount());
+        give(player, stack);
     }
 
     private static boolean take(Player player, Item item) {
@@ -548,7 +589,9 @@ public final class Husbandry {
                 young.snapTo(fish.getX(), fish.getY(), fish.getZ(), 0.0F, 0.0F);
                 young.setPersistenceRequired();
                 set(young, offspring(data, partner, level.getRandom()));
-                level.addFreshEntity(young);
+                if (level.addFreshEntity(young)) {
+                    born(young);
+                }
                 // fish have no hooves, so the trim time holds their rest instead
                 set(fish, data.withClipped(time + restTicks(data)));
                 set(other, partner.withClipped(time + restTicks(partner)));
