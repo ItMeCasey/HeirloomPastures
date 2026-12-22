@@ -51,9 +51,6 @@ model("incubator_empty", INC, inc)
 model("incubator_eggs", INC, inc + [box(4, 6, 4, 7, 9, 7, "egg"), box(9, 6, 8, 12, 9, 11, "egg")])
 model("lead_post", {"post": "stripped_spruce_log", "iron": "iron_block"},
       [box(6, 0, 6, 10, 14, 10, "post"), box(5, 11, 5, 11, 13, 11, "iron"), box(7, 14, 7, 9, 16, 9, "iron")])
-model("butcher_block", {"top": "stripped_birch_log_top", "side": "stripped_oak_log", "iron": "iron_block"},
-      [box(1, 0, 1, 4, 6, 4, "side"), box(12, 0, 1, 15, 6, 4, "side"), box(1, 0, 12, 4, 6, 15, "side"), box(12, 0, 12, 15, 6, 15, "side"),
-       box(0, 6, 0, 16, 12, 16, "top"), box(9, 12, 4, 14, 13, 8, "iron"), box(10, 12, 8, 11, 13, 13, "side")])
 model("salt_lick", {"salt": "calcite", "pink": "pink_terracotta", "wood": "oak_planks"},
       [box(3, 0, 3, 13, 2, 13, "wood"), box(4, 2, 4, 12, 9, 12, "pink"), box(5, 9, 5, 11, 10, 11, "salt")])
 crate = [box(1, 0, 1, 15, 2, 15, "wood"), box(1, 12, 1, 15, 14, 15, "wood")]

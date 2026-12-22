@@ -37,12 +37,6 @@
    "stages": 1
   },
   {
-   "id": "butcher_block",
-   "type": "staged",
-   "item": true,
-   "stages": 1
-  },
-  {
    "id": "salt_lick",
    "type": "staged",
    "item": true,

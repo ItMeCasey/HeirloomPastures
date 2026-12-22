@@ -22,7 +22,7 @@ station("feed_trough", ["feed_trough_empty", "feed_trough_full"])
 station("water_trough", ["water_trough_empty", "water_trough_full"])
 station("nesting_box", ["nesting_box_empty", "nesting_box_eggs"])
 station("incubator", ["incubator_empty", "incubator_eggs"])
-for n in ("milking_stool", "lead_post", "butcher_block", "salt_lick", "animal_crate"):
+for n in ("milking_stool", "lead_post", "salt_lick", "animal_crate"):
     station(n, [n])
 
 for folder in ("items/produce", "items/filled", "items/empty"):
