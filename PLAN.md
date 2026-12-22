@@ -10,7 +10,7 @@ Animal breeds with inherited traits and new farm animals.
 Animal breeds with inherited traits, and new farm animals.
 
 ## Content
-Vanilla animal breed groups and 10 new animals with 3 breeds and a rare coat each, care blocks, handling tools, meat and hides, milk, eggs, fiber.
+Vanilla animal breed groups and 10 new animals with 3 breeds and a rare coat each, care blocks, handling tools, meat and hides, milk, eggs, fiber. One item per meat and no separate cuts (2026-12-22): vanilla's beef, pork, chicken, mutton and rabbit, plus goat, venison, buffalo, duck, goose, turkey and quail.
 
 ## How it plays
 Inheritance and care mechanics are not designed yet; the scaffold registers content only.
