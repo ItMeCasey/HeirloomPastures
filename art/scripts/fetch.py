@@ -16,14 +16,21 @@ NAMES = ("beef_loin beef_ribs beef_brisket beef_shank pork_loin pork_ribs pork_b
          "grooming_brush hoof_clippers lead_rope ear_tag prize_ribbon animal_feed lineage_ledger fishing_net empty_milk_pail "
          "milk_pail salt_block hay_bundle").split()
 
+# one item per meat: beef, pork, chicken, mutton and rabbit are vanilla's own, and no animal has separate cuts
+RENAME = {"venison_haunch": "raw_venison", "goat_leg": "raw_goat", "buffalo_steak": "raw_buffalo", "duck_breast": "raw_duck",
+          "goose_leg": "raw_goose", "turkey_breast": "raw_turkey", "plucked_quail": "raw_quail"}
+DROP = set(("beef_loin beef_ribs beef_brisket beef_shank pork_loin pork_ribs pork_belly ham mutton_leg lamb_rack chicken_breast "
+            "chicken_drumstick rabbit_saddle venison_loin turkey_drumstick").split())
+KEPT = [(i, RENAME.get(n, n)) for i, n in enumerate(NAMES) if n not in DROP]
+
 sheet = Image.new("RGBA", (8 * 110, 8 * 120), (86, 88, 108, 255))
 draw = ImageDraw.Draw(sheet)
-for i, name in enumerate(NAMES):
+for slot, (i, name) in enumerate(KEPT):
     data = urllib.request.urlopen(urllib.request.Request(URL.format(i), headers={"User-Agent": "Mozilla/5.0"})).read()
     im = Image.open(io.BytesIO(data)).convert("RGBA")
     folder = "empty" if name.startswith("empty_") else "filled" if name == "milk_pail" else "produce"
     im.save(ART / "items" / folder / f"{name}.png")
-    x, y = i % 8 * 110, i // 8 * 120
+    x, y = slot % 8 * 110, slot // 8 * 120
     sheet.alpha_composite(im.resize((96, 96), Image.NEAREST), (x + 7, y + 4))
     draw.text((x + 4, y + 104), name, fill="white")
 sheet.save(ART / "sheets" / "items.png")
