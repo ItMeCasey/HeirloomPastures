@@ -19,7 +19,6 @@ import java.util.List;
 import java.util.Map;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerLevel;
@@ -34,7 +33,6 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
-import net.minecraft.world.level.biome.Biomes;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
@@ -156,8 +154,9 @@ public final class SelfTest {
         check(Content.BLOCKS.size() + " blocks registered", Content.BLOCKS.size() == 8);
         check(Content.ITEMS.size() + " items registered (with 10 spawn eggs)", Content.ITEMS.size() == 76);
         check("10 new animal types registered", Pastures.ANIMALS.size() == 10);
-        var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS).value();
-        check("geese and quail spawn in plains", plains.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+        check("geese and quail spawn in plains", level.environmentAttributes()
+                .getValue(net.minecraft.world.attribute.EnvironmentAttributes.NATURAL_MOB_SPAWNS, new BlockPos(0, Y, 0))
+                .getMobsToSpawn(MobCategory.CREATURE).unwrap().stream()
                 .filter(w -> BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).getNamespace().equals(ModInfo.ID)).count() == 2);
         long recipes = server.getRecipeManager().getRecipes().stream()
                 .filter(r -> r.id().identifier().getNamespace().equals(ModInfo.ID)).count();
@@ -313,7 +312,7 @@ public final class SelfTest {
 
     private static InteractionHand click(BlockPos pos, ItemStack held) {
         player.setItemInHand(InteractionHand.MAIN_HAND, held);
-        var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false);
+        var hit = new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(pos), net.minecraft.core.Direction.UP, pos, false);
         BlockState state = level.getBlockState(pos);
         var result = state.useItemOn(held, level, player, InteractionHand.MAIN_HAND, hit);
         if (result instanceof net.minecraft.world.InteractionResult.TryEmptyHandInteraction) {
@@ -399,7 +398,7 @@ public final class SelfTest {
         BlockPos ground = new BlockPos(60, Y - 1, 20);
         player.setItemInHand(InteractionHand.MAIN_HAND, full);
         full.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
-                new net.minecraft.world.phys.BlockHitResult(ground.getCenter(), net.minecraft.core.Direction.UP, ground, false)));
+                new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(ground), net.minecraft.core.Direction.UP, ground, false)));
         releasedAt = ground.above();
 
         config("netCatchChance", 1.0);

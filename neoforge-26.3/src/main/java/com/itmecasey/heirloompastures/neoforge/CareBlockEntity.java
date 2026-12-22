@@ -130,7 +130,7 @@ public final class CareBlockEntity extends BlockEntity {
                 e -> e.isAlive() && Husbandry.data(e) != null);
     }
 
-    void work() {
+    public void work() {
         long time = level.getGameTime();
         switch (kind()) {
             case FEED_TROUGH -> {
