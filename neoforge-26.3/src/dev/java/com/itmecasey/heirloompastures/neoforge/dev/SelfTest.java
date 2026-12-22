@@ -372,6 +372,15 @@ public final class SelfTest {
         check("the next milking adds to what waited", has("heirloompastures:cow_milk_bottle") == 5 && Husbandry.data(cow).left() == 0
                 && !use(cow, stack("minecraft:glass_bottle")));
         check("scripts hear what was handed over " + counts, counts.equals(List.of(1, 2, 5)));
+        cow.setData(Pastures.DATA.get(), Husbandry.data(cow).withLeft(3).withGiven(Species.Kind.MILK, level.getGameTime() - 24001));
+        empty();
+        check("a fresh milking still goes into a pail", use(cow, stack("empty_milk_pail")) && has("heirloompastures:milk_pail") == 1);
+        check("and the bottles that were waiting stay (" + Husbandry.data(cow).left() + ")", Husbandry.data(cow).left() == 3);
+        empty();
+        eight = stack("minecraft:glass_bottle");
+        eight.setCount(8);
+        use(cow, eight);
+        check("they come out by bottle afterwards", has("heirloompastures:cow_milk_bottle") == 3 && Husbandry.data(cow).left() == 0);
         com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.startupScripts();
     }
 
