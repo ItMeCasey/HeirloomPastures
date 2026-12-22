@@ -68,6 +68,21 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+// Optional recipe viewers: compiled against, loaded by the viewer when it is installed.
+repositories {
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+    maven { name = 'ItMeCasey public'; url = 'https://itmecasey.com/maven'; content { includeGroup 'com.itmecasey' } }
+}
+
+dependencies {
+    compileOnly 'com.itmecasey:bei-api:26.3-neoforge-2026.11.7'
+    compileOnly 'curse.maven:jei-238222:9453343'
+    compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    compileOnly 'curse.maven:architectury-api-419699:9111315'
+}
+
 tasks.withType(JavaCompile).configureEach {
     options.encoding = 'UTF-8'
 }

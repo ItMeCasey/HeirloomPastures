@@ -106,6 +106,10 @@ for key, text in {
 }.items():
     m.lang[f"ledger.{ID}.{key}"] = text
 
+for key, text in {"husbandry": "Husbandry", "every": "Every %s days", "incubate": "Hatches in %s days", "drops": "Dropped",
+                  "net": "Cast into water", "manure": "Sometimes, when animals eat"}.items():
+    m.lang[f"gui.{ID}.{key}"] = text
+
 m.finish()
 
 # --- tags
@@ -312,3 +316,11 @@ for animal, (biomes, weight, low, high) in SPAWNS.items():
         "type": "neoforge:add_spawns", "biomes": ["minecraft:" + b for b in biomes],
         "spawners": [{"type": P + animal, "count": {"type": "minecraft:uniform", "min_inclusive": low, "max_inclusive": high},
                       "weight": weight}]})
+
+# --- what each animal drops, for the recipe viewers
+
+content = json.loads((m.out / "content.json").read_text(encoding="utf-8"))
+content["drops"] = {animal: [p["entries"][0]["name"] for p in pools] for animal, pools in {**DROPS, **EXTRA}.items()}
+content["catch"] = [e["name"] for e in json.loads((DATA / ID / "loot_table/gameplay/fishing_net.json").read_text())["pools"][0]["entries"]]
+m.write("content.json", content)
+

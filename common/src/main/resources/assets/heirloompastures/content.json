@@ -108,5 +108,86 @@
   "sheep_milk_bottle",
   "wildflower_honey",
   "empty_milk_pail"
+ ],
+ "drops": {
+  "duck": [
+   "heirloompastures:raw_duck",
+   "heirloompastures:duck_feather"
+  ],
+  "goose": [
+   "heirloompastures:raw_goose",
+   "heirloompastures:down"
+  ],
+  "turkey": [
+   "heirloompastures:raw_turkey",
+   "heirloompastures:turkey_feather"
+  ],
+  "quail": [
+   "heirloompastures:raw_quail",
+   "minecraft:feather"
+  ],
+  "water_buffalo": [
+   "heirloompastures:raw_buffalo",
+   "heirloompastures:animal_hide",
+   "heirloompastures:marrow_bones"
+  ],
+  "alpaca": [
+   "heirloompastures:animal_hide",
+   "heirloompastures:alpaca_fleece"
+  ],
+  "deer": [
+   "heirloompastures:raw_venison",
+   "heirloompastures:animal_hide",
+   "heirloompastures:antlers"
+  ],
+  "snail": [
+   "heirloompastures:snail"
+  ],
+  "crayfish": [
+   "heirloompastures:raw_crayfish"
+  ],
+  "silkworm": [
+   "minecraft:string"
+  ],
+  "cattle": [
+   "heirloompastures:tallow",
+   "heirloompastures:marrow_bones"
+  ],
+  "mooshroom": [
+   "heirloompastures:tallow",
+   "heirloompastures:marrow_bones"
+  ],
+  "sheep": [
+   "heirloompastures:sheepskin",
+   "heirloompastures:tallow"
+  ],
+  "pig": [
+   "heirloompastures:lard"
+  ],
+  "rabbit": [
+   "heirloompastures:rabbit_pelt"
+  ],
+  "goat": [
+   "heirloompastures:raw_goat",
+   "heirloompastures:animal_hide"
+  ],
+  "horse": [
+   "heirloompastures:animal_hide"
+  ],
+  "carp": [
+   "heirloompastures:raw_carp"
+  ],
+  "trout": [
+   "heirloompastures:raw_trout"
+  ]
+ },
+ "catch": [
+  "heirloompastures:raw_carp",
+  "heirloompastures:raw_catfish",
+  "heirloompastures:raw_perch",
+  "heirloompastures:raw_tilapia",
+  "heirloompastures:raw_trout",
+  "heirloompastures:raw_crayfish",
+  "heirloompastures:snail"
  ]
 }
