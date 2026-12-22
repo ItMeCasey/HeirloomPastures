@@ -125,7 +125,8 @@ public final class Husbandry {
         long time = level.getGameTime();
         BlockPos pos = entity.blockPosition();
         int happiness = Settings.baseHappiness.get() + Settings.temperamentBonus.get() * (data.traits().temperament() - 1);
-        if (!level.canSeeSky(pos.above())) {
+        // the heightmap changes at once, where sky light takes a moment
+        if (level.getHeight(net.minecraft.world.level.levelgen.Heightmap.Types.MOTION_BLOCKING, pos.getX(), pos.getZ()) > pos.getY() + 1) {
             happiness += bonus;
         }
         List<Entity> kin = level.getEntities(entity, entity.getBoundingBox().inflate(range), e -> e.getType() == entity.getType());

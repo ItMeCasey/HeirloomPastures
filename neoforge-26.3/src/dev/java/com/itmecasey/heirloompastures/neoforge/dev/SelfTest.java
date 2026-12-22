@@ -1,20 +1,71 @@
 package com.itmecasey.heirloompastures.neoforge.dev;
 
-import com.itmecasey.heirloompastures.ModInfo;
+import com.itmecasey.barelycore.api.config.BarelyCoreConfigs;
+import com.itmecasey.barelycore.api.config.ConfigEntry;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
+import com.itmecasey.heirloompastures.ModInfo;
+import com.itmecasey.heirloompastures.neoforge.AnimalData;
+import com.itmecasey.heirloompastures.neoforge.CareBlock;
+import com.itmecasey.heirloompastures.neoforge.CareBlockEntity;
 import com.itmecasey.heirloompastures.neoforge.Content;
+import com.itmecasey.heirloompastures.neoforge.Husbandry;
+import com.itmecasey.heirloompastures.neoforge.Ledger;
+import com.itmecasey.heirloompastures.neoforge.Pastures;
+import com.itmecasey.heirloompastures.neoforge.Species;
+import com.itmecasey.heirloompastures.neoforge.Traits;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.MobCategory;
+import net.minecraft.world.entity.animal.Animal;
+import net.minecraft.world.entity.item.ItemEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.biome.Biomes;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+import net.neoforged.neoforge.common.util.FakePlayerFactory;
 
-/** Headless self test: runs on a real server at startup, prints SELFTEST lines and stops the server. Add a check per feature. */
+/** Headless self test: runs on a real server a few ticks after startup, prints SELFTEST lines and stops the server. */
 public final class SelfTest {
     private static int failures;
+    private static int ticks;
+    private static ServerLevel level;
+    private static Player player;
+    private static final int Y = 100;
+    private static final Map<String, Entity> SPAWNED = new HashMap<>();
+    private static Entity calfMother;
+    private static Entity calfFather;
 
     private SelfTest() {
     }
 
     public static void install() {
-        BarelyCoreEvents.serverStarted(SelfTest::run);
+        BarelyCoreEvents.serverStarted(server -> {
+            ticks = 0;
+            failures = 0;
+            SPAWNED.clear();
+            for (int x = -2; x <= 8; x++) {
+                server.overworld().setChunkForced(x, 0, true);
+                server.overworld().setChunkForced(x, 1, true);
+            }
+        });
+        BarelyCoreEvents.serverTick(SelfTest::tick);
     }
 
     private static void check(String name, boolean ok) {
@@ -24,19 +75,420 @@ public final class SelfTest {
         System.out.println("SELFTEST " + (ok ? "PASS " : "FAIL ") + name);
     }
 
-    private static void run(MinecraftServer server) {
-        failures = 0;
+    private static void tick(MinecraftServer server) {
+        ticks++;
         try {
-            check("server started with " + ModInfo.ID + " loaded", server.overworld() != null);
-            check(Content.BLOCKS.size() + " blocks registered",
-                    !Content.BLOCKS.isEmpty() && Content.BLOCKS.stream().allMatch(b -> BuiltInRegistries.BLOCK.getKey(b.get()).getNamespace().equals(ModInfo.ID)));
-            check(Content.ITEMS.size() + " items registered",
-                    !Content.ITEMS.isEmpty() && Content.ITEMS.stream().allMatch(i -> BuiltInRegistries.ITEM.getKey(i.get()).getNamespace().equals(ModInfo.ID)));
+            if (ticks == 40) {
+                level = server.overworld();
+                player = FakePlayerFactory.getMinecraft(level);
+                clear();
+                registration(server);
+                spawnAll();
+            } else if (ticks == 60) {
+                care();
+                produce();
+                blocks();
+                tools();
+                breedStart();
+            } else if (ticks == 65) {
+                breedCheck();
+                hatchCheck();
+                drops();
+            } else if (ticks == 70) {
+                dropCheck();
+            } else if (ticks == 320) {
+                // past a hundredth of a day, the shortest the incubator allows
+                ((CareBlockEntity) level.getBlockEntity(INCUBATOR)).work();
+                check("the incubator hatches a duckling", level.getEntities((Entity) null, new AABB(INCUBATOR).inflate(3),
+                        e -> e instanceof Animal animal && animal.isBaby() && Husbandry.species(e) == Species.DUCK).size() == 1);
+                reset();
+                System.out.println("SELFTEST DONE failures=" + failures);
+                server.halt(false);
+            }
         } catch (Throwable t) {
             t.printStackTrace();
             check("self test threw " + t, false);
+            System.out.println("SELFTEST DONE failures=" + failures);
+            server.halt(false);
         }
-        System.out.println("SELFTEST DONE failures=" + failures);
-        server.halt(false);
+    }
+
+    private static void clear() {
+        level.getEntities((Entity) null, new AABB(-32, Y - 5, -8, 140, Y + 10, 32), e -> !(e instanceof Player)).forEach(Entity::discard);
+        for (BlockPos pos : BlockPos.betweenClosed(-32, Y - 1, -8, 135, Y + 4, 24)) {
+            level.setBlock(pos, pos.getY() == Y - 1 ? Blocks.GRASS_BLOCK.defaultBlockState() : Blocks.AIR.defaultBlockState(), 2);
+        }
+    }
+
+    private static void config(String name, Object value) {
+        for (ConfigEntry entry : BarelyCoreConfigs.entries(ModInfo.ID)) {
+            if (entry.name().endsWith(name)) {
+                entry.set(value == null ? entry.defaultValue() : value);
+                return;
+            }
+        }
+        check("config value " + name, false);
+    }
+
+    private static final String[] CHANGED = {"rareBreedChance", "twinChancePerStar", "manureChance", "netCatchChance", "happyExtraChance",
+            "stoolExtraChance", "incubateDays"};
+
+    private static void reset() {
+        for (String name : CHANGED) {
+            config(name, null);
+        }
+    }
+
+    private static Entity spawn(String type, int x, int z) {
+        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(type));
+        Entity entity = entityType.create(level, EntitySpawnReason.COMMAND);
+        entity.snapTo(x + 0.5, Y, z + 0.5, 0.0F, 0.0F);
+        entity.setNoGravity(true);
+        if (entity instanceof net.minecraft.world.entity.Mob mob) {
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+        }
+        level.addFreshEntity(entity);
+        return entity;
+    }
+
+    private static void registration(MinecraftServer server) {
+        check(Content.BLOCKS.size() + " blocks registered", Content.BLOCKS.size() == 8);
+        check(Content.ITEMS.size() + " items registered (with 10 spawn eggs)", Content.ITEMS.size() == 76);
+        check("10 new animal types registered", Pastures.ANIMALS.size() == 10);
+        var plains = level.registryAccess().lookupOrThrow(Registries.BIOME).getOrThrow(Biomes.PLAINS).value();
+        check("geese and quail spawn in plains", plains.getMobSettings().getMobs(MobCategory.CREATURE).unwrap().stream()
+                .filter(w -> BuiltInRegistries.ENTITY_TYPE.getKey(w.value().type()).getNamespace().equals(ModInfo.ID)).count() == 2);
+        long recipes = server.getRecipeManager().getRecipes().stream()
+                .filter(r -> r.id().identifier().getNamespace().equals(ModInfo.ID)).count();
+        check(recipes + " recipes loaded", recipes == 80);
+        long tables = 0;
+        for (var block : Content.BLOCKS) {
+            tables += Block.getDrops(block.get().defaultBlockState(), level, new BlockPos(0, Y, 0), null).size();
+        }
+        check("every care block drops itself", tables == 8);
+    }
+
+    private static void spawnAll() {
+        int i = 0;
+        for (Species species : Species.values()) {
+            // spread out, so companions and crowding do not muddle the checks
+            SPAWNED.put(species.id(), spawn(species.typeId(), (i % 7) * 12, (i / 7) * 8));
+            i++;
+        }
+        for (Species species : Species.values()) {
+            Entity entity = SPAWNED.get(species.id());
+            AnimalData data = Husbandry.data(entity);
+            check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
+                    data != null && data.breed() >= 0 && data.breed() <= 3);
+        }
+    }
+
+    private static void set(Entity entity, int breed, Traits traits) {
+        entity.setData(Pastures.DATA.get(), AnimalData.of(breed, traits));
+    }
+
+    private static boolean use(Entity target, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        return Husbandry.interact(player, InteractionHand.MAIN_HAND, target);
+    }
+
+    private static int has(String item) {
+        Item wanted = BuiltInRegistries.ITEM.getValue(Identifier.parse(item));
+        int count = 0;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack stack = player.getInventory().getItem(i);
+            if (stack.is(wanted)) {
+                count += stack.getCount();
+            }
+        }
+        return count;
+    }
+
+    private static void empty() {
+        player.getInventory().clearContent();
+    }
+
+    private static ItemStack stack(String id) {
+        return new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(id.contains(":") ? id : ModInfo.ID + ":" + id)));
+    }
+
+    private static void fed(Entity entity) {
+        entity.setData(Pastures.DATA.get(), Husbandry.data(entity).withFed(level.getGameTime()));
+    }
+
+    private static void care() {
+        empty();
+        Entity cow = SPAWNED.get("cattle");
+        set(cow, 0, new Traits(3, 3, 1, 1));
+        check("an unfed cow is hungry and gives nothing", Husbandry.hungry(cow, Husbandry.data(cow))
+                && !use(cow, stack("minecraft:glass_bottle")) && has("heirloompastures:cow_milk_bottle") == 0);
+        ItemStack feed = stack("animal_feed");
+        check("feeding takes one feed and the cow is no longer hungry",
+                use(cow, feed) && feed.isEmpty() && !Husbandry.hungry(cow, Husbandry.data(cow)));
+        int happiness = Husbandry.happiness(cow, Husbandry.data(cow));
+        level.setBlock(cow.blockPosition().above(3), Blocks.STONE.defaultBlockState(), 2);
+        int sheltered = Husbandry.happiness(cow, Husbandry.data(cow));
+        check("shelter raises happiness (" + happiness + " to " + sheltered + ")", sheltered > happiness);
+        use(cow, stack("hoof_clippers"));
+        use(cow, stack("grooming_brush"));
+        int groomed = Husbandry.happiness(cow, Husbandry.data(cow));
+        check("brushing and trimming raise happiness (" + groomed + ")", groomed >= sheltered + 20 && Husbandry.happy(cow, Husbandry.data(cow)));
+    }
+
+    private static void produce() {
+        config("happyExtraChance", 0.0);
+        config("stoolExtraChance", 1.0);
+        empty();
+        Entity cow = SPAWNED.get("cattle");
+        ItemStack bottles = stack("minecraft:glass_bottle");
+        bottles.setCount(8);
+        check("milking a fed cow", use(cow, bottles));
+        // 1 + yield stars 3 (+1) + holstein (+1)
+        int milk = has("heirloompastures:cow_milk_bottle");
+        check("a yield 3 holstein gives " + milk + " bottles", milk == 3);
+        ItemStack first = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(stack("cow_milk_bottle")));
+        ItemStack graded = first;
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack s = player.getInventory().getItem(i);
+            if (s.has(Pastures.GRADE.get())) {
+                graded = s;
+            }
+        }
+        check("happy milk is graded " + graded.getOrDefault(Pastures.GRADE.get(), 1) + " stars with a lore line",
+                graded.getOrDefault(Pastures.GRADE.get(), 1) == 4 && graded.has(net.minecraft.core.component.DataComponents.LORE));
+        check("the cow cannot be milked twice in a day", !use(cow, stack("minecraft:glass_bottle")));
+        cow.setData(Pastures.DATA.get(), Husbandry.data(cow).withGiven(Species.Kind.MILK, level.getGameTime() - 24001));
+        level.setBlock(cow.blockPosition().offset(1, 0, 0), block("milking_stool"), 3);
+        empty();
+        bottles.setCount(8);
+        use(cow, bottles);
+        check("beside a milking stool she gives one more", has("heirloompastures:cow_milk_bottle") == 4);
+        config("stoolExtraChance", null);
+
+        for (Species species : Species.values()) {
+            Entity animal = SPAWNED.get(species.id());
+            for (Species.Produce produce : species.produce()) {
+                if (species == Species.CATTLE) {
+                    continue;
+                }
+                int breed = species == Species.RABBIT ? 2 : 0;
+                set(animal, breed, Traits.WILD);
+                fed(animal);
+                empty();
+                ItemStack tool = switch (produce.tool()) {
+                    case HAND -> ItemStack.EMPTY;
+                    case SHEARS -> stack("minecraft:shears");
+                    case BRUSH -> stack("grooming_brush");
+                    case BOTTLE -> stack("minecraft:glass_bottle");
+                    case PAIL -> stack("empty_milk_pail");
+                };
+                use(animal, tool);
+                String item = species == Species.BEE ? "heirloompastures:wildflower_honey" : produce.item(breed);
+                check(species.id() + " gives " + item + " to " + produce.tool().name().toLowerCase(java.util.Locale.ROOT), has(item) > 0);
+                check(species.id() + " then has to refill its " + produce.kind().name().toLowerCase(java.util.Locale.ROOT),
+                        !Husbandry.ready(animal, Husbandry.data(animal), produce.kind()));
+            }
+        }
+        Entity bee = SPAWNED.get("bee");
+        level.setBlock(bee.blockPosition().offset(2, 0, 0), Blocks.LILAC.defaultBlockState(), 2);
+        set(bee, 0, Traits.WILD);
+        empty();
+        use(bee, stack("minecraft:glass_bottle"));
+        check("a bee by lilac gives lavender honey", has("heirloompastures:lavender_honey") > 0);
+        ItemStack honey = stack("lavender_honey");
+        check("honey and raw meat are food", honey.has(net.minecraft.core.component.DataComponents.FOOD)
+                && stack("raw_venison").has(net.minecraft.core.component.DataComponents.FOOD));
+        config("happyExtraChance", null);
+    }
+
+    private static BlockState block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath(ModInfo.ID, id)).defaultBlockState();
+    }
+
+    private static CareBlockEntity place(String id, BlockPos pos) {
+        level.setBlock(pos, block(id), 3);
+        return (CareBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private static InteractionHand click(BlockPos pos, ItemStack held) {
+        player.setItemInHand(InteractionHand.MAIN_HAND, held);
+        var hit = new net.minecraft.world.phys.BlockHitResult(pos.getCenter(), net.minecraft.core.Direction.UP, pos, false);
+        BlockState state = level.getBlockState(pos);
+        var result = state.useItemOn(held, level, player, InteractionHand.MAIN_HAND, hit);
+        if (result instanceof net.minecraft.world.InteractionResult.TryEmptyHandInteraction) {
+            state.useWithoutItem(level, player, hit);
+        }
+        return InteractionHand.MAIN_HAND;
+    }
+
+    private static final BlockPos NEST = new BlockPos(100, Y, 2);
+    private static final BlockPos INCUBATOR = new BlockPos(112, Y, 2);
+
+    private static void blocks() {
+        config("manureChance", 1.0);
+        BlockPos troughPos = new BlockPos(90, Y, 2);
+        CareBlockEntity trough = place("feed_trough", troughPos);
+        ItemStack feed = stack("hay_bundle");
+        feed.setCount(3);
+        click(troughPos, feed);
+        click(troughPos, feed);
+        check("a trough takes feed by hand and shows it", trough.feed() == 2 && level.getBlockState(troughPos).getValue(CareBlock.STAGE) == 1);
+        Entity goose = spawn("heirloompastures:goose", 92, 2);
+        workAfterJoin(trough, goose);
+
+        BlockPos water = new BlockPos(90, Y, 8);
+        place("water_trough", water);
+        click(water, stack("minecraft:water_bucket"));
+        check("a water trough fills from a bucket", level.getBlockState(water).getValue(CareBlock.STAGE) == 1);
+
+        CareBlockEntity nest = place("nesting_box", NEST);
+        Entity duck = spawn("heirloompastures:duck", 102, 2);
+        set(duck, 2, new Traits(1, 3, 1, 1));
+        fed(duck);
+        nest.work();
+        check("a nesting box collects a fed duck's eggs (" + nest.eggs() + ")", nest.eggs() == 2
+                && level.getBlockState(NEST).getValue(CareBlock.STAGE) == 1);
+        empty();
+        click(NEST, ItemStack.EMPTY);
+        check("the eggs come out by hand", nest.eggs() == 0 && has("heirloompastures:duck_egg") == 2);
+
+        config("incubateDays", 0.01);
+        CareBlockEntity incubator = place("incubator", INCUBATOR);
+        ItemStack egg = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(duckEgg()));
+        click(INCUBATOR, egg);
+        check("the incubator takes an egg", incubator.eggs() == 1);
+    }
+
+    private static ItemStack duckEgg() {
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            ItemStack s = player.getInventory().getItem(i);
+            if (s.has(Pastures.HATCH.get())) {
+                return s;
+            }
+        }
+        return ItemStack.EMPTY;
+    }
+
+    private static void workAfterJoin(CareBlockEntity trough, Entity goose) {
+        trough.work();
+        AnimalData data = Husbandry.data(goose);
+        check("a trough feeds a hungry goose nearby", data != null && data.fed() >= 0 && trough.feed() == 1);
+        check("and leaves manure", !level.getEntitiesOfClass(ItemEntity.class, new AABB(goose.blockPosition()).inflate(2),
+                e -> e.getItem().is(stack("manure").getItem())).isEmpty());
+        config("manureChance", null);
+    }
+
+    private static void tools() {
+        Entity deer = SPAWNED.get("deer");
+        set(deer, 3, new Traits(2, 3, 4, 5));
+        empty();
+        check("an ear tag names an animal", use(deer, stack("ear_tag")) && deer.getCustomName() != null);
+        check("a ribbon goes to a fine animal", use(deer, stack("prize_ribbon")) && Husbandry.data(deer).champion());
+        var page = Ledger.page(deer, Husbandry.data(deer));
+        check("the ledger lists breed and traits (" + page.lines().size() + " lines)", page.lines().size() >= 7);
+
+        ItemStack crate = stack("animal_crate");
+        check("a crate takes an animal in", use(deer, crate) && deer.isRemoved() && has("heirloompastures:animal_crate") == 1);
+        ItemStack full = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(stack("animal_crate")));
+        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
+            if (player.getInventory().getItem(i).has(Pastures.CRATE.get())) {
+                full = player.getInventory().getItem(i);
+            }
+        }
+        BlockPos ground = new BlockPos(60, Y - 1, 20);
+        player.setItemInHand(InteractionHand.MAIN_HAND, full);
+        full.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
+                new net.minecraft.world.phys.BlockHitResult(ground.getCenter(), net.minecraft.core.Direction.UP, ground, false)));
+        releasedAt = ground.above();
+
+        config("netCatchChance", 1.0);
+        Entity crayfish = SPAWNED.get("crayfish");
+        empty();
+        check("the net picks up a crayfish", use(crayfish, stack("fishing_net")) && crayfish.isRemoved()
+                && has("heirloompastures:raw_crayfish") == 1);
+        config("netCatchChance", null);
+
+        Entity alpaca = SPAWNED.get("alpaca");
+        check("a lead rope leashes an animal", use(alpaca, stack("lead_rope")) && ((net.minecraft.world.entity.Mob) alpaca).isLeashed());
+
+        Entity cod = SPAWNED.get("trout");
+        Entity mate = spawn("minecraft:cod", ((int) cod.getX()) + 1, (int) cod.getZ());
+        fishA = cod;
+        fishB = mate;
+    }
+
+    private static BlockPos releasedAt;
+    private static Entity fishA;
+    private static Entity fishB;
+
+    private static void breedStart() {
+        List<Entity> released = level.getEntities((Entity) null, new AABB(releasedAt).inflate(1.5), e -> Husbandry.species(e) == Species.DEER);
+        check("and lets it out with its breed", released.size() == 1 && Husbandry.data(released.get(0)).breed() == 3
+                && Husbandry.data(released.get(0)).champion());
+
+        use(fishB, stack("animal_feed"));
+        use(fishA, stack("animal_feed"));
+        List<Entity> fish = level.getEntities((Entity) null, new AABB(fishA.blockPosition()).inflate(3), e -> e.getType() == fishA.getType());
+        check("two fed fish have young (" + fish.size() + ")", fish.size() == 3);
+
+        config("rareBreedChance", 0.0);
+        config("twinChancePerStar", 0.0);
+        calfMother = spawn("minecraft:cow", 40, 18);
+        calfFather = spawn("minecraft:cow", 41, 18);
+        set(calfMother, 1, new Traits(5, 5, 3, 5));
+        set(calfFather, 1, new Traits(5, 5, 3, 5));
+        ((Animal) calfMother).spawnChildFromBreeding(level, (Animal) calfFather);
+    }
+
+    private static void breedCheck() {
+        List<Entity> calves = level.getEntities((Entity) null, new AABB(calfMother.blockPosition()).inflate(3),
+                e -> e instanceof Animal animal && animal.isBaby());
+        check("cattle breed a calf", calves.size() == 1);
+        Animal calf = (Animal) calves.get(0);
+        AnimalData data = Husbandry.data(calf);
+        check("the calf takes its parents' breed and traits " + data.traits(), data.breed() == 1 && data.traits().total() >= 14);
+        check("the ledger remembers both parents", data.line().size() == 2);
+        check("the calf takes two days to grow (" + calf.getAge() + ")", calf.getAge() < -47000);
+        int rest = ((Animal) calfMother).getAge();
+        check("the parents rest longer than vanilla, less for fertility (" + rest + ")", rest > 18000 && rest <= 19200);
+        config("rareBreedChance", null);
+        config("twinChancePerStar", null);
+    }
+
+    private static void hatchCheck() {
+        CareBlockEntity incubator = (CareBlockEntity) level.getBlockEntity(INCUBATOR);
+        incubator.work();
+        check("an egg takes its time in the incubator", incubator.eggs() == 1);
+    }
+
+    private static void drops() {
+        for (String id : new String[] {"sheep", "pig", "water_buffalo", "duck", "goat"}) {
+            Species species = Species.byId(id);
+            Entity animal = spawn(species.typeId(), 30 + 14 * List.of("sheep", "pig", "water_buffalo", "duck", "goat").indexOf(id), 22);
+            set(animal, 0, new Traits(5, 5, 1, 1));
+            VICTIMS.add(animal);
+        }
+        for (Entity animal : VICTIMS) {
+            animal.hurtServer(level, level.damageSources().genericKill(), 1000.0F);
+        }
+    }
+
+    private static final List<Entity> VICTIMS = new ArrayList<>();
+
+    private static int dropped(Entity at, String item) {
+        Item wanted = BuiltInRegistries.ITEM.getValue(Identifier.parse(item));
+        return level.getEntitiesOfClass(ItemEntity.class, new AABB(at.blockPosition()).inflate(3), e -> e.getItem().is(wanted))
+                .stream().mapToInt(e -> e.getItem().getCount()).sum();
+    }
+
+    private static void dropCheck() {
+        check("sheep drop sheepskin or nothing, and mutton", dropped(VICTIMS.get(0), "minecraft:mutton") >= 3);
+        check("a water buffalo drops " + dropped(VICTIMS.get(2), "heirloompastures:raw_buffalo") + " meat, more for size",
+                dropped(VICTIMS.get(2), "heirloompastures:raw_buffalo") >= 3);
+        check("a duck drops duck", dropped(VICTIMS.get(3), "heirloompastures:raw_duck") >= 3);
+        check("a goat drops goat", dropped(VICTIMS.get(4), "heirloompastures:raw_goat") >= 3);
+        check("meat is graded", level.getEntitiesOfClass(ItemEntity.class, new AABB(VICTIMS.get(3).blockPosition()).inflate(3))
+                .stream().anyMatch(e -> e.getItem().getOrDefault(Pastures.GRADE.get(), 1) == 5));
     }
 }
