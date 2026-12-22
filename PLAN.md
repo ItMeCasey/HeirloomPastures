@@ -30,6 +30,8 @@ All mechanics, recipes, recipe viewers, ModJS and KubeJS, wiki, listing and rele
 ## Dependencies
 Barely Core (required). Arc Effects, Kitted, addon of another mod and guide book: not asked before tonight's scaffold; none assumed, Casey to confirm.
 
+Arc Effects (optional): when it is installed, vanilla particle effects (fire, smoke, steam, sparks, crumbs and the like) and the mod's own animations can be replaced with Arc Effects ones, with a config option to turn this off. Without it, everything works as before.
+
 ## Look
 Detailed 32px textures on normal blocks; vanilla shapes for anything vanilla already has; empty versions of new containers. See art/.
 
