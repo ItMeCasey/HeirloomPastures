@@ -4,6 +4,7 @@ import com.itmecasey.barelycore.api.client.BarelyCoreClient;
 import com.itmecasey.heirloompastures.neoforge.AnimalData;
 import com.itmecasey.heirloompastures.neoforge.Ledger;
 import com.itmecasey.heirloompastures.neoforge.Pastures;
+import com.itmecasey.heirloompastures.neoforge.Sounds;
 import com.itmecasey.heirloompastures.neoforge.Species;
 import com.itmecasey.heirloompastures.neoforge.Traits;
 import java.io.IOException;
@@ -11,6 +12,8 @@ import java.util.List;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Screenshot;
 import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.client.resources.sounds.SimpleSoundInstance;
+import net.minecraft.client.sounds.SoundManager;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
@@ -72,6 +75,10 @@ public final class Tour {
             return;
         }
         ticks++;
+        if ("sounds".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            sounds(mc);
+            return;
+        }
         if ("viewer".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
             viewer(mc);
             return;
@@ -121,6 +128,30 @@ public final class Tour {
             }
             next();
         }
+    }
+
+    /** Resolves every sound event of ours to a real Minecraft sound, plays each once and quits. */
+    private static void sounds(Minecraft mc) {
+        if (ticks < 60) {
+            return;
+        }
+        int failures = 0;
+        var random = net.minecraft.util.RandomSource.create(1);
+        for (var event : Sounds.ALL.values()) {
+            Identifier id = event.get().location();
+            var found = mc.getSoundManager().getSoundEvent(id);
+            var sound = found == null ? SoundManager.EMPTY_SOUND : found.getSound(random);
+            boolean ok = sound != SoundManager.EMPTY_SOUND && found.getSubtitle() != null
+                    && mc.getResourceManager().getResource(sound.getPath()).isPresent();
+            if (!ok) {
+                failures++;
+            }
+            System.out.println("PASTURES-SOUND " + (ok ? "PASS " : "FAIL ") + id + (ok ? " -> " + sound.getPath().getPath()
+                    + " pitch " + sound.getPitch().sample(random) + " volume " + sound.getVolume().sample(random) : ""));
+            mc.getSoundManager().play(SimpleSoundInstance.forUI(event.get(), 1.0F));
+        }
+        System.out.println("PASTURES-SOUND DONE count=" + Sounds.ALL.size() + " failures=" + failures);
+        mc.stop();
     }
 
     /** Opens the husbandry pages in whichever recipe viewer the run has, takes one picture and quits. */
