@@ -1,0 +1,200 @@
+package com.itmecasey.heirloompastures.neoforge.dev;
+
+import com.itmecasey.barelycore.api.client.BarelyCoreClient;
+import com.itmecasey.heirloompastures.neoforge.AnimalData;
+import com.itmecasey.heirloompastures.neoforge.Ledger;
+import com.itmecasey.heirloompastures.neoforge.Pastures;
+import com.itmecasey.heirloompastures.neoforge.Species;
+import com.itmecasey.heirloompastures.neoforge.Traits;
+import java.io.IOException;
+import java.util.List;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.Screenshot;
+import net.minecraft.client.gui.screens.TitleScreen;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.resources.Identifier;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntitySpawnReason;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.level.GameType;
+import net.minecraft.world.level.LevelSettings;
+import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.levelgen.Heightmap;
+import net.minecraft.world.level.levelgen.WorldOptions;
+import net.minecraft.world.level.levelgen.presets.WorldPresets;
+import net.minecraft.world.level.storage.LevelStorageSource;
+
+/** Dev only: lines up every breed of every animal, saves screenshots and quits. */
+public final class Tour {
+    private static final String WORLD = "pastures_tour";
+    private static final int GAP = 24;
+    private static boolean loading;
+    private static int step;
+    private static int ticks;
+    private static int y;
+    /** Two species to a picture, small ones together. */
+    private static final Species[][] GROUPS = {
+            {Species.CATTLE, Species.SHEEP}, {Species.PIG, Species.GOAT}, {Species.HORSE, Species.MOOSHROOM},
+            {Species.CHICKEN, Species.RABBIT}, {Species.BEE, Species.CARP}, {Species.TROUT, Species.CRAYFISH},
+            {Species.WATER_BUFFALO, Species.ALPACA}, {Species.DEER, Species.GOOSE}, {Species.TURKEY, Species.DUCK},
+            {Species.QUAIL, Species.SNAIL}, {Species.SILKWORM, null}};
+    private static final int SCENES = GROUPS.length + 2;
+
+    private Tour() {
+    }
+
+    public static void install() {
+        BarelyCoreClient.tick(Tour::tick);
+    }
+
+    private static boolean small(Species species) {
+        return switch (species) {
+            case CHICKEN, RABBIT, BEE, CARP, TROUT, CRAYFISH, QUAIL, SNAIL, SILKWORM, DUCK, TURKEY -> true;
+            default -> false;
+        };
+    }
+
+    private static void tick(Minecraft mc) {
+        if (!loading) {
+            if (mc.gui.overlay() == null && mc.level == null && mc.gui.screen() != null && ++ticks > 20) {
+                start(mc);
+            }
+            return;
+        }
+        var server = mc.getSingleplayerServer();
+        if (mc.level == null || mc.player == null || server == null) {
+            return;
+        }
+        ticks++;
+        if (step == 0) {
+            if (ticks > 60 && mc.gui.screen() == null) {
+                y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                mc.gui.hud.toggle();
+                server.execute(() -> build(server.overworld()));
+                camera(0);
+                next();
+            }
+            return;
+        }
+        int scene = (step - 1) / 2;
+        if (scene >= SCENES) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            return;
+        }
+        if ((step - 1) % 2 == 0) {
+            if (ticks > 40 && mc.levelRenderer.hasRenderedAllSections()) {
+                shot(mc, "tour_" + String.format("%02d", scene));
+                next();
+            }
+        } else if (ticks > 4) {
+            if (scene + 1 < GROUPS.length + 1) {
+                camera(scene + 1);
+            } else if (scene + 1 == GROUPS.length + 1) {
+                server.execute(() -> {
+                    var deer = server.overworld().getEntities((Entity) null,
+                            new net.minecraft.world.phys.AABB(-8, y - 2, 7 * GAP - 2, 16, y + 6, 7 * GAP + 8),
+                            e -> Species.of(e.getType()) == Species.DEER);
+                    if (!deer.isEmpty()) {
+                        var page = Ledger.page(deer.get(0), deer.get(0).getData(Pastures.DATA.get()));
+                        mc.execute(() -> Ledger.show.accept(page));
+                    }
+                });
+            }
+            next();
+        }
+    }
+
+    private static void camera(int scene) {
+        int z = scene * GAP;
+        boolean close = scene < GROUPS.length && small(GROUPS[scene][0]) && (GROUPS[scene][1] == null || small(GROUPS[scene][1]));
+        String at = close ? "3.75 " + (y + 1.2) + " " + (z - 3.2) + " 0 24" : "3.75 " + (y + 3.0) + " " + (z - 6.2) + " 0 26";
+        if (scene == GROUPS.length) {
+            at = "4.5 " + (y + 1.5) + " " + (z - 4.5) + " 0 25";
+        }
+        run("tp @p " + at, "kill @e[type=item]", "time set noon", "weather clear");
+    }
+
+    private static Entity spawn(ServerLevel level, String type, double x, double z, int breed) {
+        Entity entity = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(type)).create(level, EntitySpawnReason.COMMAND);
+        entity.snapTo(x, y, z, 145.0F, 0.0F);
+        entity.setNoGravity(true);
+        entity.setSilent(true);
+        if (entity instanceof Mob mob) {
+            mob.setNoAi(true);
+            mob.setPersistenceRequired();
+            mob.setYBodyRot(145.0F);
+            mob.setYHeadRot(145.0F);
+        }
+        level.addFreshEntity(entity);
+        entity.setData(Pastures.DATA.get(), AnimalData.of(breed, new Traits(2, 3, 4, 5)));
+        return entity;
+    }
+
+    private static void build(ServerLevel level) {
+        for (int g = 0; g < GROUPS.length; g++) {
+            boolean close = small(GROUPS[g][0]) && (GROUPS[g][1] == null || small(GROUPS[g][1]));
+            double spacing = close ? 1.5 : 2.5;
+            for (int row = 0; row < 2 && GROUPS[g][row] != null; row++) {
+                for (int breed = 0; breed < 4; breed++) {
+                    spawn(level, GROUPS[g][row].typeId(), 3.75 + (1.5 - breed) * spacing, g * GAP + row * (close ? 1.8 : 3.2), breed);
+                }
+            }
+        }
+        // care blocks in a row, and a few young animals behind them
+        int z = GROUPS.length * GAP;
+        String[] blocks = {"feed_trough", "water_trough", "nesting_box", "incubator", "milking_stool", "lead_post", "salt_lick",
+                "animal_crate"};
+        for (int i = 0; i < blocks.length; i++) {
+            level.setBlock(new BlockPos(8 - i, y, z), BuiltInRegistries.BLOCK
+                    .getValue(Identifier.fromNamespaceAndPath("heirloompastures", blocks[i])).defaultBlockState(), 3);
+        }
+        List<String> young = List.of("minecraft:cow", "minecraft:sheep", "minecraft:pig", "heirloompastures:duck", "heirloompastures:deer");
+        for (int i = 0; i < young.size(); i++) {
+            if (spawn(level, young.get(i), 8 - i * 1.8, z + 2.5, 1) instanceof net.minecraft.world.entity.AgeableMob baby) {
+                baby.setBaby(true);
+            }
+        }
+    }
+
+    private static void next() {
+        step++;
+        ticks = 0;
+    }
+
+    private static void run(String... lines) {
+        var server = Minecraft.getInstance().getSingleplayerServer();
+        server.execute(() -> {
+            for (String line : lines) {
+                server.getCommands().performPrefixedCommand(server.createCommandSourceStack().withSuppressedOutput(), line);
+            }
+        });
+    }
+
+    private static void shot(Minecraft mc, String name) {
+        Screenshot.grab(mc.gameDirectory, name + ".png", mc.gameRenderer.mainRenderTarget(), 1,
+                message -> System.out.println("PASTURES-TOUR saved " + name));
+    }
+
+    private static void start(Minecraft mc) {
+        mc.options.pauseOnLostFocus = false;
+        LevelStorageSource source = mc.getLevelSource();
+        if (source.levelExists(WORLD)) {
+            try (LevelStorageSource.LevelStorageAccess access = source.createAccess(WORLD)) {
+                access.deleteLevel();
+            } catch (IOException e) {
+                throw new IllegalStateException(e);
+            }
+        }
+        loading = true;
+        ticks = 0;
+        mc.createWorldOpenFlows().createFreshLevel(WORLD, new LevelSettings(WORLD, GameType.SPECTATOR,
+                new LevelSettings.DifficultySettings(Difficulty.PEACEFUL, false, false), true, WorldDataConfiguration.DEFAULT),
+                new WorldOptions(0L, false, false), registries -> registries.lookupOrThrow(Registries.WORLD_PRESET)
+                        .getOrThrow(WorldPresets.FLAT).value().createWorldDimensions(), new TitleScreen());
+    }
+}
