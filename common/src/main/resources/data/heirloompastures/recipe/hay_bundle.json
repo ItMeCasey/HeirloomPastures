@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:wheat",
+  "minecraft:wheat",
+  "minecraft:wheat",
+  "minecraft:string"
+ ],
+ "result": {
+  "id": "heirloompastures:hay_bundle",
+  "count": 2
+ }
+}

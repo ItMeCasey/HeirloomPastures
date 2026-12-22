@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "SS ",
+  "SS ",
+  "  S"
+ ],
+ "key": {
+  "S": "minecraft:string"
+ },
+ "result": {
+  "id": "heirloompastures:lead_rope",
+  "count": 2
+ }
+}

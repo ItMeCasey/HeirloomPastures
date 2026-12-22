@@ -13,33 +13,23 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.function.Function;
 import java.util.function.Supplier;
-import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.component.Consumables;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.level.block.Blocks;
-import net.minecraft.world.level.block.ButtonBlock;
-import net.minecraft.world.level.block.DoorBlock;
-import net.minecraft.world.level.block.FenceBlock;
-import net.minecraft.world.level.block.FenceGateBlock;
-import net.minecraft.world.level.block.PressurePlateBlock;
-import net.minecraft.world.level.block.RotatedPillarBlock;
-import net.minecraft.world.level.block.SlabBlock;
 import net.minecraft.world.level.block.SoundType;
-import net.minecraft.world.level.block.StairBlock;
-import net.minecraft.world.level.block.TrapDoorBlock;
-import net.minecraft.world.level.block.UntintedParticleLeavesBlock;
-import net.minecraft.world.level.block.sounds.AmbientLeavesBlockSoundPlayer;
 import net.minecraft.world.level.block.state.BlockBehaviour;
-import net.minecraft.world.level.block.state.properties.BlockSetType;
-import net.minecraft.world.level.block.state.properties.WoodType;
 
-/** Registers everything listed in {@code content.json}, which scripts/gen_assets.py writes from the art. Looks only; no mechanics. */
+/** Registers everything listed in {@code content.json}, which scripts/gen_assets.py writes from the art. */
 public final class Content {
     public static final List<Supplier<Block>> BLOCKS = new ArrayList<>();
     public static final List<Supplier<Item>> ITEMS = new ArrayList<>();
@@ -52,47 +42,69 @@ public final class Content {
         for (JsonElement element : content.getAsJsonArray("blocks")) {
             JsonObject entry = element.getAsJsonObject();
             String id = entry.get("id").getAsString();
-            String type = entry.get("type").getAsString();
-            int stages = entry.has("stages") ? entry.get("stages").getAsInt() : 1;
+            CareBlock.Kind kind = CareBlock.Kind.valueOf(id.toUpperCase(Locale.ROOT));
             Supplier<Block> block = BarelyCoreRegistrations.register(ModInfo.ID, Registries.BLOCK, id,
-                    name -> create(type, stages, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name))));
+                    name -> new CareBlock(kind, BlockBehaviour.Properties.of().setId(ResourceKey.create(Registries.BLOCK, name))
+                            .strength(2.0F, 3.0F).sound(SoundType.WOOD).noOcclusion()));
             BLOCKS.add(block);
-            if (entry.get("item").getAsBoolean()) {
-                item(id, properties -> new BlockItem(block.get(), properties.useBlockDescriptionPrefix()));
-            }
+            item(id, properties -> kind == CareBlock.Kind.ANIMAL_CRATE
+                    ? new CrateItem(block.get(), properties.useBlockDescriptionPrefix())
+                    : new BlockItem(block.get(), properties.useBlockDescriptionPrefix()));
         }
+        // first, so the full pail can name it as what is left after crafting
+        Supplier<Item> pail = item("empty_milk_pail", properties -> new Item(properties.stacksTo(16)));
         for (JsonElement element : content.getAsJsonArray("items")) {
-            item(element.getAsString(), Item::new);
+            String id = element.getAsString();
+            if (id.equals("empty_milk_pail")) {
+                continue;
+            }
+            item(id, properties -> create(id, properties, pail));
         }
         BarelyCoreTabs.register(ModInfo.ID, "main", Component.translatable("itemGroup." + ModInfo.ID),
                 () -> ITEMS.get(0).get(), output -> ITEMS.forEach(item -> output.accept(item.get())));
     }
 
-    private static void item(String id, Function<Item.Properties, Item> factory) {
-        ITEMS.add(BarelyCoreRegistrations.register(ModInfo.ID, Registries.ITEM, id,
-                name -> factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name)))));
+    private static Item create(String id, Item.Properties properties, Supplier<Item> pail) {
+        if (id.equals("fishing_net")) {
+            return new FishingNetItem(properties.stacksTo(1));
+        }
+        if (id.equals("milk_pail")) {
+            return new Item(properties.stacksTo(1).craftRemainder(pail.get()));
+        }
+        if (id.equals("lineage_ledger") || id.equals("grooming_brush") || id.equals("hoof_clippers")) {
+            return new Item(properties.stacksTo(1));
+        }
+        if (id.endsWith("_milk_bottle")) {
+            return new Item(food(properties.stacksTo(16), "milk").component(DataComponents.CONSUMABLE, Consumables.DEFAULT_DRINK)
+                    .usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE));
+        }
+        if (id.endsWith("_honey")) {
+            return new Item(food(properties.stacksTo(16), "honey").component(DataComponents.CONSUMABLE, Consumables.HONEY_BOTTLE)
+                    .usingConvertsTo(Items.GLASS_BOTTLE).craftRemainder(Items.GLASS_BOTTLE));
+        }
+        String food = switch (id) {
+            case "raw_carp", "raw_catfish", "raw_perch", "raw_tilapia", "raw_trout", "raw_crayfish" -> "rawFish";
+            case "raw_buffalo", "raw_duck", "raw_goat", "raw_goose", "raw_quail", "raw_turkey", "raw_venison" -> "rawMeat";
+            case "snail" -> "snail";
+            default -> null;
+        };
+        if (food != null) {
+            food(properties, food).component(DataComponents.CONSUMABLE, Consumables.DEFAULT_FOOD);
+        }
+        return new Item(properties);
     }
 
-    private static Block create(String type, int stages, BlockBehaviour.Properties base) {
-        BlockBehaviour.Properties wood = base.strength(2.0F, 3.0F).sound(SoundType.WOOD);
-        return switch (type) {
-            case "cube" -> new Block(wood);
-            case "pillar" -> new RotatedPillarBlock(wood);
-            case "leaves" -> new UntintedParticleLeavesBlock(0.0F, ParticleTypes.CHERRY_LEAVES, AmbientLeavesBlockSoundPlayer.noAmbientSound(),
-                    base.strength(0.2F).sound(SoundType.GRASS).randomTicks().noOcclusion());
-            case "plant" -> new PlantBlock(base.noCollision().instabreak().sound(SoundType.GRASS).noOcclusion());
-            case "stairs" -> new StairBlock(Blocks.OAK_PLANKS.defaultBlockState(), wood) { };
-            case "slab" -> new SlabBlock(wood);
-            case "fence" -> new FenceBlock(wood);
-            case "fence_gate" -> new FenceGateBlock(WoodType.OAK, wood);
-            case "button" -> new ButtonBlock(BlockSetType.OAK, 30, base.noCollision().strength(0.5F)) { };
-            case "pressure_plate" -> new PressurePlateBlock(BlockSetType.OAK, wood.noCollision()) { };
-            case "door" -> new DoorBlock(BlockSetType.OAK, wood.noOcclusion()) { };
-            case "trapdoor" -> new TrapDoorBlock(BlockSetType.OAK, wood.noOcclusion()) { };
-            case "staged" -> StagedBlock.of(stages, wood.noOcclusion());
-            case "crop" -> StagedBlock.of(stages, base.noCollision().instabreak().sound(SoundType.GRASS).noOcclusion());
-            default -> throw new IllegalStateException("content.json has an unknown block type: " + type);
-        };
+    /** Food values come from the config, read when the item's components are built. */
+    private static Item.Properties food(Item.Properties properties, String name) {
+        return properties.delayedComponent(DataComponents.FOOD,
+                context -> new FoodProperties(Settings.hunger(name), Settings.saturation(name), false));
+    }
+
+    private static Supplier<Item> item(String id, Function<Item.Properties, Item> factory) {
+        Supplier<Item> item = BarelyCoreRegistrations.register(ModInfo.ID, Registries.ITEM, id,
+                name -> factory.apply(new Item.Properties().setId(ResourceKey.create(Registries.ITEM, name))));
+        ITEMS.add(item);
+        return item;
     }
 
     private static JsonObject read() {

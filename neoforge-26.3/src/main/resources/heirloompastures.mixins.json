@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.itmecasey.heirloompastures.neoforge.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "client": ["LivingEntityRendererMixin", "SheepWoolLayerMixin"],
+  "injectors": {"defaultRequire": 1}
+}

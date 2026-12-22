@@ -1,0 +1,6 @@
+{
+ "parent": "minecraft:item/generated",
+ "textures": {
+  "layer0": "heirloompastures:item/silkworm_spawn_egg"
+ }
+}

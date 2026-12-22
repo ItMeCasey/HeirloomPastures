@@ -1,0 +1,188 @@
+{
+ "texture_size": [
+  128,
+  128
+ ],
+ "boxes": [
+  {
+   "part": "leg_left",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "origin": [
+    -2.0,
+    0,
+    0
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_right",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "origin": [
+    1.0,
+    0,
+    0
+   ],
+   "uv": [
+    4,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "body",
+   "size": [
+    6,
+    5,
+    8
+   ],
+   "origin": [
+    -3.0,
+    2,
+    -4.0
+   ],
+   "uv": [
+    8,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "tail",
+   "size": [
+    3,
+    2,
+    2
+   ],
+   "origin": [
+    -1.5,
+    5,
+    4.0
+   ],
+   "uv": [
+    36,
+    0
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "wing_left",
+   "size": [
+    1,
+    3,
+    6
+   ],
+   "origin": [
+    -4.0,
+    3,
+    -3.0
+   ],
+   "uv": [
+    46,
+    0
+   ],
+   "paint": "wing"
+  },
+  {
+   "part": "wing_right",
+   "size": [
+    1,
+    3,
+    6
+   ],
+   "origin": [
+    3.0,
+    3,
+    -3.0
+   ],
+   "uv": [
+    60,
+    0
+   ],
+   "paint": "wing"
+  },
+  {
+   "part": "foot_left",
+   "size": [
+    3,
+    1,
+    3
+   ],
+   "origin": [
+    -3.0,
+    0,
+    -2
+   ],
+   "uv": [
+    74,
+    0
+   ],
+   "paint": "foot"
+  },
+  {
+   "part": "foot_right",
+   "size": [
+    3,
+    1,
+    3
+   ],
+   "origin": [
+    0.0,
+    0,
+    -2
+   ],
+   "uv": [
+    86,
+    0
+   ],
+   "paint": "foot"
+  },
+  {
+   "part": "head",
+   "size": [
+    4,
+    4,
+    4
+   ],
+   "origin": [
+    -2.0,
+    6,
+    -6.0
+   ],
+   "uv": [
+    98,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "beak",
+   "size": [
+    2,
+    1,
+    2
+   ],
+   "origin": [
+    -1,
+    7,
+    -8.0
+   ],
+   "uv": [
+    114,
+    0
+   ],
+   "paint": "beak"
+  }
+ ]
+}

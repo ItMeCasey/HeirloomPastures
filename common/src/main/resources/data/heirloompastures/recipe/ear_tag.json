@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "minecraft:iron_nugget",
+  "minecraft:paper"
+ ],
+ "result": {
+  "id": "heirloompastures:ear_tag",
+  "count": 2
+ }
+}

@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "heirloompastures:lavender_honey"
+ ],
+ "result": {
+  "id": "minecraft:sugar",
+  "count": 3
+ }
+}

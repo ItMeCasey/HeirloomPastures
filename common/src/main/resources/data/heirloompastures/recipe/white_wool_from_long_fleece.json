@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "FF",
+  "FF"
+ ],
+ "key": {
+  "F": "heirloompastures:long_fleece"
+ },
+ "result": {
+  "id": "minecraft:white_wool"
+ }
+}

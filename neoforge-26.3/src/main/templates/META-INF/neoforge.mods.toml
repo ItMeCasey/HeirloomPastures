@@ -12,6 +12,9 @@ authors="${mod_authors}"
 displayURL="https://itmecasey.com/wiki/heirloompastures/"
 description='''${mod_description}'''
 
+[[mixins]]
+config="heirloompastures.mixins.json"
+
 [[dependencies.${mod_id}]]
     modId="neoforge"
     type="required"

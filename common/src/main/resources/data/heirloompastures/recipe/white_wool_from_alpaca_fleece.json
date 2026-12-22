@@ -1,0 +1,14 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "FF",
+  "FF"
+ ],
+ "key": {
+  "F": "heirloompastures:alpaca_fleece"
+ },
+ "result": {
+  "id": "minecraft:white_wool"
+ }
+}

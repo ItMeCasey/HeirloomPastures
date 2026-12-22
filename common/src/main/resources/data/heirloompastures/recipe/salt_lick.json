@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "T",
+  "S"
+ ],
+ "key": {
+  "T": "heirloompastures:salt_block",
+  "S": "#minecraft:wooden_slabs"
+ },
+ "result": {
+  "id": "heirloompastures:salt_lick"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "values": [
+  "minecraft:cherry_leaves",
+  "minecraft:flowering_azalea",
+  "minecraft:flowering_azalea_leaves",
+  {
+   "id": "heirloomorchards:hanging_apple",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_pear",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_plum",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_peach",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_apricot",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_cherry",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_orange",
+   "required": false
+  },
+  {
+   "id": "heirloomorchards:hanging_lemon",
+   "required": false
+  }
+ ]
+}

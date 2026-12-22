@@ -1,0 +1,10 @@
+{
+ "values": [
+  "#minecraft:leaves",
+  {
+   "id": "heirloomorchards:mulberry_leaves",
+   "required": false
+  },
+  "heirloompastures:animal_feed"
+ ]
+}

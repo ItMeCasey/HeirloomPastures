@@ -1,0 +1,11 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  "heirloompastures:sheepskin",
+  "heirloompastures:sheepskin"
+ ],
+ "result": {
+  "id": "minecraft:white_wool"
+ }
+}

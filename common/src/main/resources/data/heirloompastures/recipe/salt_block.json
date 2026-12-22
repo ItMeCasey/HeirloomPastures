@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "CB",
+  "BC"
+ ],
+ "key": {
+  "C": "minecraft:calcite",
+  "B": "minecraft:bone_meal"
+ },
+ "result": {
+  "id": "heirloompastures:salt_block"
+ }
+}

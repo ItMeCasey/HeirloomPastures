@@ -1,0 +1,19 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:birch_forest",
+  "minecraft:dark_forest"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:turkey",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+   },
+   "weight": 6
+  }
+ ]
+}

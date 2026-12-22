@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "W W",
+  "WIW",
+  "WWW"
+ ],
+ "key": {
+  "W": "#minecraft:planks",
+  "I": "minecraft:iron_ingot"
+ },
+ "result": {
+  "id": "heirloompastures:water_trough"
+ }
+}

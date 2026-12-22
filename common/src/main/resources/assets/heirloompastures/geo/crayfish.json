@@ -1,0 +1,350 @@
+{
+ "texture_size": [
+  128,
+  128
+ ],
+ "boxes": [
+  {
+   "part": "body",
+   "size": [
+    6,
+    3,
+    7
+   ],
+   "origin": [
+    -3,
+    1,
+    -3
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "tail",
+   "size": [
+    4,
+    2,
+    4
+   ],
+   "origin": [
+    -2,
+    1,
+    4
+   ],
+   "uv": [
+    26,
+    0
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "fan",
+   "size": [
+    6,
+    1,
+    2
+   ],
+   "origin": [
+    -3,
+    1,
+    8
+   ],
+   "uv": [
+    42,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "claw_left",
+   "size": [
+    3,
+    2,
+    4
+   ],
+   "origin": [
+    -6,
+    1,
+    -7
+   ],
+   "uv": [
+    58,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "claw_right",
+   "size": [
+    3,
+    2,
+    4
+   ],
+   "origin": [
+    3,
+    1,
+    -7
+   ],
+   "uv": [
+    72,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "eye_left",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "origin": [
+    -2,
+    4,
+    -3
+   ],
+   "uv": [
+    86,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "eye_right",
+   "size": [
+    1,
+    2,
+    1
+   ],
+   "origin": [
+    1,
+    4,
+    -3
+   ],
+   "uv": [
+    90,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "leg_0_l",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    -5,
+    0,
+    -2
+   ],
+   "uv": [
+    94,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_0_r",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    3,
+    0,
+    -2
+   ],
+   "uv": [
+    100,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_1_l",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    -5,
+    0,
+    0
+   ],
+   "uv": [
+    106,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_1_r",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    3,
+    0,
+    0
+   ],
+   "uv": [
+    112,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_2_l",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    -5,
+    0,
+    2
+   ],
+   "uv": [
+    118,
+    0
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "leg_2_r",
+   "size": [
+    2,
+    1,
+    1
+   ],
+   "origin": [
+    3,
+    0,
+    2
+   ],
+   "uv": [
+    0,
+    10
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "antenna_left",
+   "size": [
+    1,
+    1,
+    6
+   ],
+   "origin": [
+    -3,
+    3,
+    -9
+   ],
+   "uv": [
+    6,
+    10
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "antenna_right",
+   "size": [
+    1,
+    1,
+    6
+   ],
+   "origin": [
+    2,
+    3,
+    -9
+   ],
+   "uv": [
+    20,
+    10
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "pincer_a",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    -6,
+    2,
+    -10
+   ],
+   "uv": [
+    34,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_b",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    -4,
+    2,
+    -10
+   ],
+   "uv": [
+    42,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_c",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    3,
+    2,
+    -10
+   ],
+   "uv": [
+    50,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_d",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    5,
+    2,
+    -10
+   ],
+   "uv": [
+    58,
+    10
+   ],
+   "paint": "mark"
+  }
+ ]
+}
