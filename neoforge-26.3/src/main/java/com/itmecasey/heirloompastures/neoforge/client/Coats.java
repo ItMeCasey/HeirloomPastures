@@ -12,7 +12,10 @@ import net.minecraft.util.context.ContextKey;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.animal.equine.Markings;
 
-/** Breed coats on vanilla animals: noted on the render state, then used by the mixins in place of vanilla's texture. */
+/**
+ * Breed coats on vanilla animals: noted on the render state by a modifier (NeoForge clears render data after extraction, so it
+ * cannot be done earlier), then used by the mixins in place of vanilla's texture.
+ */
 public final class Coats {
     public static final ContextKey<Identifier> COAT = new ContextKey<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "coat"));
     public static final ContextKey<Identifier> FLEECE = new ContextKey<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "fleece"));
@@ -27,8 +30,6 @@ public final class Coats {
     }
 
     public static void extract(LivingEntity entity, LivingEntityRenderState state) {
-        state.setRenderData(COAT, null);
-        state.setRenderData(FLEECE, null);
         Species species = Husbandry.species(entity);
         if (species == null || species.isOurs()) {
             return;

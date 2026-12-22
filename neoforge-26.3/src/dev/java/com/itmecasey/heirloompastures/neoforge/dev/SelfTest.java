@@ -87,6 +87,7 @@ public final class SelfTest {
                 produce();
                 blocks();
                 tools();
+                scripts();
                 breedStart();
             } else if (ticks == 65) {
                 breedCheck();
@@ -407,6 +408,21 @@ public final class SelfTest {
     private static BlockPos releasedAt;
     private static Entity fishA;
     private static Entity fishB;
+
+    private static void scripts() {
+        var api = com.itmecasey.heirloompastures.neoforge.script.ScriptBridges.API;
+        Entity pig = SPAWNED.get("pig");
+        check("a script reads and sets an animal", api.setBreed(pig, "tamworth") && "tamworth".equals(api.breed(pig))
+                && api.setTraits(pig, 5, 4, 3, 2) && api.traits(pig).get("size") == 5 && api.feed(pig) && !api.hungry(pig));
+        Entity goat = SPAWNED.get("goat");
+        fed(goat);
+        set(goat, 1, Traits.WILD);
+        fed(goat);
+        List<Object> heard = new ArrayList<>();
+        api.on("collect", info -> heard.add(info.get("item")));
+        use(goat, stack("minecraft:glass_bottle"));
+        check("a script hears what an animal gives " + heard, heard.contains("heirloompastures:goat_milk_bottle"));
+    }
 
     private static void breedStart() {
         List<Entity> released = level.getEntities((Entity) null, new AABB(releasedAt).inflate(1.5), e -> Husbandry.species(e) == Species.DEER);

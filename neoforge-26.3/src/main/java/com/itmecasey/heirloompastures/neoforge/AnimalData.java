@@ -57,6 +57,14 @@ public record AnimalData(int breed, Traits traits, long fed, long groomed, long 
         return new AnimalData(breed, traits, fed, groomed, clipped, map, line, champion);
     }
 
+    public AnimalData withBreed(int index) {
+        return new AnimalData(index, traits, fed, groomed, clipped, given, line, champion);
+    }
+
+    public AnimalData withTraits(Traits stars) {
+        return new AnimalData(breed, stars, fed, groomed, clipped, given, line, champion);
+    }
+
     public AnimalData asChampion() {
         return new AnimalData(breed, traits, fed, groomed, clipped, given, line, true);
     }

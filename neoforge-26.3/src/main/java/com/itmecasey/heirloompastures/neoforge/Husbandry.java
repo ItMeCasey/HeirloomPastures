@@ -1,6 +1,7 @@
 package com.itmecasey.heirloompastures.neoforge;
 
 import com.itmecasey.heirloompastures.ModInfo;
+import com.itmecasey.heirloompastures.neoforge.script.ScriptApi;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -57,6 +58,16 @@ public final class Husbandry {
 
     static void set(Entity entity, AnimalData data) {
         entity.setData(Pastures.DATA.get(), data);
+    }
+
+    /** Changes a farm animal's data on the server; false when there is none to change. */
+    public static boolean change(Entity entity, java.util.function.UnaryOperator<AnimalData> change) {
+        AnimalData data = data(entity);
+        if (data == null || entity.level().isClientSide()) {
+            return false;
+        }
+        set(entity, change.apply(data));
+        return true;
     }
 
     /** Gives a farm animal that has none yet a breed and traits, as a wild one would have. */
@@ -261,6 +272,8 @@ public final class Husbandry {
         if (produce.kind() == Species.Kind.EGG) {
             stack.set(Pastures.HATCH.get(), new Hatch(species.id(), data.breed(), data.traits()));
         }
+        ScriptApi.fire("collect", java.util.Map.of("species", species.id(), "kind", produce.kind().name().toLowerCase(java.util.Locale.ROOT),
+                "item", id, "count", stack.getCount(), "animal", entity));
         return graded(stack, grade);
     }
 

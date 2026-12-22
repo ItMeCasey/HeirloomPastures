@@ -68,10 +68,16 @@ dependencies {
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
 // Optional recipe viewers: compiled against, loaded by the viewer when it is installed.
 repositories {
     maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
     maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+    // localRuntime keeps dev mods out of what the mod publishes
     maven { name = 'ItMeCasey public'; url = 'https://itmecasey.com/maven'; content { includeGroup 'com.itmecasey' } }
 }
 
@@ -81,6 +87,16 @@ dependencies {
     compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
     compileOnly 'curse.maven:architectury-api-419699:9111315'
+
+    // dev runs only: -PdevMods=jei,rei and -PmodjsJar=<path>
+    def devMods = (project.findProperty('devMods') ?: '').split(',') as List
+    if (devMods.contains('jei')) localRuntime 'curse.maven:jei-238222:9453343'
+    if (devMods.contains('rei')) {
+        localRuntime 'curse.maven:roughly-enough-items-310111:9090699'
+        localRuntime 'curse.maven:architectury-api-419699:9111315'
+        localRuntime 'me.shedaniel.cloth:cloth-config-neoforge:26.3.159'
+    }
+    if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
 }
 
 tasks.withType(JavaCompile).configureEach {

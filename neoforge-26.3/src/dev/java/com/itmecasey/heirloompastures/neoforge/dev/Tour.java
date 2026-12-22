@@ -155,7 +155,7 @@ public final class Tour {
         }
         List<String> young = List.of("minecraft:cow", "minecraft:sheep", "minecraft:pig", "heirloompastures:duck", "heirloompastures:deer");
         for (int i = 0; i < young.size(); i++) {
-            if (spawn(level, young.get(i), 8 - i * 1.8, z + 2.5, 1) instanceof net.minecraft.world.entity.AgeableMob baby) {
+            if (spawn(level, young.get(i), 8 - i * 1.8, z - 2.2, 1) instanceof net.minecraft.world.entity.AgeableMob baby) {
                 baby.setBaby(true);
             }
         }

@@ -39,8 +39,7 @@ public final class AnimalRenderer extends MobRenderer<HeirloomAnimal, AnimalStat
     @Override
     protected void scale(AnimalState state, PoseStack poseStack) {
         if (state.isBaby) {
-            // half size, keeping the feet on the ground
-            poseStack.translate(0.0F, 0.75F, 0.0F);
+            // half size; the model's ground is the origin here, so the feet stay on it
             poseStack.scale(0.5F, 0.5F, 0.5F);
         }
     }

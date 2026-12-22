@@ -35,3 +35,11 @@ config="heirloompastures.mixins.json"
     versionRange="[${barelycore_version},)"
     ordering="AFTER"
     side="BOTH"
+
+# optional; ModJS runs startup scripts while it is built, so this mod goes first
+[[dependencies.${mod_id}]]
+    modId="modjs"
+    type="optional"
+    versionRange="[2026.12.12,)"
+    ordering="BEFORE"
+    side="BOTH"
