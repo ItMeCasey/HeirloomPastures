@@ -63,10 +63,10 @@ public final class Pastures {
     }
 
     private static void animal(Species species) {
-        Species.Body body = species.body();
+        ModelShapes.Size size = ModelShapes.animal(species.id());
         Supplier<EntityType<HeirloomAnimal>> type = BarelyCoreRegistrations.register(ModInfo.ID, Registries.ENTITY_TYPE, species.id(),
                 name -> EntityType.Builder.<HeirloomAnimal>of(HeirloomAnimal::new, MobCategory.CREATURE)
-                        .sized(body.width(), body.height()).eyeHeight(body.height() * 0.85F).clientTrackingRange(10)
+                        .sized(size.width(), size.height()).eyeHeight(size.eyeHeight()).clientTrackingRange(10)
                         .build(ResourceKey.create(Registries.ENTITY_TYPE, name)));
         ANIMALS.put(species, type);
         BarelyCoreEntities.attributes(type, () -> HeirloomAnimal.attributes(species));

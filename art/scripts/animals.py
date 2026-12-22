@@ -164,13 +164,16 @@ def biped(body, head, beak, leg_h, neck_h=0):
     bw, bh, bd = body
     hw, hh, hd = head
     top = leg_h + bh
-    boxes = [("leg_left", 1, leg_h, 1, -bw / 4 - .5, 0, 0, "leg"), ("leg_right", 1, leg_h, 1, bw / 4 - .5, 0, 0, "leg"),
+    # the legs stand a hair off the feet's sole and heel, or those faces would share a plane and flicker; the same nudge
+    # is used wherever two boxes would otherwise (scripts/check_zfight.py)
+    lx = max(bw / 4, 1.5)  # far enough apart that the two feet never overlap
+    boxes = [("leg_left", 1, leg_h, 1, -lx - .5, .05, -.05, "leg"), ("leg_right", 1, leg_h, 1, lx - .5, .05, -.05, "leg"),
              ("body", bw, bh, bd, -bw / 2, leg_h, -bd / 2, "coat"), ("tail", max(2, bw - 3), 2, 2, -max(2, bw - 3) / 2, top - 2, bd / 2, "mark"),
              ("wing_left", 1, bh - 2, bd - 2, -bw / 2 - 1, leg_h + 1, -bd / 2 + 1, "wing"), ("wing_right", 1, bh - 2, bd - 2, bw / 2, leg_h + 1, -bd / 2 + 1, "wing")]
     if neck_h:
         boxes.append(("neck", 2, neck_h, 2, -1, top - 2, -bd / 2 - 1, "head"))
     hy = top - 2 + neck_h if neck_h else top - 1
-    boxes += [("foot_left", 3, 1, 3, -bw / 4 - 1.5, 0, -2, "foot"), ("foot_right", 3, 1, 3, bw / 4 - 1.5, 0, -2, "foot")]
+    boxes += [("foot_left", 3, 1, 3, -lx - 1.5, 0, -2, "foot"), ("foot_right", 3, 1, 3, lx - 1.5, 0, -2, "foot")]
     boxes += [("head", hw, hh, hd, -hw / 2, hy, -bd / 2 - hd + 2, "head"), ("beak", 2, 1, 2, -1, hy + 1, -bd / 2 - hd, "beak")]
     return boxes
 
@@ -179,8 +182,8 @@ def quadruped(body, head, leg, neck_h=0):
     bw, bh, bd = body
     hw, hh, hd = head
     lw, lh = leg
-    boxes = [(f"leg_{n}", lw, lh, lw, x, 0, z, "leg") for n, x, z in (("front_left", -bw / 2, -bd / 2), ("front_right", bw / 2 - lw, -bd / 2),
-                                                                     ("back_left", -bw / 2, bd / 2 - lw), ("back_right", bw / 2 - lw, bd / 2 - lw))]
+    boxes = [(f"leg_{n}", lw, lh, lw, x, 0, z, "leg") for n, x, z in (("front_left", -bw / 2 + .05, -bd / 2), ("front_right", bw / 2 - lw - .05, -bd / 2),
+                                                                     ("back_left", -bw / 2 + .05, bd / 2 - lw), ("back_right", bw / 2 - lw - .05, bd / 2 - lw))]
     boxes.append(("body", bw, bh, bd, -bw / 2, lh, -bd / 2, "coat"))
     top = lh + bh
     if neck_h:
@@ -198,13 +201,13 @@ def with_extras(made, horns=False, antlers=False, ears=False, udder=False, topkn
     body = next(b for b in boxes if b[0] == "body")
     boxes.append(("tuft", 2, 2, 2, -1, body[5] + body[2] - 6, body[6] + body[3], "coat"))
     if udder:
-        boxes.append(("udder", 5, 2, 5, -2.5, body[5] - 2, 1, "udder"))
+        boxes.append(("udder", 5, 2, 5, -2.5, body[5] - 1.95, 1, "udder"))
     if topknot:
-        boxes.append(("topknot", hw - 1, 2, hd - 2, -(hw - 1) / 2, hy + hh, hz + 1, "coat"))
+        boxes.append(("topknot", hw - 1, 2, hd - 2, -(hw - 1) / 2, hy + hh - .05, hz + 1, "coat"))
     if horns:
         boxes += [("horn_left", 4, 2, 2, -hw / 2 - 4, hy + hh - 2, z, "horn"), ("horn_right", 4, 2, 2, hw / 2, hy + hh - 2, z, "horn")]
     if antlers:
-        for name, x in (("antler_left", -hw / 2), ("antler_right", hw / 2 - 1)):
+        for name, x in (("antler_left", -hw / 2 + 1), ("antler_right", hw / 2 - 2)):
             side = -1 if name == "antler_left" else 1
             boxes += [(name, 1, 6, 1, x, hy + hh, z, "horn"), (name + "_tine", 1, 1, 3, x, hy + hh + 3, z - 3, "horn"),
                       (name + "_spur", 1, 3, 1, x + side, hy + hh + 4, z, "horn")]
@@ -213,16 +216,16 @@ def with_extras(made, horns=False, antlers=False, ears=False, udder=False, topkn
     return boxes
 
 
-SNAIL = [("foot", 4, 2, 10, -2, 0, -5, "head"), ("shell", 6, 7, 6, -3, 2, -2, "coat"), ("whorl", 7, 3, 3, -3.5, 4, -.5, "mark"),
-         ("neck", 4, 3, 3, -2, 2, -5, "head"), ("stalk_left", 1, 3, 1, -2, 5, -5, "head"), ("stalk_right", 1, 3, 1, 1, 5, -5, "head"),
-         ("eye_left", 1, 1, 1, -2, 8, -5, "dark"), ("eye_right", 1, 1, 1, 1, 8, -5, "dark"), ("skirt", 5, 1, 11, -2.5, 0, -5.5, "head")]
+SNAIL = [("foot", 4, 2, 10, -2, .05, -5, "head"), ("shell", 6, 7, 6, -3, 2, -2, "coat"), ("whorl", 7, 3, 3, -3.5, 4, -.5, "mark"),
+         ("neck", 4, 3, 3, -2, 2.05, -5, "head"), ("stalk_left", 1, 3, 1, -2, 5.05, -5, "head"), ("stalk_right", 1, 3, 1, 1, 5.05, -5, "head"),
+         ("eye_left", 1, 1, 1, -2, 8.05, -5, "dark"), ("eye_right", 1, 1, 1, 1, 8.05, -5, "dark"), ("skirt", 5, 1, 11, -2.5, 0, -5.5, "head")]
 CRAYFISH = [("body", 6, 3, 7, -3, 1, -3, "coat"), ("tail", 4, 2, 4, -2, 1, 4, "mark"), ("fan", 6, 1, 2, -3, 1, 8, "coat"),
             ("claw_left", 3, 2, 4, -6, 1, -7, "coat"), ("claw_right", 3, 2, 4, 3, 1, -7, "coat"),
             ("eye_left", 1, 2, 1, -2, 4, -3, "head"), ("eye_right", 1, 2, 1, 1, 4, -3, "head")] + [
     (f"leg_{i}_{s}", 2, 1, 1, x, 0, -2 + i * 2, "leg") for i in range(3) for s, x in (("l", -5), ("r", 3))] + [
     ("antenna_left", 1, 1, 6, -3, 3, -9, "leg"), ("antenna_right", 1, 1, 6, 2, 3, -9, "leg")] + [
     (f"pincer_{n}", 1, 1, 3, x, 2, -10, "mark") for n, x in (("a", -6), ("b", -4), ("c", 3), ("d", 5))]
-SILKWORM = [(f"segment_{i}", 4 - (i % 2), 3 - (i % 2), 3, -(4 - (i % 2)) / 2, 0, -6 + i * 3, "coat" if i % 2 == 0 else "mark") for i in range(4)] + [
+SILKWORM = [(f"segment_{i}", 4 - (i % 2), 3 - (i % 2), 3, -(4 - (i % 2)) / 2, .05, -6 + i * 3, "coat" if i % 2 == 0 else "mark") for i in range(4)] + [
     ("head", 3, 3, 2, -1.5, 0, -8, "head"), ("horn", 1, 2, 1, -.5, 2, 4, "horn")] + [
     (f"foot_{i}_{s}", 1, 1, 1, x, 0, -5 + i * 3, "head") for i in range(4) for s, x in (("l", -2.5), ("r", 1.5))]
 

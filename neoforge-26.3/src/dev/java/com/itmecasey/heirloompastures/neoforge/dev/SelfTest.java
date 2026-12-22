@@ -89,6 +89,8 @@ public final class SelfTest {
                 spawnAll();
                 sounds();
                 names();
+                shapes();
+                sizes();
             } else if (ticks == 60) {
                 care();
                 produce();
@@ -192,6 +194,89 @@ public final class SelfTest {
             AnimalData data = Husbandry.data(entity);
             check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
                     data != null && data.breed() >= 0 && data.breed() <= 3);
+        }
+    }
+
+    /** Every care block, in every state, is outlined and solid where its model is and nowhere else. */
+    private static void shapes() {
+        for (var holder : Content.BLOCKS) {
+            Block block = holder.get();
+            String id = BuiltInRegistries.BLOCK.getKey(block).getPath();
+            var variants = asset("blockstates/" + id).getAsJsonObject("variants");
+            for (BlockState state : block.getStateDefinition().getPossibleStates()) {
+                int stage = state.getValue(CareBlock.STAGE);
+                var variant = variants.has("") ? variants.get("") : variants.get("stage=" + stage);
+                String model = variant.getAsJsonObject().get("model").getAsString();
+                var outline = state.getShape(level, BlockPos.ZERO);
+                List<AABB> boxes = new ArrayList<>();
+                for (var element : asset("models/" + model.substring(model.indexOf(':') + 1)).getAsJsonArray("elements")) {
+                    var from = element.getAsJsonObject().getAsJsonArray("from");
+                    var to = element.getAsJsonObject().getAsJsonArray("to");
+                    boxes.add(new AABB(from.get(0).getAsDouble() / 16, from.get(1).getAsDouble() / 16, from.get(2).getAsDouble() / 16,
+                            to.get(0).getAsDouble() / 16, to.get(1).getAsDouble() / 16, to.get(2).getAsDouble() / 16));
+                }
+                // the middle of every sixteenth of the block is inside the shape exactly when it is inside the model
+                int wrong = 0;
+                for (int x = 0; x < 16; x++) {
+                    for (int y = 0; y < 16; y++) {
+                        for (int z = 0; z < 16; z++) {
+                            double px = (x + 0.5) / 16;
+                            double py = (y + 0.5) / 16;
+                            double pz = (z + 0.5) / 16;
+                            if (boxes.stream().anyMatch(b -> b.contains(px, py, pz))
+                                    != outline.toAabbs().stream().anyMatch(b -> b.contains(px, py, pz))) {
+                                wrong++;
+                            }
+                        }
+                    }
+                }
+                check(id + " stage " + stage + " is shaped like " + model + " (" + wrong + " wrong)", wrong == 0);
+                check(id + " stage " + stage + " collides where it is outlined", !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
+                        outline, state.getCollisionShape(level, BlockPos.ZERO), net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME));
+            }
+        }
+    }
+
+    /** Every animal of ours is as tall as its head, looks out of its own eyes and, young, is half of all that. */
+    private static void sizes() {
+        for (Species species : Species.values()) {
+            if (!species.isOurs()) {
+                continue;
+            }
+            double head = 0;
+            double length = 0;
+            double breadth = 16;
+            for (var element : asset("geo/" + species.id()).getAsJsonArray("boxes")) {
+                var box = element.getAsJsonObject();
+                String part = box.get("part").getAsString();
+                var at = box.getAsJsonArray("origin");
+                var size = box.getAsJsonArray("size");
+                if (part.equals("head") || part.equals("body") || part.equals("shell")) {
+                    head = Math.max(head, (at.get(1).getAsDouble() + size.get(1).getAsDouble()) / 16);
+                    breadth = Math.min(breadth, Math.min(size.get(0).getAsDouble(), size.get(2).getAsDouble()) / 16);
+                }
+                length = Math.max(length, (at.get(2).getAsDouble() + size.get(2).getAsDouble()) / 8);
+            }
+            var animal = (net.minecraft.world.entity.LivingEntity) spawn(species.typeId(), 100, 20);
+            float width = animal.getBbWidth();
+            float height = animal.getBbHeight();
+            float eye = animal.getEyeHeight();
+            check(species.id() + " is " + width + " wide, " + height + " tall, eyes at " + eye,
+                    height >= head - 0.001 && height <= head + 0.25 && eye > height * 0.4F && eye <= height
+                            && width >= breadth && width <= Math.max(1.3, length));
+            ((net.minecraft.world.entity.AgeableMob) animal).setBaby(true);
+            check("a young " + species.id() + " is half the size", Math.abs(animal.getBbWidth() - width / 2) < 0.001F
+                    && Math.abs(animal.getBbHeight() - height / 2) < 0.001F && Math.abs(animal.getEyeHeight() - eye / 2) < 0.001F);
+            animal.discard();
+        }
+    }
+
+    private static JsonObject asset(String file) {
+        try (var reader = new InputStreamReader(SelfTest.class.getResourceAsStream("/assets/" + ModInfo.ID + "/" + file + ".json"),
+                StandardCharsets.UTF_8)) {
+            return JsonParser.parseReader(reader).getAsJsonObject();
+        } catch (java.io.IOException e) {
+            throw new IllegalStateException(e);
         }
     }
 

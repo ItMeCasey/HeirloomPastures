@@ -1,5 +1,6 @@
 package com.itmecasey.heirloompastures.neoforge;
 
+import java.util.Locale;
 import net.minecraft.core.BlockPos;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
@@ -27,20 +28,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** The blocks that look after animals. {@code stage} is 1 while a trough, nesting box or incubator holds something. */
 public final class CareBlock extends Block implements EntityBlock {
     public enum Kind {
-        FEED_TROUGH(Block.box(0, 0, 3, 16, 8, 13)),
-        WATER_TROUGH(Block.box(0, 0, 3, 16, 8, 13)),
-        NESTING_BOX(Block.box(1, 0, 1, 15, 8, 15)),
-        INCUBATOR(Block.box(1, 0, 1, 15, 14, 15)),
-        MILKING_STOOL(Block.box(3, 0, 3, 13, 9, 13)),
-        LEAD_POST(Block.box(6, 0, 6, 10, 16, 10)),
-        SALT_LICK(Block.box(4, 0, 4, 12, 10, 12)),
-        ANIMAL_CRATE(Block.box(1, 0, 1, 15, 14, 15));
-
-        final VoxelShape shape;
-
-        Kind(VoxelShape shape) {
-            this.shape = shape;
-        }
+        FEED_TROUGH, WATER_TROUGH, NESTING_BOX, INCUBATOR, MILKING_STOOL, LEAD_POST, SALT_LICK, ANIMAL_CRATE;
 
         boolean holds() {
             return ordinal() <= INCUBATOR.ordinal();
@@ -49,10 +37,12 @@ public final class CareBlock extends Block implements EntityBlock {
 
     public static final IntegerProperty STAGE = IntegerProperty.create("stage", 0, 1);
     private final Kind kind;
+    private final VoxelShape[] shapes;
 
     CareBlock(Kind kind, Properties properties) {
         super(properties);
         this.kind = kind;
+        this.shapes = ModelShapes.block(kind.name().toLowerCase(Locale.ROOT));
         registerDefaultState(stateDefinition.any().setValue(STAGE, 0));
     }
 
@@ -71,7 +61,7 @@ public final class CareBlock extends Block implements EntityBlock {
 
     @Override
     protected VoxelShape getShape(BlockState state, BlockGetter level, BlockPos pos, CollisionContext context) {
-        return kind.shape;
+        return shapes[state.getValue(STAGE)];
     }
 
     @Override

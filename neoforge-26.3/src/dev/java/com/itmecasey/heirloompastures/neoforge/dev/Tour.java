@@ -87,6 +87,10 @@ public final class Tour {
             names(mc);
             return;
         }
+        if ("shapes".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            shapes(mc);
+            return;
+        }
         if ("ledger".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
             ledger(mc);
             return;
@@ -281,6 +285,90 @@ public final class Tour {
             mc.stop();
             next();
         }
+    }
+
+    /** Each care block state the tour looks at, so its outline is drawn: id and stage. */
+    private static final String[] STATES = {"feed_trough:0", "feed_trough:1", "water_trough:0", "water_trough:1", "nesting_box:0",
+            "nesting_box:1", "incubator:0", "incubator:1", "milking_stool:0", "lead_post:0", "salt_lick:0", "animal_crate:0"};
+
+    /**
+     * Every care block state under the crosshair, outlined, then every animal of ours grown and young with its hitbox and
+     * eye line drawn, from the front corner and the side.
+     */
+    private static void shapes(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        int blocks = STATES.length;
+        List<Species> ours = java.util.Arrays.stream(Species.values()).filter(Species::isOurs).toList();
+        if (step == 0) {
+            if (ticks > 60 && mc.gui.screen() == null) {
+                y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    for (int i = 0; i < blocks; i++) {
+                        String[] state = STATES[i].split(":");
+                        level.setBlock(new BlockPos(i * 6, y, 0), BuiltInRegistries.BLOCK
+                                .getValue(Identifier.fromNamespaceAndPath("heirloompastures", state[0])).defaultBlockState()
+                                .setValue(com.itmecasey.heirloompastures.neoforge.CareBlock.STAGE, Integer.parseInt(state[1])), 3);
+                    }
+                    for (int i = 0; i < ours.size(); i++) {
+                        for (int young = 0; young < 2; young++) {
+                            Entity animal = spawn(level, ours.get(i).typeId(), i * 8 + 0.5 + young * 1.8, 20.5, 0);
+                            animal.snapTo(animal.getX(), y, animal.getZ(), 180.0F, 0.0F);
+                            ((Mob) animal).setYBodyRot(180.0F);
+                            ((Mob) animal).setYHeadRot(180.0F);
+                            ((net.minecraft.world.entity.AgeableMob) animal).setBaby(young == 1);
+                        }
+                    }
+                });
+                run("gamemode creative @p", "time set noon", "weather clear", "clear @p");
+                next();
+            }
+            return;
+        }
+        int shot = (step - 1) / 2;
+        boolean aim = (step - 1) % 2 == 0;
+        if (shot >= blocks + ours.size() * 2) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            return;
+        }
+        if (aim) {
+            if (ticks > 4) {
+                mc.player.getAbilities().flying = true;
+                mc.player.onUpdateAbilities();
+                if (shot < blocks) {
+                    look(shot * 6 + 1.75, y + 1.5, -1.0, shot * 6 + 0.5, y + 0.3, 0.5);
+                } else {
+                    mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
+                            net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.ALWAYS_ON);
+                    int animal = (shot - blocks) / 2;
+                    double x = animal * 8 + 1.4;
+                    double tall = com.itmecasey.heirloompastures.neoforge.ModelShapes.animal(ours.get(animal).id()).height();
+                    double far = 1.6 + tall * 1.3;
+                    if ((shot - blocks) % 2 == 0) {
+                        look(x - far * 0.55, y + tall + 0.6, 20.5 - far, x, y + tall * 0.4, 20.5);
+                    } else {
+                        look(x - far - 0.9, y + tall * 0.6, 20.5, x, y + tall * 0.45, 20.5);
+                    }
+                }
+                next();
+            }
+        } else if (ticks > 30 && mc.levelRenderer.hasRenderedAllSections()) {
+            String name = shot < blocks ? "shape_" + STATES[shot].replace(':', '_')
+                    : "size_" + ours.get((shot - blocks) / 2).id() + "_" + (shot - blocks) % 2;
+            shot(mc, name);
+            next();
+        }
+    }
+
+    /** Stands the player so that their eyes are at the first point, facing the second. */
+    private static void look(double x, double y, double z, double atX, double atY, double atZ) {
+        double dx = atX - x;
+        double dy = atY - y;
+        double dz = atZ - z;
+        double yaw = Math.toDegrees(Math.atan2(-dx, dz));
+        double pitch = -Math.toDegrees(Math.atan2(dy, Math.sqrt(dx * dx + dz * dz)));
+        run("tp @p " + x + " " + (y - 1.62) + " " + z + " " + yaw + " " + pitch);
     }
 
     private static void camera(int scene) {

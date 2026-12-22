@@ -22,16 +22,16 @@ public enum Species {
     CARP("minecraft:salmon", "carp", breeds("common_carp", "mirror_carp", "grass_carp", "koi"), Trait.FORAGES, Trait.FISH),
     TROUT("minecraft:cod", "trout", breeds("brook", "rainbow", "brown", "golden_trout"), Trait.FORAGES, Trait.FISH),
     MOOSHROOM("minecraft:mooshroom", "mooshroom", breeds("crimson", "chanterelle", "morel", "glowcap"), Trait.HOOFED),
-    DUCK("duck", breeds("pekin", "khaki", "rouen", "mandarin"), new Body(0.5F, 0.6F, 6, 0.25), Trait.BIRD),
-    GOOSE("goose", breeds("embden", "toulouse", "sebastopol", "golden_goose"), new Body(0.7F, 1.0F, 8, 0.22), Trait.BIRD),
-    TURKEY("turkey", breeds("bronze", "bourbon_red", "narragansett", "royal_palm"), new Body(0.7F, 1.0F, 10, 0.22), Trait.BIRD),
-    QUAIL("quail", breeds("coturnix", "bobwhite", "button", "snowy"), new Body(0.4F, 0.45F, 4, 0.25), Trait.BIRD),
-    WATER_BUFFALO("water_buffalo", breeds("murrah", "swamp", "carabao", "white_buffalo"), new Body(1.1F, 1.4F, 24, 0.19), Trait.HOOFED),
-    ALPACA("alpaca", breeds("huacaya", "fawn", "black_alpaca", "rose_grey"), new Body(0.8F, 1.5F, 14, 0.22), Trait.HOOFED),
-    DEER("deer", breeds("red_deer", "fallow", "sika", "white_hart"), new Body(0.8F, 1.4F, 14, 0.28), Trait.HOOFED),
-    SNAIL("snail", breeds("garden", "roman", "grove", "opal"), new Body(0.45F, 0.5F, 3, 0.08)),
-    CRAYFISH("crayfish", breeds("signal", "marron", "yabby", "blue_crayfish"), new Body(0.6F, 0.35F, 4, 0.14), Trait.AQUATIC),
-    SILKWORM("silkworm", breeds("white_silkworm", "zebra", "tiger_silkworm", "jade"), new Body(0.45F, 0.3F, 3, 0.07));
+    DUCK("duck", breeds("pekin", "khaki", "rouen", "mandarin"), new Body(6, 0.25), Trait.BIRD),
+    GOOSE("goose", breeds("embden", "toulouse", "sebastopol", "golden_goose"), new Body(8, 0.22), Trait.BIRD),
+    TURKEY("turkey", breeds("bronze", "bourbon_red", "narragansett", "royal_palm"), new Body(10, 0.22), Trait.BIRD),
+    QUAIL("quail", breeds("coturnix", "bobwhite", "button", "snowy"), new Body(4, 0.25), Trait.BIRD),
+    WATER_BUFFALO("water_buffalo", breeds("murrah", "swamp", "carabao", "white_buffalo"), new Body(24, 0.19), Trait.HOOFED),
+    ALPACA("alpaca", breeds("huacaya", "fawn", "black_alpaca", "rose_grey"), new Body(14, 0.22), Trait.HOOFED),
+    DEER("deer", breeds("red_deer", "fallow", "sika", "white_hart"), new Body(14, 0.28), Trait.HOOFED),
+    SNAIL("snail", breeds("garden", "roman", "grove", "opal"), new Body(3, 0.08)),
+    CRAYFISH("crayfish", breeds("signal", "marron", "yabby", "blue_crayfish"), new Body(4, 0.14), Trait.AQUATIC),
+    SILKWORM("silkworm", breeds("white_silkworm", "zebra", "tiger_silkworm", "jade"), new Body(3, 0.07));
 
     /** What a thing given by hand is, which also picks its refill time. */
     public enum Kind { MILK, EGG, FIBER, FEATHER, SILK, ANTLER, HONEY }
@@ -41,8 +41,8 @@ public enum Species {
 
     public enum Trait { HOOFED, BIRD, FORAGES, FISH, AQUATIC }
 
-    /** Size, health and speed of an animal of our own. */
-    public record Body(float width, float height, int health, double speed) {}
+    /** Health and speed of an animal of our own. Its size comes from its model, see {@link ModelShapes}. */
+    public record Body(int health, double speed) {}
 
     /** One thing this species gives. {@code items} has one id for each breed; an empty id means that breed gives none. */
     public record Produce(Kind kind, Tool tool, List<String> items) {

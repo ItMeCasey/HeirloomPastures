@@ -22,6 +22,7 @@ Spend: none
 - [~] Chicken coats repainted (beaks, legs, chicks), waiting for approval (w:1)
 - [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [x] Casey has played it and approved it (w:1)
+- [x] Block shapes, animal hitboxes and eye heights follow the models, with no coplanar faces (self test, hidden client) (w:2)
 - [~] Sounds for the new animals and hoof clippers from pitched vanilla sounds, not yet heard by Casey (w:2)
 
 ## Branding and listing

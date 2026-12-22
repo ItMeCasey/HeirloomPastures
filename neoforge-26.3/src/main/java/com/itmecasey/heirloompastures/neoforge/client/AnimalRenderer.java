@@ -3,6 +3,7 @@ package com.itmecasey.heirloompastures.neoforge.client;
 import com.itmecasey.heirloompastures.neoforge.AnimalData;
 import com.itmecasey.heirloompastures.neoforge.HeirloomAnimal;
 import com.itmecasey.heirloompastures.neoforge.Husbandry;
+import com.itmecasey.heirloompastures.neoforge.ModelShapes;
 import com.itmecasey.heirloompastures.neoforge.Species;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.minecraft.client.model.geom.ModelLayerLocation;
@@ -14,7 +15,7 @@ public final class AnimalRenderer extends MobRenderer<HeirloomAnimal, AnimalStat
     private final Species species;
 
     AnimalRenderer(EntityRendererProvider.Context context, Species species, ModelLayerLocation layer) {
-        super(context, new AnimalModel(context.bakeLayer(layer)), species.body().width() * 0.5F);
+        super(context, new AnimalModel(context.bakeLayer(layer)), ModelShapes.animal(species.id()).width() * 0.5F);
         this.species = species;
     }
 
