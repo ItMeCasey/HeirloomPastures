@@ -3,8 +3,7 @@
  "category": "misc",
  "pattern": [
   "I I",
-  " I ",
-  "S S"
+  " S "
  ],
  "key": {
   "I": "minecraft:iron_ingot",
