@@ -58,16 +58,39 @@ def marks(pattern, w, h, seed):
     return out
 
 
+def ragged(cells, w, h, seed):
+    """Markings drawn on the coarse grid, with their edges broken up at the fine one."""
+    r = random.Random(seed + 7)
+    return {(x, y) for x in range(w) for y in range(h)
+            if ((x + r.choice((-1, 0, 0, 1))) // 2, (y + r.choice((-1, 0, 0, 1))) // 2) in cells}
+
+
+def strands(w, h, seed):
+    """Short vertical hairs: each column changes tone every few pixels."""
+    r = random.Random(seed + 11)
+    out = {}
+    for x in range(w):
+        y = -r.randrange(4)
+        while y < h:
+            length, tone = r.randint(2, 4), r.choice((-.075, -.035, 0, 0, .035, .075))
+            for j in range(max(0, y), min(h, y + length)):
+                out[x, j] = tone
+            y += length
+    return out
+
+
 def recolor(source, coat, mark, pattern, seed, accent=None):
     """coat/mark are hex colors. accent repaints the pink or colored features (udder, snout, comb)."""
-    im = vanilla(source)
+    small = vanilla(source)
+    im = small.resize((small.width * 2, small.height * 2), Image.NEAREST)
     w, h = im.size
     px = im.load()
     solid = [(x, y) for y in range(h) for x in range(w) if px[x, y][3]]
     median = sorted(lum(px[p]) for p in solid)[len(solid) // 2]
-    spots = marks(pattern, w, h, seed)
+    spots = ragged(marks(pattern, small.width, small.height, seed), w, h, seed)
     r = random.Random(seed + 1)
     species = source.split("/")[0]
+    strand = strands(w, h, seed)
     for x, y in solid:
         p = px[x, y]
         hue, sat, val = colorsys.rgb_to_hsv(*[c / 255 for c in p[:3]])
@@ -75,7 +98,7 @@ def recolor(source, coat, mark, pattern, seed, accent=None):
         if light < 28 or (light > 245 and species in ("pig", "horse")):
             continue  # eyes, nostrils and the darkest hoof pixels stay
         feature = ((hue > .9 or hue < .03) and sat > .2 and light > 110) and species not in ("pig", "cow")
-        if species == "cow" and (hue > .9 or hue < .03) and light > 140 and sat < .5:
+        if species == "cow" and (hue > .9 or hue < .03) and light > 140 and .2 < sat < .5:
             feature = True
         if species == "chicken" and sat > .45:
             feature = True
@@ -85,9 +108,17 @@ def recolor(source, coat, mark, pattern, seed, accent=None):
             continue
         if species in ("cow",) and sat < .2 and 90 < light < 215:
             light = median  # flatten vanilla's own patches so only the new markings show
-        grain = 1 + (light - median) / 420 + r.choice((-.045, 0, 0, .045))
+        grain = 1 + (light - median) / 420 + strand[x, y] + r.choice((-.02, 0, 0, .02))
         base = rgb(mark) if (x, y) in spots else rgb(coat)
         px[x, y] = shade(base, grain) + (p[3],)
+    old = small.load()
+    def dark(x, y):
+        return 0 <= x < small.width and 0 <= y < small.height and old[x, y][3] and lum(old[x, y]) < 45
+    for x in range(small.width):
+        for y in range(small.height):
+            if dark(x, y) and sum(dark(x + i, y + j) for i, j in ((1, 0), (-1, 0), (0, 1), (0, -1))) <= 1 and not dark(x, y - 1):
+                if species not in ("fish",):
+                    px[x * 2, y * 2] = (230, 236, 244, 255)
     return im
 
 
@@ -132,6 +163,7 @@ def biped(body, head, beak, leg_h, neck_h=0):
     if neck_h:
         boxes.append(("neck", 2, neck_h, 2, -1, top - 2, -bd / 2 - 1, "head"))
     hy = top - 2 + neck_h if neck_h else top - 1
+    boxes += [("foot_left", 3, 1, 3, -bw / 4 - 1.5, 0, -2, "foot"), ("foot_right", 3, 1, 3, bw / 4 - 1.5, 0, -2, "foot")]
     boxes += [("head", hw, hh, hd, -hw / 2, hy, -bd / 2 - hd + 2, "head"), ("beak", 2, 1, 2, -1, hy + 1, -bd / 2 - hd, "beak")]
     return boxes
 
@@ -152,27 +184,40 @@ def quadruped(body, head, leg, neck_h=0):
     return boxes, (hw, hh, hd, hy, -bd / 2 - hd + 2)
 
 
-def with_extras(made, horns=False, antlers=False, ears=False):
+def with_extras(made, horns=False, antlers=False, ears=False, udder=False, topknot=False):
     boxes, (hw, hh, hd, hy, hz) = made
     z = hz + hd - 2
+    boxes.append(("muzzle", hw - 2, 3, 2, -(hw - 2) / 2, hy, hz - 2, "muzzle"))
+    body = next(b for b in boxes if b[0] == "body")
+    boxes.append(("tuft", 2, 2, 2, -1, body[5] + body[2] - 6, body[6] + body[3], "coat"))
+    if udder:
+        boxes.append(("udder", 5, 2, 5, -2.5, body[5] - 2, 1, "udder"))
+    if topknot:
+        boxes.append(("topknot", hw - 1, 2, hd - 2, -(hw - 1) / 2, hy + hh, hz + 1, "coat"))
     if horns:
         boxes += [("horn_left", 4, 2, 2, -hw / 2 - 4, hy + hh - 2, z, "horn"), ("horn_right", 4, 2, 2, hw / 2, hy + hh - 2, z, "horn")]
     if antlers:
         for name, x in (("antler_left", -hw / 2), ("antler_right", hw / 2 - 1)):
-            boxes += [(name, 1, 5, 1, x, hy + hh, z, "horn"), (name + "_tine", 1, 1, 3, x, hy + hh + 3, z - 3, "horn")]
+            side = -1 if name == "antler_left" else 1
+            boxes += [(name, 1, 6, 1, x, hy + hh, z, "horn"), (name + "_tine", 1, 1, 3, x, hy + hh + 3, z - 3, "horn"),
+                      (name + "_spur", 1, 3, 1, x + side, hy + hh + 4, z, "horn")]
     if ears:
         boxes += [("ear_left", 1, 3, 2, -hw / 2, hy + hh, z, "coat"), ("ear_right", 1, 3, 2, hw / 2 - 1, hy + hh, z, "coat")]
     return boxes
 
 
 SNAIL = [("foot", 4, 2, 10, -2, 0, -5, "head"), ("shell", 6, 7, 6, -3, 2, -2, "coat"), ("whorl", 7, 3, 3, -3.5, 4, -.5, "mark"),
-         ("neck", 4, 3, 3, -2, 2, -5, "head"), ("stalk_left", 1, 3, 1, -2, 5, -5, "head"), ("stalk_right", 1, 3, 1, 1, 5, -5, "head")]
+         ("neck", 4, 3, 3, -2, 2, -5, "head"), ("stalk_left", 1, 3, 1, -2, 5, -5, "head"), ("stalk_right", 1, 3, 1, 1, 5, -5, "head"),
+         ("eye_left", 1, 1, 1, -2, 8, -5, "dark"), ("eye_right", 1, 1, 1, 1, 8, -5, "dark"), ("skirt", 5, 1, 11, -2.5, 0, -5.5, "head")]
 CRAYFISH = [("body", 6, 3, 7, -3, 1, -3, "coat"), ("tail", 4, 2, 4, -2, 1, 4, "mark"), ("fan", 6, 1, 2, -3, 1, 8, "coat"),
             ("claw_left", 3, 2, 4, -6, 1, -7, "coat"), ("claw_right", 3, 2, 4, 3, 1, -7, "coat"),
             ("eye_left", 1, 2, 1, -2, 4, -3, "head"), ("eye_right", 1, 2, 1, 1, 4, -3, "head")] + [
-    (f"leg_{i}_{s}", 2, 1, 1, x, 0, -2 + i * 2, "leg") for i in range(3) for s, x in (("l", -5), ("r", 3))]
+    (f"leg_{i}_{s}", 2, 1, 1, x, 0, -2 + i * 2, "leg") for i in range(3) for s, x in (("l", -5), ("r", 3))] + [
+    ("antenna_left", 1, 1, 6, -3, 3, -9, "leg"), ("antenna_right", 1, 1, 6, 2, 3, -9, "leg")] + [
+    (f"pincer_{n}", 1, 1, 3, x, 2, -10, "mark") for n, x in (("a", -6), ("b", -4), ("c", 3), ("d", 5))]
 SILKWORM = [(f"segment_{i}", 4 - (i % 2), 3 - (i % 2), 3, -(4 - (i % 2)) / 2, 0, -6 + i * 3, "coat" if i % 2 == 0 else "mark") for i in range(4)] + [
-    ("head", 3, 3, 2, -1.5, 0, -8, "head")]
+    ("head", 3, 3, 2, -1.5, 0, -8, "head"), ("horn", 1, 2, 1, -.5, 2, 4, "horn")] + [
+    (f"foot_{i}_{s}", 1, 1, 1, x, 0, -5 + i * 3, "head") for i in range(4) for s, x in (("l", -2.5), ("r", 1.5))]
 
 NEW = {
     "duck": (biped((6, 5, 8), (4, 4, 4), None, 2), [("pekin", "f8f6ee", "e8e4d8", "speckle"), ("khaki", "a8865c", "6e5436", "speckle"),
@@ -181,16 +226,16 @@ NEW = {
     "goose": (biped((8, 6, 10), (4, 4, 4), None, 3, neck_h=5), [("embden", "f8f8f4", "e4e4dc", "speckle"), ("toulouse", "8c8a84", "d8d6d0", "belly"),
                                                                   ("sebastopol", "f4f0e4", "d8d0bc", "stripes"), ("golden_goose", "f4c430", "fff098", "speckle")],
               "f08a18", "e87c10", None),
-    "turkey": (biped((8, 8, 9), (3, 4, 3), None, 4, neck_h=3), [("bronze", "5a3a20", "c08838", "stripes"), ("bourbon_red", "8c3416", "f0e8dc", "belly"),
+    "turkey": (biped((8, 8, 9), (3, 4, 3), None, 4, neck_h=3) + [("fan", 14, 11, 1, -7, 7, 5, "fan"), ("wattle", 1, 3, 1, -.5, 9, -8, "wattle")], [("bronze", "5a3a20", "c08838", "stripes"), ("bourbon_red", "8c3416", "f0e8dc", "belly"),
                                                                   ("narragansett", "4c4a48", "d0ccc4", "stripes"), ("royal_palm", "f4f2ec", "26242a", "stripes")],
                "c8a050", "b08868", "c02c24"),
-    "quail": (biped((5, 4, 5), (3, 3, 3), None, 1), [("coturnix", "a07c4c", "4a3418", "stripes"), ("bobwhite", "8a5430", "f0e4cc", "spots"),
+    "quail": (biped((5, 4, 5), (3, 3, 3), None, 1) + [("topknot", 1, 3, 1, -.5, 7, -3, "mark")], [("coturnix", "a07c4c", "4a3418", "stripes"), ("bobwhite", "8a5430", "f0e4cc", "spots"),
                                                        ("button", "5c6478", "2c2c38", "speckle"), ("snowy", "f0f0f4", "c8cce0", "spots")],
               "70604c", "b89878", None),
-    "water_buffalo": (with_extras(quadruped((12, 10, 16), (7, 7, 6), (4, 8)), horns=True),
+    "water_buffalo": (with_extras(quadruped((12, 10, 16), (7, 7, 6), (4, 8)), horns=True, udder=True),
                       [("murrah", "26242a", "3c3a40", "speckle"), ("swamp", "6a6660", "8c8880", "speckle"), ("carabao", "7c5c48", "c8b098", "belly"),
                        ("white_buffalo", "e8e0d4", "d4c8b8", "speckle")], "2a2420", "d8c8a0", None),
-    "alpaca": (with_extras(quadruped((8, 9, 11), (5, 5, 5), (3, 7), neck_h=8), ears=True),
+    "alpaca": (with_extras(quadruped((8, 9, 11), (5, 5, 5), (3, 7), neck_h=8), ears=True, topknot=True),
                [("huacaya", "f0e6d2", "dccfb4", "speckle"), ("fawn", "c89458", "a87840", "speckle"), ("black_alpaca", "34282a", "4a3c3c", "speckle"),
                 ("rose_grey", "c8a8ac", "e8d8d8", "patches")], "8c7058", None, None),
     "deer": (with_extras(quadruped((7, 8, 13), (5, 5, 6), (2, 9), neck_h=5), antlers=True, ears=True),
@@ -226,40 +271,124 @@ def faces(box):
             "left": (u + d + w, v + d, d, h), "south": (u + d + w + d, v + d, w, h)}
 
 
-def paint_model(boxes, breed, leg, beak, head, seed):
+BIRDS = ("duck", "goose", "turkey", "quail")
+FURRY = ("water_buffalo", "alpaca", "deer")
+
+
+def paint_model(boxes, breed, leg, beak, head, seed, animal):
     _, coat, mark, pattern = breed
-    im = Image.new("RGBA", (128, 128))
+    im = Image.new("RGBA", (256, 256))
     px = im.load()
-    spots = marks(pattern, 128, 128, seed)
+    spots = ragged(marks(pattern, 128, 128, seed), 256, 256, seed)
+    hair = strands(256, 256, seed)
     r = random.Random(seed + 2)
     for box in boxes:
-        kind = box["paint"]
-        for face, (x0, y0, w, h) in faces(box).items():
-            f = {"up": 1.06, "down": .8, "north": 1.0, "south": .92, "left": .9, "right": .9}[face]
+        kind, part = box["paint"], box["part"]
+        for face, rect in faces(box).items():
+            x0, y0, w, h = (v * 2 for v in rect)
+            side = face in ("north", "south", "left", "right")
+            f = {"up": 1.07, "down": .76, "north": 1.0, "south": .92, "left": .9, "right": .9}[face]
             for y in range(y0, y0 + h):
                 for x in range(x0, x0 + w):
+                    i, j = x - x0, y - y0
+                    tone = f * ((1.09 - .2 * j / max(1, h - 1)) if side and h > 4 else 1) * (1 + r.choice((-.025, 0, 0, .025)))
+                    spot = (x, y) in spots
+                    base = rgb(mark) if spot else rgb(coat)
                     if kind == "leg":
-                        color = rgb(leg)
+                        base = rgb(leg)
+                        if animal in BIRDS and j % 3 == 2:
+                            tone *= .82
+                        if animal in FURRY and side and j >= h - 4:
+                            base, tone = (38, 30, 28), 1.25 if j == h - 4 else 1
+                            if i == w // 2:
+                                tone *= .6
+                    elif kind == "foot":
+                        base = rgb(leg)
+                        if face == "up" and i % 2 == 1 and j < h // 2 + 1:
+                            tone *= .72
                     elif kind in ("beak", "horn"):
-                        color = rgb(beak or "d8c8a0")
-                    elif kind == "mark":
-                        color = rgb(mark)
-                    elif kind == "wing":
-                        color = shade(rgb(coat), .86) if (x, y) not in spots else rgb(mark)
+                        base = rgb(beak or "d8c8a0")
+                        if kind == "horn" and (i + j) % 4 == 0:
+                            tone *= .84
+                        if kind == "beak" and side and j == h // 2:
+                            tone *= .7
+                    elif kind == "muzzle":
+                        base = shade(rgb(head or mark), 1.12) if animal != "water_buffalo" else (84, 76, 78)
+                    elif kind == "udder":
+                        base = (216, 150, 148)
+                    elif kind == "dark":
+                        base, tone = (24, 18, 18), 1
+                    elif kind == "wattle":
+                        base = (196, 36, 34)
+                        tone *= 1 + (.12 if (i + j) % 3 == 0 else 0)
+                    elif kind == "fan":
+                        d = ((i - w / 2) ** 2 + (j - h) ** 2) ** .5
+                        reach = d / h
+                        base = rgb(mark) if .62 < reach < .76 or reach > 1.02 else shade(rgb(coat), .75 if reach < .45 else 1)
+                        if int((i - w / 2) / (j - h - 1) * 9) % 2:
+                            tone *= .84
                     elif kind == "head" and head:
-                        color = rgb(head)
-                    else:
-                        color = rgb(mark) if (x, y) in spots else rgb(coat)
-                    edge = .9 if (y == y0 + h - 1 and h > 2) else 1
-                    px[x, y] = shade(color, f * edge * (1 + r.choice((-.05, 0, 0, .05)))) + (255,)
-        if box["part"] == "head":
-            x0, y0, w, h = faces(box)["north"]
-            row = y0 + max(0, h // 2 - 1)
-            for x in (x0, x0 + w - 1):
-                px[x, row] = (20, 16, 16, 255)
-            for face, at in (("left", 0), ("right", -1)):
-                fx, fy, fw, _ = faces(box)[face]
-                px[fx + (1 if at == 0 else fw - 2), fy + max(0, h // 2 - 1)] = (20, 16, 16, 255)
+                        base = rgb(head)
+                    elif kind == "mark":
+                        base = rgb(mark)
+                    elif kind == "wing":
+                        base = rgb(mark) if spot else shade(rgb(coat), .88)
+                    # surface: feathers, fleece, hair or shell
+                    if animal in BIRDS and kind in ("coat", "wing", "mark"):
+                        row, off = j // 4, (i + (j // 4 % 2) * 3) % 6
+                        if (j % 4 == 3 and 0 < off < 5) or (j % 4 == 2 and off in (0, 5)):
+                            tone *= .84
+                        elif j % 4 == 1 and off in (2, 3):
+                            tone *= 1.08
+                        if kind == "wing" and side and j > h * .6 and i % 3 == 0:
+                            tone *= .72
+                    elif animal == "alpaca" and kind in ("coat", "head"):
+                        curl = (i % 4 - 1.5) ** 2 + ((j + (i // 4 % 2) * 2) % 4 - 1.5) ** 2
+                        tone *= 1.09 if curl < 1 else .88 if curl > 4 else 1
+                    elif animal in FURRY and kind in ("coat", "head", "mark"):
+                        tone *= 1 + hair[x, y] * 1.3
+                        if animal == "deer" and part == "body" and face == "south":
+                            base = (236, 226, 204) if (i - w / 2) ** 2 + (j - h / 2) ** 2 < (w / 2.6) ** 2 else base
+                    elif animal == "snail" and part in ("shell", "whorl") and face in ("left", "right", "south"):
+                        dx, dy = i - w * .55, j - h * .55
+                        turn = (dx * dx + dy * dy) ** .5 + __import__("math").atan2(dy, dx) * .8
+                        tone *= .68 if int(turn / 1.6) % 2 else 1.06
+                    elif animal == "snail" and kind == "head" and (i + j * 2) % 5 == 0:
+                        tone *= .86
+                    elif animal == "crayfish" and kind in ("coat", "mark"):
+                        if j % 4 == 3 and face in ("up", "left", "right"):
+                            tone *= .7
+                        elif j % 4 == 0 and face == "up":
+                            tone *= 1.16
+                    elif animal == "silkworm" and kind in ("coat", "mark"):
+                        tone *= .76 if i % 6 == 5 and face in ("up", "down") or j == h - 1 else 1
+                        if side and face in ("left", "right") and i == w // 2 and j == h // 2:
+                            tone *= .45
+                    if side and h > 3 and j == h - 1:
+                        tone *= .86
+                    px[x, y] = shade(base, tone) + (255,)
+        if part == "head" and animal not in ("snail",):
+            eyes = [("north", 0), ("north", 1), ("left", 0), ("right", 1)]
+            for face, at in eyes:
+                x0, y0, w, h = (v * 2 for v in faces(box)[face])
+                ex = x0 + (0 if at == 0 else w - 2) if face == "north" else x0 + (2 if at == 0 else w - 4)
+                ey = y0 + max(0, h // 2 - 2)
+                for dx in (0, 1):
+                    for dy in (0, 1):
+                        px[ex + dx, ey + dy] = (18, 14, 16, 255)
+                px[ex, ey] = (240, 244, 250, 255)
+        if part == "muzzle":
+            x0, y0, w, h = (v * 2 for v in faces(box)["north"])
+            for nx in (x0 + 1, x0 + w - 3):
+                for dx in (0, 1):
+                    px[nx + dx, y0 + 1] = px[nx + dx, y0 + 2] = (34, 24, 24, 255)
+            for x in range(x0 + 2, x0 + w - 2):
+                px[x, y0 + h - 2] = (60, 40, 40, 255)
+        if part.startswith("ear_"):
+            x0, y0, w, h = (v * 2 for v in faces(box)["north"])
+            for x in range(x0, x0 + w):
+                for y in range(y0 + 1, y0 + h - 1):
+                    px[x, y] = (214, 148, 140, 255)
     return im
 
 
@@ -281,10 +410,10 @@ def render(boxes, tex, scale=7):
         draw = ImageDraw.Draw(out)
         for face, at in layout.items():
             x0, y0, fw, fh = f[face]
-            for j in range(fh):
-                for i in range(fw):
-                    quad = [project(*at(i + a, j + b, fw, fh)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
-                    draw.polygon(quad, fill=px[x0 + i, y0 + j])
+            for j in range(fh * 2):
+                for i in range(fw * 2):
+                    quad = [project(*at((i + a) / 2, (j + b) / 2, fw, fh)) for a, b in ((0, 0), (1, 0), (1, 1), (0, 1))]
+                    draw.polygon(quad, fill=px[x0 * 2 + i, y0 * 2 + j])
     return out
 
 
@@ -322,7 +451,7 @@ def main():
         tiles = []
         for i, breed in enumerate(breeds):
             own = {"pekin": "f8f6ee", "khaki": "7c5c38", "mandarin": "e8d8b8"}.get(breed[0], head)
-            tex = paint_model(placed, breed, leg, beak, own, 500 + seed * 10 + i)
+            tex = paint_model(placed, breed, leg, beak, own, 500 + seed * 10 + i, animal)
             tex.save(ART / "entity" / f"{animal}_{breed[0]}.png")
             tiles.append((breed[0], render(placed, tex, 9 if max(b["size"][2] for b in placed) < 11 else 5.5)))
         rows.append((animal, tiles))

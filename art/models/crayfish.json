@@ -237,6 +237,114 @@
     10
    ],
    "paint": "leg"
+  },
+  {
+   "part": "antenna_left",
+   "size": [
+    1,
+    1,
+    6
+   ],
+   "origin": [
+    -3,
+    3,
+    -9
+   ],
+   "uv": [
+    6,
+    10
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "antenna_right",
+   "size": [
+    1,
+    1,
+    6
+   ],
+   "origin": [
+    2,
+    3,
+    -9
+   ],
+   "uv": [
+    20,
+    10
+   ],
+   "paint": "leg"
+  },
+  {
+   "part": "pincer_a",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    -6,
+    2,
+    -10
+   ],
+   "uv": [
+    34,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_b",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    -4,
+    2,
+    -10
+   ],
+   "uv": [
+    42,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_c",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    3,
+    2,
+    -10
+   ],
+   "uv": [
+    50,
+    10
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "pincer_d",
+   "size": [
+    1,
+    1,
+    3
+   ],
+   "origin": [
+    5,
+    2,
+    -10
+   ],
+   "uv": [
+    58,
+    10
+   ],
+   "paint": "mark"
   }
  ]
 }
