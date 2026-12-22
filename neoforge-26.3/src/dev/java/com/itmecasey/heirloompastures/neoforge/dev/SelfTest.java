@@ -197,7 +197,7 @@ public final class SelfTest {
         }
     }
 
-    /** Every care block, in every state, is outlined and solid where its model is and nowhere else. */
+    /** Every care block, in every state, is outlined and solid as one box around its model, built once. */
     private static void shapes() {
         for (var holder : Content.BLOCKS) {
             Block block = holder.get();
@@ -215,22 +215,10 @@ public final class SelfTest {
                     boxes.add(new AABB(from.get(0).getAsDouble() / 16, from.get(1).getAsDouble() / 16, from.get(2).getAsDouble() / 16,
                             to.get(0).getAsDouble() / 16, to.get(1).getAsDouble() / 16, to.get(2).getAsDouble() / 16));
                 }
-                // the middle of every sixteenth of the block is inside the shape exactly when it is inside the model
-                int wrong = 0;
-                for (int x = 0; x < 16; x++) {
-                    for (int y = 0; y < 16; y++) {
-                        for (int z = 0; z < 16; z++) {
-                            double px = (x + 0.5) / 16;
-                            double py = (y + 0.5) / 16;
-                            double pz = (z + 0.5) / 16;
-                            if (boxes.stream().anyMatch(b -> b.contains(px, py, pz))
-                                    != outline.toAabbs().stream().anyMatch(b -> b.contains(px, py, pz))) {
-                                wrong++;
-                            }
-                        }
-                    }
-                }
-                check(id + " stage " + stage + " is shaped like " + model + " (" + wrong + " wrong)", wrong == 0);
+                AABB around = boxes.stream().reduce(AABB::minmax).orElseThrow();
+                check(id + " stage " + stage + " is one box around " + model + " (" + outline.toAabbs() + ")",
+                        outline.toAabbs().equals(List.of(around)));
+                check(id + " stage " + stage + " keeps its shape", outline == state.getShape(level, BlockPos.ZERO));
                 check(id + " stage " + stage + " collides where it is outlined", !net.minecraft.world.phys.shapes.Shapes.joinIsNotEmpty(
                         outline, state.getCollisionShape(level, BlockPos.ZERO), net.minecraft.world.phys.shapes.BooleanOp.NOT_SAME));
             }

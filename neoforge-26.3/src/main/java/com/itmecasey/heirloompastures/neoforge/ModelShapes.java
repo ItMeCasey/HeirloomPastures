@@ -12,7 +12,6 @@ import java.io.Reader;
 import java.nio.charset.StandardCharsets;
 import java.util.Map;
 import net.minecraft.world.level.block.Block;
-import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
@@ -26,7 +25,10 @@ public final class ModelShapes {
     /** The box an animal of ours takes up, grown; vanilla halves all three for the young, as the renderer does. */
     public record Size(float width, float height, float eyeHeight) {}
 
-    /** One shape for each stage of a care block: the boxes of the model that stage shows. */
+    /**
+     * One shape for each stage of a care block: a single box around the model that stage shows. A shape of many boxes
+     * costs more in every collision and ray check, so the detail stays in the model. Build it once and keep it.
+     */
     static VoxelShape[] block(String id) {
         VoxelShape[] shapes = new VoxelShape[2];
         for (Map.Entry<String, JsonElement> variant : read("blockstates/" + id).getAsJsonObject("variants").entrySet()) {
@@ -46,7 +48,8 @@ public final class ModelShapes {
     }
 
     private static VoxelShape shape(JsonObject model) {
-        VoxelShape shape = Shapes.empty();
+        double[] min = {16, 16, 16};
+        double[] max = {0, 0, 0};
         for (JsonElement element : model.getAsJsonArray("elements")) {
             JsonObject box = element.getAsJsonObject();
             if (box.has("rotation")) {
@@ -54,9 +57,12 @@ public final class ModelShapes {
             }
             JsonArray from = box.getAsJsonArray("from");
             JsonArray to = box.getAsJsonArray("to");
-            shape = Shapes.or(shape, Block.box(at(from, 0), at(from, 1), at(from, 2), at(to, 0), at(to, 1), at(to, 2)));
+            for (int axis = 0; axis < 3; axis++) {
+                min[axis] = Math.min(min[axis], at(from, axis));
+                max[axis] = Math.max(max[axis], at(to, axis));
+            }
         }
-        return shape.optimize();
+        return Block.box(min[0], min[1], min[2], max[0], max[1], max[2]);
     }
 
     /**
