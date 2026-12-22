@@ -2,6 +2,7 @@ package com.itmecasey.heirloompastures.neoforge;
 
 import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
 import com.itmecasey.barelycore.api.registration.BarelyCoreRegistrations;
+import com.itmecasey.barelycore.api.storage.BarelyCoreStorages;
 import com.itmecasey.heirloompastures.ModInfo;
 import com.mojang.serialization.Codec;
 import java.util.EnumMap;
@@ -51,6 +52,9 @@ public final class Pastures {
         CARE = BarelyCoreRegistrations.register(ModInfo.ID, Registries.BLOCK_ENTITY_TYPE, "care",
                 name -> BarelyCoreRegistrations.blockEntityType(CareBlockEntity::new, Content.BLOCKS.stream().map(Supplier::get)
                         .filter(b -> b instanceof CareBlock).toArray(Block[]::new)));
+        // hoppers, pipes and buckets from other mods reach the troughs, nesting box and incubator from any side
+        BarelyCoreStorages.exposeItems(CARE, (care, side) -> care.items());
+        BarelyCoreStorages.exposeFluids(CARE, (care, side) -> care.tank());
         for (Species species : Species.values()) {
             if (species.isOurs()) {
                 animal(species);

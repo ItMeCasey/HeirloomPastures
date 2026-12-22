@@ -97,10 +97,17 @@ def recolor(source, coat, mark, pattern, seed, accent=None):
         light = lum(p)
         if light < 28 or (light > 245 and species in ("pig", "horse")):
             continue  # eyes, nostrils and the darkest hoof pixels stay
+        if species == "chicken" and sat > .3:
+            if hue < .03 or hue > .9:  # comb and wattle, at vanilla's own brightness
+                if accent:
+                    px[x, y] = shade(rgb(accent), val) + (p[3],)
+                continue
+            # beak and legs keep vanilla's colors; a chick's body is yellow too, and that is what takes the coat
+            # the chick's two legs are the same yellow as its body, so they are named by where they sit
+            if not source.endswith("_baby") or hue < .095 or x // 2 in (6, 8) and y // 2 in (8, 9):
+                continue
         feature = ((hue > .9 or hue < .03) and sat > .2 and light > 110) and species not in ("pig", "cow")
         if species == "cow" and (hue > .9 or hue < .03) and light > 140 and .2 < sat < .5:
-            feature = True
-        if species == "chicken" and sat > .45:
             feature = True
         if feature:
             if accent:

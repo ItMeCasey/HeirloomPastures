@@ -1,5 +1,7 @@
 package com.itmecasey.heirloompastures.neoforge;
 
+import com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack;
+import com.itmecasey.barelycore.api.storage.BarelyCoreTank;
 import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
@@ -21,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.Fluids;
 import net.minecraft.world.level.storage.ValueInput;
 import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.AABB;
@@ -29,8 +32,15 @@ import net.minecraft.world.phys.AABB;
 public final class CareBlockEntity extends BlockEntity {
     private int feed;
     private long filled = -1;
+    /** One entry a slot; a slot a hopper emptied stays as an empty stack. */
     private final List<ItemStack> eggs = new ArrayList<>();
     private final List<Long> since = new ArrayList<>();
+    /** Feed a hopper or pipe has handed a trough and it has not yet counted. */
+    private ItemStack input = ItemStack.EMPTY;
+    private final CareStorage items = new CareStorage(this);
+    /** Water a pipe has poured into a water trough; a full bucket of it fills the trough. */
+    private final BarelyCoreTank tank = new BarelyCoreTank(BUCKET, fluid -> fluid == Fluids.WATER, this::setChanged);
+    private static final int BUCKET = 1000;
 
     public CareBlockEntity(BlockPos pos, BlockState state) {
         super(Pastures.CARE.get(), pos, state);
@@ -44,8 +54,51 @@ public final class CareBlockEntity extends BlockEntity {
         return eggs.stream().mapToInt(ItemStack::getCount).sum();
     }
 
-    private CareBlock.Kind kind() {
+    CareBlock.Kind kind() {
         return ((CareBlock) getBlockState().getBlock()).kind();
+    }
+
+    CareStorage items() {
+        return kind() == CareBlock.Kind.WATER_TROUGH ? null : items;
+    }
+
+    BarelyCoreTank tank() {
+        return kind() == CareBlock.Kind.WATER_TROUGH ? tank : null;
+    }
+
+    ItemStack input() {
+        return input;
+    }
+
+    void setInput(ItemStack stack) {
+        input = stack;
+    }
+
+    int slots() {
+        return eggs.size();
+    }
+
+    ItemStack egg(int slot) {
+        return slot < eggs.size() ? eggs.get(slot) : ItemStack.EMPTY;
+    }
+
+    void setEgg(int slot, ItemStack egg) {
+        while (eggs.size() <= slot) {
+            eggs.add(ItemStack.EMPTY);
+            since.add(0L);
+        }
+        eggs.set(slot, egg);
+        since.set(slot, level.getGameTime());
+    }
+
+    /** After a hopper or pipe moved something in or out. */
+    void storageChanged() {
+        if (!input.isEmpty()) {
+            int taken = Math.max(0, Math.min(input.getCount(), Settings.troughCapacity.get() - feed));
+            feed += taken;
+            input.shrink(taken);
+        }
+        changed();
     }
 
     boolean addFeed() {
@@ -88,7 +141,7 @@ public final class CareBlockEntity extends BlockEntity {
         boolean incubator = kind() == CareBlock.Kind.INCUBATOR;
         if (!incubator) {
             for (ItemStack held : eggs) {
-                if (ItemStack.isSameItemSameComponents(held, egg) && held.getCount() < held.getMaxStackSize()) {
+                if (!held.isEmpty() && ItemStack.isSameItemSameComponents(held, egg) && held.getCount() < held.getMaxStackSize()) {
                     held.grow(1);
                     changed();
                     return true;
@@ -96,14 +149,17 @@ public final class CareBlockEntity extends BlockEntity {
             }
         }
         // the incubator times each egg by itself
-        eggs.add(egg.copyWithCount(1));
-        since.add(level.getGameTime());
+        int slot = 0;
+        while (slot < eggs.size() && !eggs.get(slot).isEmpty()) {
+            slot++;
+        }
+        setEgg(slot, egg.copyWithCount(1));
         changed();
         return true;
     }
 
     List<ItemStack> takeAll() {
-        List<ItemStack> out = new ArrayList<>(eggs);
+        List<ItemStack> out = new ArrayList<>(eggs.stream().filter(egg -> !egg.isEmpty()).toList());
         eggs.clear();
         since.clear();
         changed();
@@ -118,7 +174,7 @@ public final class CareBlockEntity extends BlockEntity {
         boolean holds = switch (kind()) {
             case FEED_TROUGH -> feed > 0;
             case WATER_TROUGH -> filled >= 0;
-            default -> !eggs.isEmpty();
+            default -> eggs() > 0;
         };
         if (getBlockState().getValue(CareBlock.STAGE) != (holds ? 1 : 0)) {
             level.setBlock(worldPosition, getBlockState().setValue(CareBlock.STAGE, holds ? 1 : 0), 3);
@@ -157,6 +213,11 @@ public final class CareBlockEntity extends BlockEntity {
                     filled = -1;
                     changed();
                 }
+                // piped water: here rather than as it arrives, so a transfer that is undone leaves no trace
+                if (filled < 0 && tank.getStack(0).amount() >= BUCKET) {
+                    tank.set(BarelyCoreFluidStack.EMPTY);
+                    fill();
+                }
             }
             case NESTING_BOX -> {
                 for (Entity entity : nearby()) {
@@ -177,9 +238,8 @@ public final class CareBlockEntity extends BlockEntity {
             }
             case INCUBATOR -> {
                 for (int i = eggs.size() - 1; i >= 0; i--) {
-                    if (time - since.get(i) >= Settings.ticks(Settings.incubateDays.get()) && hatch(eggs.get(i))) {
-                        eggs.remove(i);
-                        since.remove(i);
+                    if (!eggs.get(i).isEmpty() && time - since.get(i) >= Settings.ticks(Settings.incubateDays.get()) && hatch(eggs.get(i))) {
+                        eggs.set(i, ItemStack.EMPTY);
                         changed();
                     }
                 }
@@ -222,6 +282,7 @@ public final class CareBlockEntity extends BlockEntity {
     public void preRemoveSideEffects(BlockPos pos, BlockState state) {
         if (level != null) {
             eggs.forEach(egg -> Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), egg));
+            Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), input);
         }
     }
 
@@ -234,6 +295,8 @@ public final class CareBlockEntity extends BlockEntity {
         since.clear();
         eggs.addAll(input.read("eggs", ItemStack.CODEC.listOf()).orElse(List.of()));
         since.addAll(input.read("since", Codec.LONG.listOf()).orElse(List.of()));
+        this.input = input.read("input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
+        tank.load(input, "tank");
     }
 
     @Override
@@ -241,7 +304,20 @@ public final class CareBlockEntity extends BlockEntity {
         super.saveAdditional(output);
         output.putInt("feed", feed);
         output.putLong("filled", filled);
-        output.store("eggs", ItemStack.CODEC.listOf(), eggs);
-        output.store("since", Codec.LONG.listOf(), since);
+        // empty slots are not saved
+        List<ItemStack> saved = new ArrayList<>();
+        List<Long> times = new ArrayList<>();
+        for (int i = 0; i < eggs.size(); i++) {
+            if (!eggs.get(i).isEmpty()) {
+                saved.add(eggs.get(i));
+                times.add(since.get(i));
+            }
+        }
+        output.store("eggs", ItemStack.CODEC.listOf(), saved);
+        output.store("since", Codec.LONG.listOf(), times);
+        if (!input.isEmpty()) {
+            output.store("input", ItemStack.CODEC, input);
+        }
+        tank.save(output, "tank");
     }
 }

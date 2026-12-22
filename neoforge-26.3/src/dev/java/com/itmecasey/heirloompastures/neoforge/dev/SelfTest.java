@@ -96,6 +96,9 @@ public final class SelfTest {
                 drops();
             } else if (ticks == 70) {
                 dropCheck();
+                hoppersStart();
+            } else if (ticks == 210) {
+                hoppersCheck();
             } else if (ticks == 320) {
                 // past a hundredth of a day, the shortest the incubator allows
                 ((CareBlockEntity) level.getBlockEntity(INCUBATOR)).work();
@@ -538,6 +541,81 @@ public final class SelfTest {
 
     /** Species of every birth scripts heard of. */
     private static final List<Object> BORN = new ArrayList<>();
+
+    private static final BlockPos HOPPED_TROUGH = new BlockPos(-20, Y, 4);
+    private static final BlockPos SIDE_TROUGH = new BlockPos(-20, Y, 18);
+    private static final BlockPos CHAIN_NEST = new BlockPos(-28, Y + 1, 12);
+    private static final BlockPos WATER = new BlockPos(-12, Y, 12);
+
+    private static net.minecraft.world.level.block.entity.HopperBlockEntity hopper(BlockPos pos, net.minecraft.core.Direction facing) {
+        level.setBlock(pos, Blocks.HOPPER.defaultBlockState()
+                .setValue(net.minecraft.world.level.block.HopperBlock.FACING, facing), 3);
+        return (net.minecraft.world.level.block.entity.HopperBlockEntity) level.getBlockEntity(pos);
+    }
+
+    private static int count(net.minecraft.world.Container container) {
+        int count = 0;
+        for (int i = 0; i < container.getContainerSize(); i++) {
+            count += container.getItem(i).getCount();
+        }
+        return count;
+    }
+
+    /** Real hoppers: into a trough from above and the side, and eggs from a nesting box on into an incubator. */
+    private static void hoppersStart() {
+        CareBlockEntity trough = place("feed_trough", HOPPED_TROUGH);
+        ItemStack hay = stack("hay_bundle");
+        hay.setCount(5);
+        hopper(HOPPED_TROUGH.above(), net.minecraft.core.Direction.DOWN).setItem(0, hay);
+        place("feed_trough", SIDE_TROUGH);
+        var side = hopper(SIDE_TROUGH.west(), net.minecraft.core.Direction.EAST);
+        side.setItem(0, new ItemStack(Items.COBBLESTONE, 3));
+        side.setItem(1, new ItemStack(Items.WHEAT, 4));
+
+        CareBlockEntity nest = place("nesting_box", CHAIN_NEST);
+        Entity duck = spawn("heirloompastures:duck", CHAIN_NEST.getX() + 3, CHAIN_NEST.getZ());
+        set(duck, 2, new Traits(1, 3, 1, 1));
+        fed(duck);
+        nest.work();
+        duck.discard();
+        check("a nesting box has eggs for the hopper (" + nest.eggs() + ")", nest.eggs() == 2);
+        place("incubator", CHAIN_NEST.below().east());
+        hopper(CHAIN_NEST.below(), net.minecraft.core.Direction.EAST);
+
+        place("water_trough", WATER);
+        var side2 = net.minecraft.core.Direction.NORTH;
+        var tank = com.itmecasey.barelycore.api.compat.BarelyCoreTransfers.fluids(level, WATER, side2);
+        check("a pipe finds the water trough", tank != null);
+        if (tank != null) {
+            var water = new com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack(net.minecraft.world.level.material.Fluids.WATER, 400);
+            var lava = new com.itmecasey.barelycore.api.compat.BarelyCoreFluidStack(net.minecraft.world.level.material.Fluids.LAVA, 1000);
+            check("it takes water and nothing else", tank.insert(lava, false) == 0 && tank.insert(water, false) == 400);
+            tank.insert(water, false);
+            check("and no more than a bucket", tank.insert(water, false) == 200);
+            ((CareBlockEntity) level.getBlockEntity(WATER)).work();
+            check("a piped bucket fills the water trough", level.getBlockState(WATER).getValue(CareBlock.STAGE) == 1);
+        }
+    }
+
+    private static void hoppersCheck() {
+        CareBlockEntity trough = (CareBlockEntity) level.getBlockEntity(HOPPED_TROUGH);
+        check("a hopper above feeds a trough (" + trough.feed() + ")", trough.feed() == 5
+                && level.getBlockState(HOPPED_TROUGH).getValue(CareBlock.STAGE) == 1);
+        var side = (net.minecraft.world.level.block.entity.HopperBlockEntity) level.getBlockEntity(SIDE_TROUGH.west());
+        check("a hopper at the side gives it wheat and keeps the cobblestone",
+                ((CareBlockEntity) level.getBlockEntity(SIDE_TROUGH)).feed() == 4 && count(side) == 3);
+        CareBlockEntity nest = (CareBlockEntity) level.getBlockEntity(CHAIN_NEST);
+        CareBlockEntity incubator = (CareBlockEntity) level.getBlockEntity(CHAIN_NEST.below().east());
+        check("a hopper takes eggs from the nesting box into an incubator (" + nest.eggs() + " left, " + incubator.eggs() + " warming)",
+                nest.eggs() == 0 && incubator.eggs() == 2 && level.getBlockState(CHAIN_NEST).getValue(CareBlock.STAGE) == 0
+                        && level.getBlockState(CHAIN_NEST.below().east()).getValue(CareBlock.STAGE) == 1);
+        var under = hopper(CHAIN_NEST.below().east().below(), net.minecraft.core.Direction.DOWN);
+        var pipe = com.itmecasey.barelycore.api.compat.BarelyCoreTransfers.items(level, CHAIN_NEST.below().east(),
+                net.minecraft.core.Direction.DOWN);
+        check("a pipe finds the incubator", pipe != null);
+        check("nothing takes an egg back out of the incubator", count(under) == 0 && pipe != null
+                && java.util.stream.IntStream.range(0, pipe.size()).allMatch(i -> pipe.extract(i, 1, false).isEmpty()));
+    }
 
     private static void breedStart() {
         BORN.clear();

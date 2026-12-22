@@ -156,8 +156,23 @@ public final class Tour {
     /** The ledger of an animal with three generations behind it, at the top and scrolled to the end, then quits. */
     private static void ledger(Minecraft mc) {
         var server = mc.getSingleplayerServer();
+        // the chickens first: the four coats grown, then young
         if (step == 0 && ticks > 60 && mc.gui.screen() == null) {
             y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            mc.gui.hud.toggle();
+            server.execute(() -> {
+                for (int breed = 0; breed < 4; breed++) {
+                    spawn(server.overworld(), "minecraft:chicken", 2.3 - breed * 1.2, 4.0, breed);
+                    ((net.minecraft.world.entity.AgeableMob) spawn(server.overworld(), "minecraft:chicken", 2.3 - breed * 1.2, 2.8, breed))
+                            .setBaby(true);
+                }
+            });
+            run("tp @p 0.5 " + (y + 0.2) + " 0.6 0 32", "time set noon", "weather clear");
+            next();
+        } else if (step == 1 && ticks > 60 && mc.levelRenderer.hasRenderedAllSections()) {
+            shot(mc, "chickens");
+            next();
+        } else if (step == 2 && ticks > 4) {
             server.execute(() -> {
                 Entity deer = spawn(server.overworld(), "heirloompastures:deer", 0.5, 4.5, 3);
                 AnimalData data = deer.getData(Pastures.DATA.get());
@@ -169,16 +184,16 @@ public final class Tour {
                 mc.execute(() -> Ledger.show.accept(page));
             });
             next();
-        } else if (step == 1 && ticks > 30) {
+        } else if (step == 3 && ticks > 30) {
             shot(mc, "ledger_top");
             next();
-        } else if (step == 2 && ticks > 4) {
+        } else if (step == 4 && ticks > 4) {
             mc.gui.screen().mouseScrolled(mc.gui.screen().width / 2.0, mc.gui.screen().height / 2.0, 0, -100);
             next();
-        } else if (step == 3 && ticks > 30) {
+        } else if (step == 5 && ticks > 30) {
             shot(mc, "ledger_end");
             next();
-        } else if (step == 4 && ticks > 4) {
+        } else if (step == 6 && ticks > 4) {
             System.out.println("PASTURES-TOUR DONE");
             mc.stop();
             next();
