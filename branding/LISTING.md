@@ -2,9 +2,9 @@
 
 | Field | CurseForge |
 |---|---|
-| Project ID | not created yet |
+| Project ID | 1894824 |
 | Name | Heirloom Pastures |
-| Slug / URL | `heirloom-pastures` (proposed) |
+| Slug / URL | `heirloom-pastures` |
 | Mod id | `heirloompastures` |
 | Icon / logo | `branding/icon/icon_512.png` |
 | Class | Mods |
