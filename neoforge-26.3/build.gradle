@@ -77,8 +77,6 @@ configurations {
 repositories {
     maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
     maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
-    // localRuntime keeps dev mods out of what the mod publishes
-    maven { name = 'ItMeCasey public'; url = 'https://itmecasey.com/maven'; content { includeGroup 'com.itmecasey' } }
 }
 
 dependencies {

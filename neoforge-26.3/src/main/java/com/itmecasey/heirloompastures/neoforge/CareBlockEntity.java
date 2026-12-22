@@ -229,8 +229,9 @@ public final class CareBlockEntity extends BlockEntity {
                                 && Husbandry.ready(entity, Husbandry.data(entity), produce.kind())) {
                             ItemStack laid = Husbandry.collect(entity, produce);
                             Husbandry.collected(entity, produce.kind(), laid.getItem(), laid.getCount());
+                            // the whole laying goes in, even past full: a full box only stops taking more
                             for (int i = 0; i < laid.getCount(); i++) {
-                                addEgg(laid, Settings.nestCapacity.get());
+                                addEgg(laid, Integer.MAX_VALUE);
                             }
                         }
                     }

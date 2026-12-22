@@ -135,7 +135,7 @@ public final class SelfTest {
     }
 
     private static final String[] CHANGED = {"rareBreedChance", "twinChancePerStar", "manureChance", "netCatchChance", "happyExtraChance",
-            "stoolExtraChance", "incubateDays"};
+            "stoolExtraChance", "incubateDays", "nestCapacity"};
 
     private static void reset() {
         for (String name : CHANGED) {
@@ -452,6 +452,25 @@ public final class SelfTest {
         empty();
         click(NEST, ItemStack.EMPTY);
         check("the eggs come out by hand", nest.eggs() == 0 && has("heirloompastures:duck_egg") == 2);
+        ItemStack eggOfDuck = find(x -> x.has(Pastures.HATCH.get())).copy();
+
+        config("nestCapacity", 1);
+        Entity second = spawn("heirloompastures:duck", 98, 2);
+        for (Entity bird : new Entity[] {duck, second}) {
+            set(bird, 2, new Traits(1, 3, 1, 1));
+            fed(bird);
+        }
+        nest.work();
+        check("a nearly full nesting box keeps the whole laying (" + nest.eggs() + ")", nest.eggs() == 2);
+        check("and a full one leaves the other duck its eggs", java.util.stream.Stream.of(duck, second)
+                .filter(bird -> Husbandry.ready(bird, Husbandry.data(bird), Species.Kind.EGG)).count() == 1);
+        duck.discard();
+        second.discard();
+        click(NEST, ItemStack.EMPTY);
+        empty();
+        config("nestCapacity", null);
+        // the incubator takes the first egg the player holds
+        player.getInventory().add(eggOfDuck);
 
         config("incubateDays", 0.01);
         CareBlockEntity incubator = place("incubator", INCUBATOR);
