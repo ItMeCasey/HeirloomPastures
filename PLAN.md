@@ -15,6 +15,12 @@ Vanilla animal breed groups and 10 new animals with 3 breeds and a rare coat eac
 ## How it plays
 Inheritance and care mechanics are not designed yet; the scaffold registers content only.
 
+Decided 2026-12-22:
+- Vanilla animals gain the breed coats and traits; only the new species are new animals.
+- Traits are 1 to 5 stars, inherited by breeding with a chance to improve; the lineage ledger shows ancestry.
+- Care rewards and does not punish: fed, happy animals give more and better; neglect stops production but never kills.
+- Milk, shearing and eggs are collected by hand, each refilling after a while.
+
 ## First iteration
 Tonight: project scaffold with blocks and items registered with their art. No mechanics.
 
