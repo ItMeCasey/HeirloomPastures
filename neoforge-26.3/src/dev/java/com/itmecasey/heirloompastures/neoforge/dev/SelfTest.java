@@ -246,14 +246,7 @@ public final class SelfTest {
         // 1 + yield stars 3 (+1) + holstein (+1)
         int milk = has("heirloompastures:cow_milk_bottle");
         check("a yield 3 holstein gives " + milk + " bottles", milk == 3);
-        ItemStack first = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(stack("cow_milk_bottle")));
-        ItemStack graded = first;
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack s = player.getInventory().getItem(i);
-            if (s.has(Pastures.GRADE.get())) {
-                graded = s;
-            }
-        }
+        ItemStack graded = find(x -> x.has(Pastures.GRADE.get()));
         check("happy milk is graded " + graded.getOrDefault(Pastures.GRADE.get(), 1) + " stars with a lore line",
                 graded.getOrDefault(Pastures.GRADE.get(), 1) == 4 && graded.has(net.minecraft.core.component.DataComponents.LORE));
         check("the cow cannot be milked twice in a day", !use(cow, stack("minecraft:glass_bottle")));
@@ -354,16 +347,15 @@ public final class SelfTest {
 
         config("incubateDays", 0.01);
         CareBlockEntity incubator = place("incubator", INCUBATOR);
-        ItemStack egg = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(duckEgg()));
+        ItemStack egg = find(x -> x.has(Pastures.HATCH.get()));
         click(INCUBATOR, egg);
         check("the incubator takes an egg", incubator.eggs() == 1);
     }
 
-    private static ItemStack duckEgg() {
+    private static ItemStack find(java.util.function.Predicate<ItemStack> wanted) {
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            ItemStack s = player.getInventory().getItem(i);
-            if (s.has(Pastures.HATCH.get())) {
-                return s;
+            if (wanted.test(player.getInventory().getItem(i))) {
+                return player.getInventory().getItem(i);
             }
         }
         return ItemStack.EMPTY;
@@ -389,12 +381,7 @@ public final class SelfTest {
 
         ItemStack crate = stack("animal_crate");
         check("a crate takes an animal in", use(deer, crate) && deer.isRemoved() && has("heirloompastures:animal_crate") == 1);
-        ItemStack full = player.getInventory().getItem(player.getInventory().findSlotMatchingItem(stack("animal_crate")));
-        for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
-            if (player.getInventory().getItem(i).has(Pastures.CRATE.get())) {
-                full = player.getInventory().getItem(i);
-            }
-        }
+        ItemStack full = find(x -> x.has(Pastures.CRATE.get()));
         BlockPos ground = new BlockPos(60, Y - 1, 20);
         player.setItemInHand(InteractionHand.MAIN_HAND, full);
         full.getItem().useOn(new net.minecraft.world.item.context.UseOnContext(player, InteractionHand.MAIN_HAND,
