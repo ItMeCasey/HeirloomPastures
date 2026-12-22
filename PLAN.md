@@ -63,3 +63,9 @@ Detailed 32px textures on normal blocks; vanilla shapes for anything vanilla alr
 - [x] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
 - [ ] SMWTI or Jade, or "adds no blocks or entities"
 - [x] ModJS global, then the KubeJS bridge and datapack JSON
+
+## Playtest changes (2026-12-22)
+
+- Every farm animal with a breed is named by it everywhere the entity name shows ("Hereford Cow", "Koi Carp"), young and saved animals included; a name tag still wins. The ear tag and champion names use the same full name.
+- Block item icons: checked, all eight already show their block model at an angle.
+- Sinking into farmland: this mod has no farmland-like block.

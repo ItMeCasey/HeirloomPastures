@@ -82,6 +82,7 @@ public final class SelfTest {
                 clear();
                 registration(server);
                 spawnAll();
+                names();
             } else if (ticks == 60) {
                 care();
                 produce();
@@ -182,6 +183,43 @@ public final class SelfTest {
             check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
                     data != null && data.breed() >= 0 && data.breed() <= 3);
         }
+    }
+
+    /** Every breed of every animal, young and saved ones too, is called by its breed; a custom name still wins. */
+    private static void names() {
+        List<String> wrong = new ArrayList<>();
+        for (Species species : Species.values()) {
+            Entity entity = spawn(species.typeId(), 100, 16);
+            AnimalData was = Husbandry.data(entity);
+            for (int breed = 0; breed < 4; breed++) {
+                set(entity, breed, was.traits());
+                String key = "animal.heirloompastures." + species.id() + "." + species.breed(breed);
+                String name = entity.getName().getString();
+                if (name.equals(key) || !name.equals(net.minecraft.network.chat.Component.translatable(key).getString())
+                        || !entity.getDisplayName().getString().equals(name)) {
+                    wrong.add(key + " = " + name);
+                }
+            }
+            entity.discard();
+        }
+        check("every breed is in its animal's name " + wrong, wrong.isEmpty());
+        Entity cow = spawn("minecraft:cow", 100, 16);
+        set(cow, 1, Traits.WILD);
+        check("a cow is a Hereford Cow: " + cow.getName().getString(), cow.getName().getString().equals("Hereford Cow"));
+        ((net.minecraft.world.entity.AgeableMob) cow).setBaby(true);
+        check("a calf keeps the breed in its name", cow.getName().getString().equals("Hereford Cow"));
+        var saved = net.minecraft.world.level.storage.TagValueOutput.createWithContext(
+                net.minecraft.util.ProblemReporter.DISCARDING, level.registryAccess());
+        cow.saveWithoutId(saved);
+        Entity loaded = net.minecraft.world.entity.EntityTypes.COW.create(level, EntitySpawnReason.LOAD);
+        loaded.load(net.minecraft.world.level.storage.TagValueInput.create(net.minecraft.util.ProblemReporter.DISCARDING,
+                level.registryAccess(), saved.buildResult()));
+        check("a saved cow is named by its breed when loaded", loaded.getName().getString().equals("Hereford Cow"));
+        String death = level.damageSources().generic().getLocalizedDeathMessage((net.minecraft.world.entity.LivingEntity) cow).getString();
+        check("a death message has the breed: " + death, death.contains("Hereford Cow"));
+        cow.setCustomName(net.minecraft.network.chat.Component.literal("Bessie"));
+        check("a name tag wins", cow.getName().getString().equals("Bessie"));
+        cow.discard();
     }
 
     private static void set(Entity entity, int breed, Traits traits) {

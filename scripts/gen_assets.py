@@ -95,6 +95,19 @@ for animal, (_, breeds) in animals.VANILLA.items():
 for animal, (_, breeds, *_) in animals.NEW.items():
     for breed, *_ in breeds:
         m.lang[f"breed.{ID}.{breed}"] = breed.replace("_", " ").title()
+# what each animal is called in the world: its breed, then what it is
+NOUNS = {"cattle": "Cow", "carp": "Carp", "trout": "Trout"}
+FULL = {"koi": "Koi Carp", "swamp": "Swamp Water Buffalo", "white_buffalo": "White Water Buffalo", "white_hart": "White Hart Deer"}
+for animal, breeds in [(a, v[1]) for a, v in animals.VANILLA.items()] + [(a, v[1]) for a, v in animals.NEW.items()]:
+    if animal == "sheep_fleece":  # a texture group, not an animal
+        continue
+    animal = {"salmon": "carp", "cod": "trout", "cow": "cattle"}.get(animal, animal)
+    noun = NOUNS.get(animal, animal.replace("_", " ").title())
+    for breed, *_ in breeds:
+        title = m.lang[f"breed.{ID}.{breed}"]
+        m.lang[f"animal.{ID}.{animal}.{breed}"] = FULL.get(breed, title if title.endswith(noun) else f"{title} {noun}")
+m.lang[f"breed.{ID}.rose_grey"] = "Rose Gray"
+m.lang[f"animal.{ID}.alpaca.rose_grey"] = "Rose Gray Alpaca"
 for trait in ("size", "yield", "fertility", "temperament", "grade"):
     m.lang[f"trait.{ID}.{trait}"] = ("Grade" if trait == "grade" else trait.title()) + " %s"
 m.lang[f"entity.{ID}.champion"] = "Champion %s"

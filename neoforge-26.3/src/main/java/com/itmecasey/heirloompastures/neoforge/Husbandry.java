@@ -56,6 +56,17 @@ public final class Husbandry {
         return entity.getExistingData(Pastures.DATA.get()).orElse(null);
     }
 
+    /** The breed's own name for an animal ("Hereford Cow"), or null when it has no breed. */
+    public static Component breedName(Entity entity) {
+        AnimalData data = data(entity);
+        Species species = data == null ? null : species(entity);
+        return species == null ? null : breedName(species, data.breed());
+    }
+
+    static Component breedName(Species species, int breed) {
+        return Component.translatable("animal." + ModInfo.ID + "." + species.id() + "." + species.breed(breed));
+    }
+
     static void set(Entity entity, AnimalData data) {
         entity.setData(Pastures.DATA.get(), data);
     }
@@ -357,7 +368,7 @@ public final class Husbandry {
             case "ear_tag" -> {
                 if (server && target instanceof Mob mob) {
                     mob.setPersistenceRequired();
-                    mob.setCustomName(Component.translatable("breed.heirloompastures." + species.breed(data.breed()))
+                    mob.setCustomName(breedName(species, data.breed()).copy()
                             .append(" #" + String.format("%04d", Math.floorMod(mob.getUUID().hashCode(), 10000))));
                     stack.consume(1, player);
                 }
@@ -379,8 +390,7 @@ public final class Husbandry {
                 }
                 if (server) {
                     set(target, data.asChampion());
-                    target.setCustomName(Component.translatable("entity.heirloompastures.champion",
-                            Component.translatable("breed.heirloompastures." + species.breed(data.breed()))));
+                    target.setCustomName(Component.translatable("entity.heirloompastures.champion", breedName(species, data.breed())));
                     if (target instanceof Mob mob) {
                         mob.setPersistenceRequired();
                     }

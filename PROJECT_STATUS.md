@@ -17,6 +17,7 @@ Spend: none
 ## First iteration
 - [x] Feature code: traits, breeding, ledger, care, produce, drops, spawning, recipes, config (w:5)
 - [x] Unit tests and headless self test pass locally (w:2)
+- [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [ ] Casey has played it and approved it (w:1)
 
 ## Branding and listing

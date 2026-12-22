@@ -76,6 +76,10 @@ public final class Tour {
             viewer(mc);
             return;
         }
+        if ("names".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            names(mc);
+            return;
+        }
         if (step == 0) {
             if (ticks > 60 && mc.gui.screen() == null) {
                 y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
@@ -139,6 +143,58 @@ public final class Tour {
             shot(mc, "viewer");
             next();
         } else if (step == 2 && ticks > 4) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            next();
+        }
+    }
+
+    /**
+     * Names over the animals' heads (a grown cow, a calf, a duck, a deer and a name-tagged cow), what an info overlay says
+     * for the animal under the crosshair, then every block item in the inventory.
+     */
+    private static void names(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (step == 0 && ticks > 60 && mc.gui.screen() == null) {
+            y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                spawn(level, "minecraft:cow", 4.5, 0.5, 1).setCustomNameVisible(true);
+                Entity calf = spawn(level, "minecraft:cow", 2.5, 0.5, 2);
+                ((net.minecraft.world.entity.AgeableMob) calf).setBaby(true);
+                calf.setCustomNameVisible(true);
+                spawn(level, "heirloompastures:duck", 0.5, 0.5, 0).setCustomNameVisible(true);
+                spawn(level, "heirloompastures:deer", -1.5, 0.5, 0).setCustomNameVisible(true);
+                Entity tagged = spawn(level, "minecraft:cow", 6.8, 0.5, 0);
+                tagged.setCustomName(net.minecraft.network.chat.Component.literal("Bessie"));
+                tagged.setCustomNameVisible(true);
+            });
+            run("gamemode creative @p", "tp @p 2.5 " + y + " -5.5 0 8", "time set noon", "weather clear");
+            next();
+        } else if (step == 1 && ticks > 60 && mc.levelRenderer.hasRenderedAllSections()) {
+            shot(mc, "names_tags");
+            next();
+        } else if (step == 2 && ticks > 4) {
+            run("tp @p 4.5 " + y + " -2.5 0 14");
+            next();
+        } else if (step == 3 && ticks > 40) {
+            shot(mc, "names_overlay");
+            next();
+        } else if (step == 4 && ticks > 4) {
+            run("gamemode survival @p", "clear @p");
+            String[] items = {"feed_trough", "water_trough", "nesting_box", "incubator", "milking_stool", "lead_post", "salt_lick",
+                    "animal_crate", "salt_block"};
+            for (int i = 0; i < items.length; i++) {
+                run("item replace entity @p hotbar." + i + " with heirloompastures:" + items[i]);
+            }
+            next();
+        } else if (step == 5 && ticks > 30) {
+            mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            next();
+        } else if (step == 6 && ticks > 30) {
+            shot(mc, "block_icons");
+            next();
+        } else if (step == 7 && ticks > 4) {
             System.out.println("PASTURES-TOUR DONE");
             mc.stop();
             next();
