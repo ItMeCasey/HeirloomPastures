@@ -1,8 +1,9 @@
 {
-  "stage": "created",
+  "stage": "tested",
   "id": "heirloompastures",
   "name": "Heirloom Pastures",
   "repo": "ItMeCasey/HeirloomPastures",
   "private": false,
-  "approved": "once I answer, you start art and scaffolding one at a time; All four; Yes, public; Scaffold with art"
+  "approved": "once I answer, you start art and scaffolding one at a time; All four; Yes, public; Scaffold with art",
+  "tested_commit": "40292f980e513ef862f8f9996e3854e87d62039c"
 }
