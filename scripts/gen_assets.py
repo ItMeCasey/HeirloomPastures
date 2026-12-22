@@ -124,6 +124,56 @@ for key, text in {"husbandry": "Husbandry", "every": "Every %s days", "every_one
                   "net": "Cast into water", "manure": "Sometimes, when animals eat"}.items():
     m.lang[f"gui.{ID}.{key}"] = text
 
+# --- sounds: our own events, each one of Minecraft's sounds pitched; no audio files
+
+VOICES = ("ambient", "hurt", "death", "step")
+# animal: the vanilla sound behind each voice, as (event, pitch, volume). The game multiplies these by its own random pitch.
+
+
+def same(vanilla, pitch, volume=1.0, step_volume=1.0):
+    return {v: (f"entity.{vanilla}.{v}", pitch, step_volume if v == "step" else volume) for v in VOICES}
+
+
+def small_slime(pitch, volume):
+    return {"ambient": ("entity.slime.squish_small", pitch, volume / 2), "hurt": ("entity.slime.hurt_small", pitch, volume),
+            "death": ("entity.slime.death_small", pitch, volume), "step": ("entity.slime.squish_small", pitch, volume / 2)}
+
+
+SOUNDS = {
+    "duck": same("chicken", 1.25),
+    "goose": same("chicken", 0.6),
+    "turkey": same("chicken", 0.8),
+    "quail": same("chicken", 1.7, 0.7, 0.7),
+    "water_buffalo": same("cow", 0.65),
+    "alpaca": same("llama", 1.35),
+    "deer": same("goat", 1.2, 0.45, 0.6),
+    "snail": small_slime(1.45, 0.5),
+    "silkworm": small_slime(1.75, 0.3),
+    # spider footsteps make the idle clicking; silverfish does the rest
+    "crayfish": {"ambient": ("entity.spider.step", 1.6, 0.5), "hurt": ("entity.silverfish.hurt", 1.4, 0.6),
+                 "death": ("entity.silverfish.death", 1.4, 0.6), "step": ("entity.silverfish.step", 1.5, 0.5)},
+}
+SAID = {"duck": "quacks", "goose": "honks", "turkey": "gobbles", "quail": "chirps", "water_buffalo": "bellows", "alpaca": "hums",
+        "deer": "calls", "snail": "squishes", "silkworm": "squishes", "crayfish": "clicks"}
+sounds = {}
+
+
+def sound(event, vanilla, pitch, volume, subtitle):
+    sounds[event] = {"subtitle": subtitle,
+                     "sounds": [{"name": "minecraft:" + vanilla, "type": "event", "pitch": pitch, "volume": volume}]}
+
+
+for animal, voices in SOUNDS.items():
+    name = animal.replace("_", " ").title()
+    for voice, text in (("ambient", SAID[animal]), ("hurt", "hurts"), ("death", "dies")):
+        m.lang[f"subtitles.{ID}.entity.{animal}.{voice}"] = f"{name} {text}"
+    for voice, (vanilla, pitch, volume) in voices.items():
+        key = "subtitles.block.generic.footsteps" if voice == "step" else f"subtitles.{ID}.entity.{animal}.{voice}"
+        sound(f"entity.{animal}.{voice}", vanilla, pitch, volume, key)
+m.lang[f"subtitles.{ID}.item.hoof_clippers.clip"] = "Hoof clippers snip"
+sound("item.hoof_clippers.clip", "item.shears.snip", 0.8, 1.0, f"subtitles.{ID}.item.hoof_clippers.clip")
+m.write("sounds.json", sounds)
+
 m.finish()
 
 # --- tags

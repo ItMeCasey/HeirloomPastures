@@ -1,0 +1,453 @@
+{
+ "entity.duck.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.duck.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 1.25,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.duck.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.duck.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 1.25,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.duck.death": {
+  "subtitle": "subtitles.heirloompastures.entity.duck.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.death",
+    "type": "event",
+    "pitch": 1.25,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.duck.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.step",
+    "type": "event",
+    "pitch": 1.25,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.goose.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.goose.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 0.6,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.goose.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.goose.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 0.6,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.goose.death": {
+  "subtitle": "subtitles.heirloompastures.entity.goose.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.death",
+    "type": "event",
+    "pitch": 0.6,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.goose.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.step",
+    "type": "event",
+    "pitch": 0.6,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.turkey.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.turkey.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.turkey.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.turkey.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.turkey.death": {
+  "subtitle": "subtitles.heirloompastures.entity.turkey.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.death",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.turkey.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.step",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.quail.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.quail.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.ambient",
+    "type": "event",
+    "pitch": 1.7,
+    "volume": 0.7
+   }
+  ]
+ },
+ "entity.quail.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.quail.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.hurt",
+    "type": "event",
+    "pitch": 1.7,
+    "volume": 0.7
+   }
+  ]
+ },
+ "entity.quail.death": {
+  "subtitle": "subtitles.heirloompastures.entity.quail.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.death",
+    "type": "event",
+    "pitch": 1.7,
+    "volume": 0.7
+   }
+  ]
+ },
+ "entity.quail.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.chicken.step",
+    "type": "event",
+    "pitch": 1.7,
+    "volume": 0.7
+   }
+  ]
+ },
+ "entity.water_buffalo.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.water_buffalo.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.cow.ambient",
+    "type": "event",
+    "pitch": 0.65,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.water_buffalo.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.water_buffalo.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.cow.hurt",
+    "type": "event",
+    "pitch": 0.65,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.water_buffalo.death": {
+  "subtitle": "subtitles.heirloompastures.entity.water_buffalo.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.cow.death",
+    "type": "event",
+    "pitch": 0.65,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.water_buffalo.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.cow.step",
+    "type": "event",
+    "pitch": 0.65,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.alpaca.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.alpaca.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.llama.ambient",
+    "type": "event",
+    "pitch": 1.35,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.alpaca.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.alpaca.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.llama.hurt",
+    "type": "event",
+    "pitch": 1.35,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.alpaca.death": {
+  "subtitle": "subtitles.heirloompastures.entity.alpaca.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.llama.death",
+    "type": "event",
+    "pitch": 1.35,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.alpaca.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.llama.step",
+    "type": "event",
+    "pitch": 1.35,
+    "volume": 1.0
+   }
+  ]
+ },
+ "entity.deer.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.deer.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.ambient",
+    "type": "event",
+    "pitch": 1.2,
+    "volume": 0.45
+   }
+  ]
+ },
+ "entity.deer.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.deer.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.hurt",
+    "type": "event",
+    "pitch": 1.2,
+    "volume": 0.45
+   }
+  ]
+ },
+ "entity.deer.death": {
+  "subtitle": "subtitles.heirloompastures.entity.deer.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.death",
+    "type": "event",
+    "pitch": 1.2,
+    "volume": 0.45
+   }
+  ]
+ },
+ "entity.deer.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.goat.step",
+    "type": "event",
+    "pitch": 1.2,
+    "volume": 0.6
+   }
+  ]
+ },
+ "entity.snail.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.snail.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.squish_small",
+    "type": "event",
+    "pitch": 1.45,
+    "volume": 0.25
+   }
+  ]
+ },
+ "entity.snail.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.snail.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.hurt_small",
+    "type": "event",
+    "pitch": 1.45,
+    "volume": 0.5
+   }
+  ]
+ },
+ "entity.snail.death": {
+  "subtitle": "subtitles.heirloompastures.entity.snail.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.death_small",
+    "type": "event",
+    "pitch": 1.45,
+    "volume": 0.5
+   }
+  ]
+ },
+ "entity.snail.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.squish_small",
+    "type": "event",
+    "pitch": 1.45,
+    "volume": 0.25
+   }
+  ]
+ },
+ "entity.silkworm.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.silkworm.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.squish_small",
+    "type": "event",
+    "pitch": 1.75,
+    "volume": 0.15
+   }
+  ]
+ },
+ "entity.silkworm.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.silkworm.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.hurt_small",
+    "type": "event",
+    "pitch": 1.75,
+    "volume": 0.3
+   }
+  ]
+ },
+ "entity.silkworm.death": {
+  "subtitle": "subtitles.heirloompastures.entity.silkworm.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.death_small",
+    "type": "event",
+    "pitch": 1.75,
+    "volume": 0.3
+   }
+  ]
+ },
+ "entity.silkworm.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.slime.squish_small",
+    "type": "event",
+    "pitch": 1.75,
+    "volume": 0.15
+   }
+  ]
+ },
+ "entity.crayfish.ambient": {
+  "subtitle": "subtitles.heirloompastures.entity.crayfish.ambient",
+  "sounds": [
+   {
+    "name": "minecraft:entity.spider.step",
+    "type": "event",
+    "pitch": 1.6,
+    "volume": 0.5
+   }
+  ]
+ },
+ "entity.crayfish.hurt": {
+  "subtitle": "subtitles.heirloompastures.entity.crayfish.hurt",
+  "sounds": [
+   {
+    "name": "minecraft:entity.silverfish.hurt",
+    "type": "event",
+    "pitch": 1.4,
+    "volume": 0.6
+   }
+  ]
+ },
+ "entity.crayfish.death": {
+  "subtitle": "subtitles.heirloompastures.entity.crayfish.death",
+  "sounds": [
+   {
+    "name": "minecraft:entity.silverfish.death",
+    "type": "event",
+    "pitch": 1.4,
+    "volume": 0.6
+   }
+  ]
+ },
+ "entity.crayfish.step": {
+  "subtitle": "subtitles.block.generic.footsteps",
+  "sounds": [
+   {
+    "name": "minecraft:entity.silverfish.step",
+    "type": "event",
+    "pitch": 1.5,
+    "volume": 0.5
+   }
+  ]
+ },
+ "item.hoof_clippers.clip": {
+  "subtitle": "subtitles.heirloompastures.item.hoof_clippers.clip",
+  "sounds": [
+   {
+    "name": "minecraft:item.shears.snip",
+    "type": "event",
+    "pitch": 0.8,
+    "volume": 1.0
+   }
+  ]
+ }
+}

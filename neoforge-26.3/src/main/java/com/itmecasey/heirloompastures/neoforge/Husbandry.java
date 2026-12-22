@@ -408,7 +408,7 @@ public final class Husbandry {
                 }
                 if (server) {
                     set(target, data.withClipped(time));
-                    sound(target, SoundEvents.SHEEP_SHEAR);
+                    sound(target, Sounds.HOOF_CLIP.get());
                 }
                 return true;
             }

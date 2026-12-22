@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-22
-Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project is made, the wiki is live and CI is green; sounds and first beta are left.
+Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project is made, the wiki is live and CI is green; the first beta is left.
 Spend: none
 
 ## Artwork
@@ -22,6 +22,7 @@ Spend: none
 - [~] Chicken coats repainted (beaks, legs, chicks), waiting for approval (w:1)
 - [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [x] Casey has played it and approved it (w:1)
+- [~] Sounds for the new animals and hoof clippers from pitched vanilla sounds, not yet heard by Casey (w:2)
 
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)

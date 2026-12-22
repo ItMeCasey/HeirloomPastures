@@ -1,5 +1,7 @@
 package com.itmecasey.heirloompastures.neoforge.dev;
 
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
 import com.itmecasey.barelycore.api.config.BarelyCoreConfigs;
 import com.itmecasey.barelycore.api.config.ConfigEntry;
 import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
@@ -11,8 +13,11 @@ import com.itmecasey.heirloompastures.neoforge.Content;
 import com.itmecasey.heirloompastures.neoforge.Husbandry;
 import com.itmecasey.heirloompastures.neoforge.Ledger;
 import com.itmecasey.heirloompastures.neoforge.Pastures;
+import com.itmecasey.heirloompastures.neoforge.Sounds;
 import com.itmecasey.heirloompastures.neoforge.Species;
 import com.itmecasey.heirloompastures.neoforge.Traits;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -82,6 +87,7 @@ public final class SelfTest {
                 clear();
                 registration(server);
                 spawnAll();
+                sounds();
                 names();
             } else if (ticks == 60) {
                 care();
@@ -187,6 +193,50 @@ public final class SelfTest {
             check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
                     data != null && data.breed() >= 0 && data.breed() <= 3);
         }
+    }
+
+    /** Our events are registered, each is a pitched vanilla event with a subtitle, and every animal of ours returns its own. */
+    private static void sounds() throws Exception {
+        JsonObject json;
+        try (var reader = new InputStreamReader(SelfTest.class.getResourceAsStream("/assets/" + ModInfo.ID + "/sounds.json"),
+                StandardCharsets.UTF_8)) {
+            json = JsonParser.parseReader(reader).getAsJsonObject();
+        }
+        check(Sounds.ALL.size() + " sound events, the same as sounds.json", Sounds.ALL.size() == 41 && json.keySet().equals(Sounds.ALL.keySet()));
+        List<String> wrong = new ArrayList<>();
+        for (String path : Sounds.ALL.keySet()) {
+            Identifier id = Identifier.fromNamespaceAndPath(ModInfo.ID, path);
+            JsonObject entry = json.getAsJsonObject(path);
+            JsonObject sound = entry == null ? null : entry.getAsJsonArray("sounds").get(0).getAsJsonObject();
+            if (!BuiltInRegistries.SOUND_EVENT.containsKey(id) || sound == null || !sound.get("type").getAsString().equals("event")
+                    || !BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.parse(sound.get("name").getAsString()))
+                    || net.minecraft.network.chat.Component.translatable(entry.get("subtitle").getAsString()).getString()
+                            .startsWith("subtitles.")) {
+                wrong.add(path);
+            }
+        }
+        check("every sound event is registered, plays a vanilla event and has a subtitle " + wrong, wrong.isEmpty());
+        for (Species species : Species.values()) {
+            if (!species.isOurs()) {
+                continue;
+            }
+            Entity animal = SPAWNED.get(species.id());
+            List<Object> returned = List.of(voice(animal, "getAmbientSound"),
+                    voice(animal, "getHurtSound", level.damageSources().generic()), voice(animal, "getDeathSound"),
+                    voice(animal, "getStepSound"));
+            List<Object> expected = new ArrayList<>();
+            for (Sounds.Voice voice : Sounds.Voice.values()) {
+                expected.add(Sounds.ALL.get(Sounds.path(species, voice)).get());
+            }
+            check(species.id() + " has its own ambient, hurt, death and step sounds", returned.equals(expected));
+        }
+    }
+
+    private static Object voice(Entity animal, String method, Object... args) throws Exception {
+        var found = args.length == 0 ? animal.getClass().getDeclaredMethod(method)
+                : animal.getClass().getDeclaredMethod(method, net.minecraft.world.damagesource.DamageSource.class);
+        found.setAccessible(true);
+        return found.invoke(animal, args);
     }
 
     /** Every breed of every animal, young and saved ones too, is called by its breed; a custom name still wins. */

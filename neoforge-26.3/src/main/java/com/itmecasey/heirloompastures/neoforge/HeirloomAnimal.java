@@ -6,7 +6,6 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvent;
-import net.minecraft.sounds.SoundEvents;
 import net.minecraft.tags.BlockTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.RandomSource;
@@ -30,6 +29,7 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.ServerLevelAccessor;
+import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.Vec3;
 
 /** Every new farm animal. What kind it is comes from its entity type. */
@@ -107,24 +107,25 @@ public final class HeirloomAnimal extends Animal {
 
     @Override
     protected SoundEvent getAmbientSound() {
-        return switch (species()) {
-            case DUCK, GOOSE, TURKEY, QUAIL -> SoundEvents.CHICKEN_SOUNDS.values().iterator().next().adultSounds().ambientSound().value();
-            case ALPACA -> SoundEvents.LLAMA_AMBIENT;
-            case WATER_BUFFALO -> SoundEvents.DONKEY_AMBIENT;
-            case DEER -> SoundEvents.GOAT_AMBIENT;
-            default -> null;
-        };
+        return Sounds.of(species(), Sounds.Voice.AMBIENT);
     }
 
     @Override
-    public float getVoicePitch() {
-        float pitch = super.getVoicePitch();
-        return switch (species()) {
-            case DUCK -> pitch * 0.7F;
-            case GOOSE, WATER_BUFFALO -> pitch * 0.55F;
-            case TURKEY -> pitch * 0.8F;
-            case QUAIL -> pitch * 1.4F;
-            default -> pitch;
-        };
+    protected SoundEvent getHurtSound(DamageSource source) {
+        return Sounds.of(species(), Sounds.Voice.HURT);
+    }
+
+    @Override
+    protected SoundEvent getDeathSound() {
+        return Sounds.of(species(), Sounds.Voice.DEATH);
+    }
+
+    protected SoundEvent getStepSound() {
+        return Sounds.of(species(), Sounds.Voice.STEP);
+    }
+
+    @Override
+    protected void playStepSound(BlockPos pos, BlockState state) {
+        playSound(getStepSound(), 0.15F, 1.0F);
     }
 }

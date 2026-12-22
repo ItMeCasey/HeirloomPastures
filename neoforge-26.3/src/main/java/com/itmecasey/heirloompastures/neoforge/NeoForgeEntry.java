@@ -9,6 +9,7 @@ import net.neoforged.fml.common.Mod;
 public final class NeoForgeEntry {
     public NeoForgeEntry() {
         Settings.register();
+        Sounds.register();
         Content.register();
         Pastures.register();
         Ledger.register();
