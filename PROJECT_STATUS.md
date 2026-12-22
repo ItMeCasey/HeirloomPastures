@@ -17,6 +17,9 @@ Spend: none
 ## First iteration
 - [x] Feature code: traits, breeding, ledger, care, produce, drops, spawning, recipes, config (w:5)
 - [x] Unit tests and headless self test pass locally (w:2)
+- [x] Code review fixes: orchard honey, bottles, ledger scroll, script events and reloads (w:2)
+- [x] Hoppers and pipes reach troughs, nesting box and incubator, tested with real hoppers (w:2)
+- [~] Chicken coats repainted (beaks, legs, chicks), waiting for approval (w:1)
 - [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [x] Casey has played it and approved it (w:1)
 
