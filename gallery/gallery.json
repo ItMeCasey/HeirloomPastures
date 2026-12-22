@@ -1,0 +1,96 @@
+{
+  "curseforgeProject": null,
+  "mediaPage": null,
+  "images": [
+    {
+      "file": "cattle_and_sheep.png",
+      "title": "Cattle and sheep",
+      "description": "Four breeds of each.",
+      "uploaded": null
+    },
+    {
+      "file": "ledger_screen.png",
+      "title": "Lineage ledger",
+      "description": "One animal's breed, traits and state.",
+      "uploaded": null
+    },
+    {
+      "file": "horses_and_mooshrooms.png",
+      "title": "Horses and mooshrooms",
+      "description": "Four breeds of each.",
+      "uploaded": null
+    },
+    {
+      "file": "buffalo_and_alpacas.png",
+      "title": "Water buffalo and alpacas",
+      "description": "Two of the new animals, four coats each.",
+      "uploaded": null
+    },
+    {
+      "file": "deer_and_geese.png",
+      "title": "Deer and geese",
+      "description": "Two of the new animals, four coats each.",
+      "uploaded": null
+    },
+    {
+      "file": "turkeys_and_ducks.png",
+      "title": "Turkeys and ducks",
+      "description": "Two of the new animals, four coats each.",
+      "uploaded": null
+    },
+    {
+      "file": "pigs_and_goats.png",
+      "title": "Pigs and goats",
+      "description": "Four breeds of each.",
+      "uploaded": null
+    },
+    {
+      "file": "chickens_and_rabbits.png",
+      "title": "Chickens and rabbits",
+      "description": "Four breeds of each.",
+      "uploaded": null
+    },
+    {
+      "file": "quail_and_snails.png",
+      "title": "Quail and snails",
+      "description": "Two of the new animals, four coats each.",
+      "uploaded": null
+    },
+    {
+      "file": "care_blocks.png",
+      "title": "Care blocks",
+      "description": "Troughs, nesting box, incubator, milking stool, lead post, salt lick and animal crate.",
+      "uploaded": null
+    },
+    {
+      "file": "milk_and_honey.png",
+      "title": "Milk and honey",
+      "description": "Milk and honey.",
+      "uploaded": null
+    },
+    {
+      "file": "eggs_and_fiber.png",
+      "title": "Eggs and fiber",
+      "description": "Eggs, fleece, silk, down and feathers.",
+      "uploaded": null
+    },
+    {
+      "file": "meat_and_hides.png",
+      "title": "Meat, fish and hides",
+      "description": "Meat, fish and hides.",
+      "uploaded": null
+    },
+    {
+      "file": "tools.png",
+      "title": "Husbandry tools",
+      "description": "The lineage ledger, ear tag, brush, clippers, lead rope and other husbandry items.",
+      "uploaded": null
+    },
+    {
+      "file": "wallpaper.png",
+      "title": "Heirloom Pastures wallpaper",
+      "description": "Heirloom Pastures art.",
+      "uploaded": null
+    }
+  ]
+}
