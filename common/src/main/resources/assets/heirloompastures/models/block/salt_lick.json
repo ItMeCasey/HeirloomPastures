@@ -1,0 +1,107 @@
+{
+ "parent": "minecraft:block/block",
+ "textures": {
+  "salt": "minecraft:block/calcite",
+  "pink": "minecraft:block/pink_terracotta",
+  "wood": "minecraft:block/oak_planks",
+  "particle": "minecraft:block/calcite"
+ },
+ "elements": [
+  {
+   "from": [
+    3,
+    0,
+    3
+   ],
+   "to": [
+    13,
+    2,
+    13
+   ],
+   "faces": {
+    "north": {
+     "texture": "#wood"
+    },
+    "south": {
+     "texture": "#wood"
+    },
+    "east": {
+     "texture": "#wood"
+    },
+    "west": {
+     "texture": "#wood"
+    },
+    "up": {
+     "texture": "#wood"
+    },
+    "down": {
+     "texture": "#wood"
+    }
+   }
+  },
+  {
+   "from": [
+    4,
+    2,
+    4
+   ],
+   "to": [
+    12,
+    9,
+    12
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pink"
+    },
+    "south": {
+     "texture": "#pink"
+    },
+    "east": {
+     "texture": "#pink"
+    },
+    "west": {
+     "texture": "#pink"
+    },
+    "up": {
+     "texture": "#pink"
+    },
+    "down": {
+     "texture": "#pink"
+    }
+   }
+  },
+  {
+   "from": [
+    5,
+    9,
+    5
+   ],
+   "to": [
+    11,
+    10,
+    11
+   ],
+   "faces": {
+    "north": {
+     "texture": "#salt"
+    },
+    "south": {
+     "texture": "#salt"
+    },
+    "east": {
+     "texture": "#salt"
+    },
+    "west": {
+     "texture": "#salt"
+    },
+    "up": {
+     "texture": "#salt"
+    },
+    "down": {
+     "texture": "#salt"
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,10 @@
+{
+ "variants": {
+  "stage=0": {
+   "model": "heirloompastures:block/incubator_empty"
+  },
+  "stage=1": {
+   "model": "heirloompastures:block/incubator_eggs"
+  }
+ }
+}

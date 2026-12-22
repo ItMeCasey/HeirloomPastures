@@ -1,11 +1,18 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-22
-Summary: Animal breeds with inherited traits and new farm animals.
+Summary: Art made and care blocks and items registered on NeoForge 26.3; animals are not in game yet.
 Spend: none
+
+## Artwork
+- [~] Coats for vanilla breed groups and new animals, unapproved by Casey (w:3)
+- [~] Models for the 10 new animals, unapproved (w:3)
+- [~] Item sprites and care-block models, unapproved (w:3)
 
 ## Foundation
 - [x] Repository, pinned scaffold and Command Center entry (w:1)
+- [~] Care blocks and items registered with art, unseen by Casey in game (w:3)
+- [ ] Animal breeds and new animal entities in game (w:5)
 
 ## First iteration
 - [ ] Feature code (w:5)

@@ -1,0 +1,116 @@
+{
+ "texture_size": [
+  128,
+  128
+ ],
+ "boxes": [
+  {
+   "part": "foot",
+   "size": [
+    4,
+    2,
+    10
+   ],
+   "origin": [
+    -2,
+    0,
+    -5
+   ],
+   "uv": [
+    0,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "shell",
+   "size": [
+    6,
+    7,
+    6
+   ],
+   "origin": [
+    -3,
+    2,
+    -2
+   ],
+   "uv": [
+    28,
+    0
+   ],
+   "paint": "coat"
+  },
+  {
+   "part": "whorl",
+   "size": [
+    7,
+    3,
+    3
+   ],
+   "origin": [
+    -3.5,
+    4,
+    -0.5
+   ],
+   "uv": [
+    52,
+    0
+   ],
+   "paint": "mark"
+  },
+  {
+   "part": "neck",
+   "size": [
+    4,
+    3,
+    3
+   ],
+   "origin": [
+    -2,
+    2,
+    -5
+   ],
+   "uv": [
+    72,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "stalk_left",
+   "size": [
+    1,
+    3,
+    1
+   ],
+   "origin": [
+    -2,
+    5,
+    -5
+   ],
+   "uv": [
+    86,
+    0
+   ],
+   "paint": "head"
+  },
+  {
+   "part": "stalk_right",
+   "size": [
+    1,
+    3,
+    1
+   ],
+   "origin": [
+    1,
+    5,
+    -5
+   ],
+   "uv": [
+    90,
+    0
+   ],
+   "paint": "head"
+  }
+ ]
+}

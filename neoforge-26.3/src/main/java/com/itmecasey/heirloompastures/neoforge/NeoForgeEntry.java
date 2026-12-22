@@ -6,6 +6,7 @@ import net.neoforged.fml.common.Mod;
 @Mod(ModInfo.ID)
 public final class NeoForgeEntry {
     public NeoForgeEntry() {
+        Content.register();
         if (System.getenv("MOD_SELFTEST") != null) {
             try {
                 Class.forName("com.itmecasey.heirloompastures.neoforge.dev.SelfTest").getMethod("install").invoke(null);
