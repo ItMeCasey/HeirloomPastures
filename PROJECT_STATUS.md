@@ -5,8 +5,8 @@ Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gall
 Spend: none
 
 ## Artwork
-- [~] Coats for vanilla breed groups and new animals, unapproved by Casey (w:3)
-- [~] Models for the 10 new animals, unapproved (w:3)
+- [x] Coats for all 84 breeds redrawn to follow the body, grown and young; approved by Casey (w:3)
+- [x] Models for the 10 new animals rebuilt (round turkey fan, snail shell, quail, silkworm, horns), approved by Casey, and mushrooms for each mooshroom (w:3)
 - [~] Item sprites and care-block models, unapproved (w:3)
 
 ## Foundation
@@ -19,7 +19,6 @@ Spend: none
 - [x] Unit tests and headless self test pass locally (w:2)
 - [x] Code review fixes: orchard honey, bottles, ledger scroll, script events and reloads (w:2)
 - [x] Hoppers and pipes reach troughs, nesting box and incubator, tested with real hoppers (w:2)
-- [~] Chicken coats repainted (beaks, legs, chicks), waiting for approval (w:1)
 - [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [x] Casey has played it and approved it (w:1)
 - [x] One box per care block state around its model, animal hitboxes and eye heights follow the models, with no coplanar faces (self test) (w:2)
@@ -29,7 +28,7 @@ Spend: none
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)
 - [x] Gallery pictures rendered with Diorama and captured in game (w:2)
-- [~] Care block, chicken and ledger pictures renewed for the new looks, waiting for Casey's review before upload (w:1)
+- [~] Animal pictures in the gallery to be taken again for the redrawn coats, then Casey's review before upload (w:1)
 - [x] CurseForge project created and id recorded (w:1)
 - [x] Wiki built (w:2)
 - [x] Wiki live (w:1)

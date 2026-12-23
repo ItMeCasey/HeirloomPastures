@@ -14,11 +14,16 @@
    "origin": [
     -3.45,
     0,
-    -6.5
+    -6.45
    ],
    "uv": [
-    0,
+    40,
     0
+   ],
+   "uv_size": [
+    2,
+    9,
+    2
    ],
    "paint": "leg"
   },
@@ -32,11 +37,16 @@
    "origin": [
     1.45,
     0,
-    -6.5
+    -6.45
    ],
    "uv": [
-    8,
+    48,
     0
+   ],
+   "uv_size": [
+    2,
+    9,
+    2
    ],
    "paint": "leg"
   },
@@ -50,11 +60,16 @@
    "origin": [
     -3.45,
     0,
-    4.5
+    4.45
    ],
    "uv": [
-    16,
+    56,
     0
+   ],
+   "uv_size": [
+    2,
+    9,
+    2
    ],
    "paint": "leg"
   },
@@ -68,11 +83,16 @@
    "origin": [
     1.45,
     0,
-    4.5
+    4.45
    ],
    "uv": [
-    24,
+    64,
     0
+   ],
+   "uv_size": [
+    2,
+    9,
+    2
    ],
    "paint": "leg"
   },
@@ -89,46 +109,130 @@
     -6.5
    ],
    "uv": [
-    32,
+    0,
     0
    ],
-   "paint": "coat"
+   "uv_size": [
+    7,
+    8,
+    13
+   ],
+   "paint": "body"
   },
   {
    "part": "neck",
    "size": [
-    4,
-    5,
+    3.6,
+    7,
     4
    ],
    "origin": [
-    -2,
-    14,
-    -7.5
+    -1.8,
+    12.6,
+    -7.6
    ],
    "uv": [
     72,
     0
    ],
-   "paint": "coat"
+   "uv_size": [
+    4,
+    7,
+    4
+   ],
+   "paint": "neck"
   },
   {
    "part": "head",
    "size": [
-    5,
-    5,
-    6
+    4.4,
+    4.6,
+    5
    ],
    "origin": [
-    -2.5,
-    19,
-    -10.5
+    -2.2,
+    14.9,
+    -11.2
    ],
    "uv": [
     88,
     0
    ],
+   "uv_size": [
+    5,
+    5,
+    5
+   ],
    "paint": "head"
+  },
+  {
+   "part": "muzzle",
+   "size": [
+    2.8,
+    2.6,
+    2.4
+   ],
+   "origin": [
+    -1.4,
+    14.95,
+    -13.6
+   ],
+   "uv": [
+    108,
+    0
+   ],
+   "uv_size": [
+    3,
+    3,
+    3
+   ],
+   "paint": "muzzle"
+  },
+  {
+   "part": "ear_left",
+   "size": [
+    2.8,
+    1.5,
+    0.7
+   ],
+   "origin": [
+    -4.9,
+    17.8,
+    -7.6
+   ],
+   "uv": [
+    32,
+    21
+   ],
+   "uv_size": [
+    3,
+    2,
+    1
+   ],
+   "paint": "ear"
+  },
+  {
+   "part": "ear_right",
+   "size": [
+    2.8,
+    1.5,
+    0.7
+   ],
+   "origin": [
+    2.1,
+    17.8,
+    -7.6
+   ],
+   "uv": [
+    40,
+    21
+   ],
+   "uv_size": [
+    3,
+    2,
+    1
+   ],
+   "paint": "ear"
   },
   {
    "part": "tail",
@@ -138,195 +242,480 @@
     1
    ],
    "origin": [
-    -1,
-    13,
+    -1.0,
+    13.2,
     6.5
    ],
    "uv": [
-    110,
+    120,
     0
    ],
-   "paint": "mark"
+   "uv_size": [
+    2,
+    3,
+    1
+   ],
+   "paint": "tail"
   },
   {
-   "part": "muzzle",
+   "part": "antler_left_0",
    "size": [
+    0.9,
     3,
-    3,
-    2
+    0.9
    ],
    "origin": [
-    -1.5,
-    19,
-    -12.5
-   ],
-   "uv": [
-    116,
-    0
-   ],
-   "paint": "muzzle"
-  },
-  {
-   "part": "tuft",
-   "size": [
-    2,
-    2,
-    2
-   ],
-   "origin": [
-    -1,
-    11,
-    6.5
+    -2.3,
+    19.4,
+    -10
    ],
    "uv": [
     0,
     21
    ],
-   "paint": "coat"
-  },
-  {
-   "part": "antler_left",
-   "size": [
+   "uv_size": [
     1,
-    6,
+    3,
     1
    ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_0",
+   "size": [
+    0.9,
+    3,
+    0.9
+   ],
    "origin": [
-    -1.5,
-    24,
-    -6.5
+    1.4,
+    19.4,
+    -10
+   ],
+   "uv": [
+    4,
+    21
+   ],
+   "uv_size": [
+    1,
+    3,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_1",
+   "size": [
+    0.9,
+    0.9,
+    2.2
+   ],
+   "origin": [
+    -2.35,
+    20.2,
+    -12
    ],
    "uv": [
     8,
     21
    ],
-   "paint": "horn"
-  },
-  {
-   "part": "antler_left_tine",
-   "size": [
+   "uv_size": [
     1,
     1,
     3
    ],
-   "origin": [
-    -1.5,
-    27,
-    -9.5
-   ],
-   "uv": [
-    12,
-    21
-   ],
-   "paint": "horn"
+   "paint": "antler"
   },
   {
-   "part": "antler_left_spur",
+   "part": "antler_right_1",
    "size": [
-    1,
-    3,
-    1
+    0.9,
+    0.9,
+    2.2
    ],
    "origin": [
-    -2.5,
-    28,
-    -6.5
+    1.45,
+    20.2,
+    -12
    ],
    "uv": [
-    20,
+    16,
     21
    ],
-   "paint": "horn"
-  },
-  {
-   "part": "antler_right",
-   "size": [
-    1,
-    6,
-    1
-   ],
-   "origin": [
-    0.5,
-    24,
-    -6.5
-   ],
-   "uv": [
-    24,
-    21
-   ],
-   "paint": "horn"
-  },
-  {
-   "part": "antler_right_tine",
-   "size": [
+   "uv_size": [
     1,
     1,
     3
    ],
-   "origin": [
-    0.5,
-    27,
-    -9.5
-   ],
-   "uv": [
-    28,
-    21
-   ],
-   "paint": "horn"
+   "paint": "antler"
   },
   {
-   "part": "antler_right_spur",
+   "part": "antler_left_2",
    "size": [
+    0.8,
+    1.2,
+    0.8
+   ],
+   "origin": [
+    -2.3,
+    21,
+    -12.05
+   ],
+   "uv": [
+    48,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_2",
+   "size": [
+    0.8,
+    1.2,
+    0.8
+   ],
+   "origin": [
+    1.5,
+    21,
+    -12.05
+   ],
+   "uv": [
+    52,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_3",
+   "size": [
+    1.8,
+    0.9,
+    0.9
+   ],
+   "origin": [
+    -3.7,
+    22,
+    -9.9
+   ],
+   "uv": [
+    92,
+    21
+   ],
+   "uv_size": [
+    2,
+    1,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_3",
+   "size": [
+    1.8,
+    0.9,
+    0.9
+   ],
+   "origin": [
+    1.9,
+    22,
+    -9.9
+   ],
+   "uv": [
+    98,
+    21
+   ],
+   "uv_size": [
+    2,
+    1,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_4",
+   "size": [
+    0.9,
+    3,
+    0.9
+   ],
+   "origin": [
+    -4.3,
+    22.7,
+    -9.6
+   ],
+   "uv": [
+    24,
+    21
+   ],
+   "uv_size": [
     1,
     3,
     1
    ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_4",
+   "size": [
+    0.9,
+    3,
+    0.9
+   ],
    "origin": [
-    1.5,
+    3.4,
+    22.7,
+    -9.6
+   ],
+   "uv": [
     28,
-    -6.5
-   ],
-   "uv": [
-    36,
     21
    ],
-   "paint": "horn"
-  },
-  {
-   "part": "ear_left",
-   "size": [
+   "uv_size": [
     1,
     3,
-    2
+    1
    ],
-   "origin": [
-    -2.5,
-    24,
-    -6.5
-   ],
-   "uv": [
-    40,
-    21
-   ],
-   "paint": "coat"
+   "paint": "antler"
   },
   {
-   "part": "ear_right",
+   "part": "antler_left_5",
    "size": [
-    1,
-    3,
-    2
+    1.6,
+    0.8,
+    0.8
    ],
    "origin": [
-    1.5,
+    -5.6,
     24,
-    -6.5
+    -9.56
    ],
    "uv": [
-    46,
+    104,
     21
    ],
-   "paint": "coat"
+   "uv_size": [
+    2,
+    1,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_5",
+   "size": [
+    1.6,
+    0.8,
+    0.8
+   ],
+   "origin": [
+    4.0,
+    24,
+    -9.56
+   ],
+   "uv": [
+    110,
+    21
+   ],
+   "uv_size": [
+    2,
+    1,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_6",
+   "size": [
+    0.7,
+    1.6,
+    0.7
+   ],
+   "origin": [
+    -5.8,
+    24.6,
+    -9.34
+   ],
+   "uv": [
+    56,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_6",
+   "size": [
+    0.7,
+    1.6,
+    0.7
+   ],
+   "origin": [
+    5.1,
+    24.6,
+    -9.34
+   ],
+   "uv": [
+    60,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_7",
+   "size": [
+    0.8,
+    1.6,
+    0.8
+   ],
+   "origin": [
+    -4.2,
+    25.7,
+    -9.5
+   ],
+   "uv": [
+    64,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_7",
+   "size": [
+    0.8,
+    1.6,
+    0.8
+   ],
+   "origin": [
+    3.4,
+    25.7,
+    -9.5
+   ],
+   "uv": [
+    68,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_8",
+   "size": [
+    0.8,
+    0.8,
+    1.8
+   ],
+   "origin": [
+    -4.25,
+    24.4,
+    -11.4
+   ],
+   "uv": [
+    72,
+    21
+   ],
+   "uv_size": [
+    1,
+    1,
+    2
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_8",
+   "size": [
+    0.8,
+    0.8,
+    1.8
+   ],
+   "origin": [
+    3.45,
+    24.4,
+    -11.4
+   ],
+   "uv": [
+    78,
+    21
+   ],
+   "uv_size": [
+    1,
+    1,
+    2
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_left_9",
+   "size": [
+    0.7,
+    1.3,
+    0.7
+   ],
+   "origin": [
+    -4.2,
+    25.1,
+    -11.5
+   ],
+   "uv": [
+    84,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
+  },
+  {
+   "part": "antler_right_9",
+   "size": [
+    0.7,
+    1.3,
+    0.7
+   ],
+   "origin": [
+    3.5,
+    25.1,
+    -11.5
+   ],
+   "uv": [
+    88,
+    21
+   ],
+   "uv_size": [
+    1,
+    2,
+    1
+   ],
+   "paint": "antler"
   }
  ]
 }

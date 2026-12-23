@@ -62,19 +62,14 @@ for folder in ("items/produce", "items/filled", "items/empty"):
 
 for png in sorted((ART / "entity").glob("*.png")):
     m.texture(f"entity/{png.name}", f"entity/{png.stem}")
-for seed, (animal, (source, breeds)) in enumerate(animals.VANILLA.items()):
-    if source.startswith("fish/"):
-        continue
-    for i, (breed, coat, mark, pattern, accent) in enumerate(breeds):
-        baby = animals.recolor(source + "_baby", coat, mark, pattern, seed * 10 + i, accent)
-        baby.save(m.out / f"textures/entity/{animal}_{breed}_baby.png")
+for model in sorted((ART / "models/mushroom").glob("*.json")):
+    m.write(f"geo/mushroom/{model.name}", json.loads(model.read_text(encoding="utf-8")))
 
 EGG = animals.JAR.read("assets/minecraft/textures/item/egg.png")
 for model in sorted((ART / "models").glob("*.json")):
     animal = model.stem
     m.write(f"geo/{animal}.json", json.loads(model.read_text(encoding="utf-8")))
-    boxes, breeds, *_ = animals.NEW[animal]
-    _, coat, mark, _ = breeds[0]
+    _, coat, mark = animals.NEW[animal][0]
     import io
     egg = Image.open(io.BytesIO(EGG)).convert("RGBA")
     px = egg.load()
@@ -97,21 +92,19 @@ for model in sorted((ART / "models").glob("*.json")):
 
 # --- names
 
-for animal, (_, breeds) in animals.VANILLA.items():
-    for breed, *_ in breeds:
-        m.lang[f"breed.{ID}.{breed}"] = breed.replace("_", " ").title()
-for animal, (_, breeds, *_) in animals.NEW.items():
-    for breed, *_ in breeds:
+BREEDS = {a: v[1] for a, v in animals.VANILLA.items()} | {a: [b[0] for b in v] for a, v in animals.NEW.items()}
+for breeds in BREEDS.values():
+    for breed in breeds:
         m.lang[f"breed.{ID}.{breed}"] = breed.replace("_", " ").title()
 # what each animal is called in the world: its breed, then what it is
 NOUNS = {"cattle": "Cow", "carp": "Carp", "trout": "Trout"}
 FULL = {"koi": "Koi Carp", "swamp": "Swamp Water Buffalo", "white_buffalo": "White Water Buffalo", "white_hart": "White Hart Deer"}
-for animal, breeds in [(a, v[1]) for a, v in animals.VANILLA.items()] + [(a, v[1]) for a, v in animals.NEW.items()]:
+for animal, breeds in BREEDS.items():
     if animal == "sheep_fleece":  # a texture group, not an animal
         continue
     animal = {"salmon": "carp", "cod": "trout", "cow": "cattle"}.get(animal, animal)
     noun = NOUNS.get(animal, animal.replace("_", " ").title())
-    for breed, *_ in breeds:
+    for breed in breeds:
         title = m.lang[f"breed.{ID}.{breed}"]
         m.lang[f"animal.{ID}.{animal}.{breed}"] = FULL.get(breed, title if title.endswith(noun) else f"{title} {noun}")
 m.lang[f"breed.{ID}.rose_grey"] = "Rose Gray"

@@ -86,7 +86,9 @@ public final class ModelShapes {
             if (part.equals("head")) {
                 head = boxTop - (at(size, 1) - 1) / 2;
             }
-            if (Math.min(at(size, 0), at(size, 2)) < 2) {
+            // a body made of rings is thin box by box, and still the body
+            boolean ring = part.matches("(segment|tail)_\\d+");
+            if (!ring && Math.min(at(size, 0), at(size, 2)) < 2) {
                 continue;
             }
             minX = Math.min(minX, at(origin, 0));

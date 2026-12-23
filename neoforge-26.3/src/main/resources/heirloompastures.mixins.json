@@ -3,6 +3,6 @@
   "package": "com.itmecasey.heirloompastures.neoforge.mixin",
   "compatibilityLevel": "JAVA_25",
   "mixins": ["EntityNameMixin"],
-  "client": ["LivingEntityRendererMixin", "SheepWoolLayerMixin"],
+  "client": ["LivingEntityRendererMixin", "MushroomCowMushroomLayerMixin", "SheepWoolLayerMixin"],
   "injectors": {"defaultRequire": 1}
 }

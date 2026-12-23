@@ -20,6 +20,9 @@ public final class Coats {
     public static final ContextKey<Identifier> COAT = new ContextKey<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "coat"));
     public static final ContextKey<Identifier> FLEECE = new ContextKey<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "fleece"));
 
+    /** The breed of a mooshroom, for the mushrooms on its back. */
+    public static final ContextKey<Integer> MUSHROOM = new ContextKey<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "mushroom"));
+
     private Coats() {
     }
 
@@ -40,6 +43,9 @@ public final class Coats {
         }
         String baby = state.isBaby && species != Species.CARP && species != Species.TROUT ? "_baby" : "";
         state.setRenderData(COAT, texture(species, data.breed(), baby));
+        if (species == Species.MOOSHROOM) {
+            state.setRenderData(MUSHROOM, data.breed());
+        }
         if (state instanceof SheepRenderState) {
             state.setRenderData(FLEECE, texture(species, data.breed(), "fleece" + baby));
         }

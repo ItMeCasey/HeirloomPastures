@@ -92,6 +92,7 @@ public final class SelfTest {
                 names();
                 shapes();
                 sizes();
+                art();
             } else if (ticks == 60) {
                 care();
                 produce();
@@ -229,6 +230,26 @@ public final class SelfTest {
         }
     }
 
+    /** Every breed has its coat, grown and young, and every mooshroom its own mushrooms. */
+    private static void art() {
+        for (Species species : Species.values()) {
+            for (int breed = 0; breed < 4; breed++) {
+                String name = species.breed(breed);
+                boolean young = !species.isOurs() && species != Species.CARP && species != Species.TROUT;
+                check(species.id() + " " + name + " has its coat", picture(species.id() + "_" + name)
+                        && (!young || picture(species.id() + "_" + name + "_baby")));
+                if (species == Species.MOOSHROOM) {
+                    check(name + " grows its own mushrooms", picture("mushroom_" + name)
+                            && !asset("geo/mushroom/" + name).getAsJsonArray("boxes").isEmpty());
+                }
+            }
+        }
+    }
+
+    private static boolean picture(String name) {
+        return SelfTest.class.getResource("/assets/" + ModInfo.ID + "/textures/entity/" + name + ".png") != null;
+    }
+
     /** Every animal of ours is as tall as its head, looks out of its own eyes and, young, is half of all that. */
     private static void sizes() {
         for (Species species : Species.values()) {
@@ -253,6 +274,7 @@ public final class SelfTest {
             float width = animal.getBbWidth();
             float height = animal.getBbHeight();
             float eye = animal.getEyeHeight();
+            check(species.id() + " has a box to see and touch", width > 0.15F && height > 0.15F);
             check(species.id() + " is " + width + " wide, " + height + " tall, eyes at " + eye,
                     height >= head - 0.001 && height <= head + 0.25 && eye > height * 0.4F && eye <= height
                             && width >= breadth && width <= Math.max(1.3, length));

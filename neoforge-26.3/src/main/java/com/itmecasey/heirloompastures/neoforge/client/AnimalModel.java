@@ -14,6 +14,7 @@ import java.util.List;
 import net.minecraft.client.model.EntityModel;
 import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
@@ -63,19 +64,26 @@ public final class AnimalModel extends EntityModel<AnimalState> {
         }
     }
 
-    private record Box(String part, float x, float y, float z, int w, int h, int d, int u, int v) {
+    private record Box(String part, float x, float y, float z, float w, float h, float d, int[] cells, int u, int v) {
         /** The box's corners in model space, where y points down and 24 is the ground. */
         float top() {
             return 24 - y - h;
         }
 
+        /** The box, on the whole number of texture pixels its sides are painted on, drawn at its real size. */
+        private CubeListBuilder cube(float px, float py, float pz) {
+            CubeDeformation fit = new CubeDeformation((w - cells[0]) / 2, (h - cells[1]) / 2, (d - cells[2]) / 2);
+            return CubeListBuilder.create().texOffs(u, v).addBox(x - px + (w - cells[0]) / 2, top() - py + (h - cells[1]) / 2,
+                    z - pz + (d - cells[2]) / 2, cells[0], cells[1], cells[2], fit);
+        }
+
         void add(PartDefinition parent, String name, float px, float py, float pz) {
-            parent.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x - px, top() - py, z - pz, w, h, d),
+            parent.addOrReplaceChild(name, cube(px, py, pz),
                     PartPose.ZERO);
         }
 
         PartDefinition pivoted(PartDefinition parent, String name, float px, float py, float pz) {
-            return parent.addOrReplaceChild(name, CubeListBuilder.create().texOffs(u, v).addBox(x - px, top() - py, z - pz, w, h, d),
+            return parent.addOrReplaceChild(name, cube(px, py, pz),
                     PartPose.offset(px, py, pz));
         }
     }
@@ -90,8 +98,10 @@ public final class AnimalModel extends EntityModel<AnimalState> {
                 JsonArray size = o.getAsJsonArray("size");
                 JsonArray at = o.getAsJsonArray("origin");
                 JsonArray uv = o.getAsJsonArray("uv");
+                JsonArray cells = o.getAsJsonArray("uv_size");
                 out.add(new Box(o.get("part").getAsString(), at.get(0).getAsFloat(), at.get(1).getAsFloat(), at.get(2).getAsFloat(),
-                        size.get(0).getAsInt(), size.get(1).getAsInt(), size.get(2).getAsInt(), uv.get(0).getAsInt(), uv.get(1).getAsInt()));
+                        size.get(0).getAsFloat(), size.get(1).getAsFloat(), size.get(2).getAsFloat(),
+                        new int[] {cells.get(0).getAsInt(), cells.get(1).getAsInt(), cells.get(2).getAsInt()}, uv.get(0).getAsInt(), uv.get(1).getAsInt()));
             }
             return out;
         } catch (IOException | NullPointerException e) {

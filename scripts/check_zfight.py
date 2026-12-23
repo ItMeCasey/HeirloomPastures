@@ -47,7 +47,7 @@ def clashes(boxes):
 def main():
     bad = checked = 0
     files = [(p, block_boxes) for p in sorted((ASSETS / "models").rglob("*.json"))]
-    files += [(p, geo_boxes) for p in sorted((ASSETS / "geo").glob("*.json"))]
+    files += [(p, geo_boxes) for p in sorted((ASSETS / "geo").rglob("*.json"))]
     for path, boxes in files:
         found = list(clashes(list(boxes(json.loads(path.read_text(encoding="utf-8"))))))
         checked += 1

@@ -130,7 +130,7 @@ public final class Tour {
             } else if (scene + 1 == GROUPS.length + 1) {
                 server.execute(() -> {
                     var deer = server.overworld().getEntities((Entity) null,
-                            new net.minecraft.world.phys.AABB(-8, y - 2, 7 * GAP - 2, 16, y + 6, 7 * GAP + 8),
+                            new net.minecraft.world.phys.AABB(7 * GAP - 8, y - 2, -2, 7 * GAP + 16, y + 6, 8),
                             e -> Species.of(e.getType()) == Species.DEER);
                     if (!deer.isEmpty()) {
                         var page = Ledger.page(deer.get(0), deer.get(0).getData(Pastures.DATA.get()));
@@ -674,11 +674,12 @@ public final class Tour {
     }
 
     private static void camera(int scene) {
-        int z = scene * GAP;
+        // side by side, so no group stands in the back of another's picture
+        int x = scene * GAP;
         boolean close = scene < GROUPS.length && small(GROUPS[scene][0]) && (GROUPS[scene][1] == null || small(GROUPS[scene][1]));
-        String at = close ? "3.75 " + (y + 1.2) + " " + (z - 3.2) + " 0 24" : "3.75 " + (y + 3.0) + " " + (z - 6.2) + " 0 26";
+        String at = close ? (x + 3.75) + " " + (y + 1.2) + " -3.2 0 24" : (x + 3.75) + " " + (y + 3.0) + " -6.2 0 26";
         if (scene == GROUPS.length) {
-            at = "4.5 " + (y + 1.5) + " " + (z - 4.5) + " 0 25";
+            at = (x + 4.5) + " " + (y + 1.5) + " -4.5 0 25";
         }
         run("tp @p " + at, "kill @e[type=item]", "time set noon", "weather clear");
     }
@@ -705,21 +706,21 @@ public final class Tour {
             double spacing = close ? 1.5 : 2.5;
             for (int row = 0; row < 2 && GROUPS[g][row] != null; row++) {
                 for (int breed = 0; breed < 4; breed++) {
-                    spawn(level, GROUPS[g][row].typeId(), 3.75 + (1.5 - breed) * spacing, g * GAP + row * (close ? 1.8 : 3.2), breed);
+                    spawn(level, GROUPS[g][row].typeId(), g * GAP + 3.75 + (1.5 - breed) * spacing, row * (close ? 1.8 : 3.2), breed);
                 }
             }
         }
         // care blocks in a row, and a few young animals behind them
-        int z = GROUPS.length * GAP;
+        int x = GROUPS.length * GAP;
         String[] blocks = {"feed_trough", "water_trough", "nesting_box", "incubator", "milking_stool", "lead_post", "salt_lick",
                 "animal_crate"};
         for (int i = 0; i < blocks.length; i++) {
-            level.setBlock(new BlockPos(8 - i, y, z), BuiltInRegistries.BLOCK
+            level.setBlock(new BlockPos(x + 8 - i, y, 0), BuiltInRegistries.BLOCK
                     .getValue(Identifier.fromNamespaceAndPath("heirloompastures", blocks[i])).defaultBlockState(), 3);
         }
         List<String> young = List.of("minecraft:cow", "minecraft:sheep", "minecraft:pig", "heirloompastures:duck", "heirloompastures:deer");
         for (int i = 0; i < young.size(); i++) {
-            if (spawn(level, young.get(i), 8 - i * 1.8, z - 2.2, 1) instanceof net.minecraft.world.entity.AgeableMob baby) {
+            if (spawn(level, young.get(i), x + 8 - i * 1.8, -2.2, 1) instanceof net.minecraft.world.entity.AgeableMob baby) {
                 baby.setBaby(true);
             }
         }
