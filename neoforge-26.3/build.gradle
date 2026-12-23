@@ -91,7 +91,7 @@ dependencies {
 
     // dev runs only: -PdevMods=jei,rei,smwti,jade and -PmodjsJar=<path>
     def devMods = (project.findProperty('devMods') ?: '').split(',') as List
-    if (devMods.contains('bei')) localRuntime fileTree('devlibs').matching { include 'bei-*.jar' }
+    if (devMods.contains('bei')) localRuntime 'com.itmecasey:bei:26.3-neoforge-2026.12.9'
     if (devMods.contains('arceffects')) localRuntime 'com.itmecasey:arceffects:26.3-neoforge-2026.12.3'
     if (devMods.contains('smwti')) localRuntime 'com.itmecasey:smwti:26.3-neoforge-2026.11.7'
     if (devMods.contains('jade')) localRuntime 'curse.maven:jade-324717:9042207'
