@@ -4,7 +4,7 @@
    "model": "heirloompastures:block/nesting_box_empty"
   },
   "stage=1": {
-   "model": "heirloompastures:block/nesting_box_eggs"
+   "model": "heirloompastures:block/nesting_box_empty"
   }
  }
 }

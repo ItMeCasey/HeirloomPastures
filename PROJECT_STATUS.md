@@ -23,6 +23,7 @@ Spend: none
 - [x] Playtest todo: breed in every animal name, block icons and farmland checked (w:2)
 - [x] Casey has played it and approved it (w:1)
 - [x] One box per care block state around its model, animal hitboxes and eye heights follow the models, with no coplanar faces (self test) (w:2)
+- [x] Troughs, nesting box, incubator and filled animal crates show what is inside them, checked in rendered frames (w:2)
 - [~] Sounds for the new animals and hoof clippers from pitched vanilla sounds, not yet heard by Casey (w:2)
 
 ## Branding and listing

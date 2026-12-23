@@ -1,6 +1,27 @@
 {
  "model": {
-  "type": "minecraft:model",
-  "model": "heirloompastures:block/animal_crate"
+  "type": "minecraft:condition",
+  "property": "minecraft:has_component",
+  "component": "heirloompastures:crate",
+  "on_false": {
+   "type": "minecraft:model",
+   "model": "heirloompastures:block/animal_crate"
+  },
+  "on_true": {
+   "type": "minecraft:composite",
+   "models": [
+    {
+     "type": "minecraft:model",
+     "model": "heirloompastures:block/animal_crate_filled"
+    },
+    {
+     "type": "minecraft:special",
+     "base": "heirloompastures:block/animal_crate",
+     "model": {
+      "type": "heirloompastures:crated_animal"
+     }
+    }
+   ]
+  }
  }
 }

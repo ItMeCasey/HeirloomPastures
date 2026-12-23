@@ -75,8 +75,15 @@ public final class CareBlock extends Block implements EntityBlock {
             return null;
         }
         return (world, pos, blockState, entity) -> {
-            if (entity instanceof CareBlockEntity care && world.getGameTime() % Settings.careInterval.get() == 0) {
+            if (!(entity instanceof CareBlockEntity care)) {
+                return;
+            }
+            if (world.getGameTime() % Settings.careInterval.get() == 0) {
                 care.work();
+            }
+            // piped water and anything else that arrived without a change of our own
+            if (world.getGameTime() % 5 == 0) {
+                care.sync();
             }
         };
     }

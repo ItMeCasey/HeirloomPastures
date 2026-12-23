@@ -3,7 +3,6 @@
  "textures": {
   "wood": "minecraft:block/oak_planks",
   "straw": "minecraft:block/hay_block_side",
-  "egg": "minecraft:block/mushroom_stem",
   "particle": "minecraft:block/oak_planks"
  },
  "elements": [

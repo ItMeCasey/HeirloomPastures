@@ -6,6 +6,11 @@ import com.mojang.serialization.Codec;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
@@ -40,6 +45,8 @@ public final class CareBlockEntity extends BlockEntity {
     private final CareStorage items = new CareStorage(this);
     /** Water a pipe has poured into a water trough; a full bucket of it fills the trough. */
     private final BarelyCoreTank tank = new BarelyCoreTank(BUCKET, fluid -> fluid == Fluids.WATER, this::setChanged);
+    /** What players were last sent, so a resend only happens when something they can see changed. */
+    private int sent;
     private static final int BUCKET = 1000;
 
     public CareBlockEntity(BlockPos pos, BlockState state) {
@@ -52,6 +59,47 @@ public final class CareBlockEntity extends BlockEntity {
 
     public int eggs() {
         return eggs.stream().mapToInt(ItemStack::getCount).sum();
+    }
+
+    /** One stack for each egg, slot by slot, up to the limit: what the renderer draws. */
+    public List<ItemStack> shownEggs(int limit) {
+        List<ItemStack> out = new ArrayList<>();
+        for (ItemStack egg : eggs) {
+            for (int i = 0; i < egg.getCount() && out.size() < limit; i++) {
+                out.add(egg);
+            }
+        }
+        return out;
+    }
+
+    /** How full a water trough is, from 0 to 1; piped water counts before it makes up a whole bucket. */
+    public float water() {
+        return filled >= 0 ? 1.0F : Math.min(1.0F, tank.getStack(0).amount() / (float) BUCKET);
+    }
+
+    /** Sends the contents to players who can see the block, if they changed. */
+    void sync() {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        int now = 31 * (31 * feed + Float.floatToIntBits(water()));
+        for (ItemStack egg : eggs) {
+            now = 31 * now + (egg.isEmpty() ? 0 : 31 * ItemStack.hashItemAndComponents(egg) + egg.getCount());
+        }
+        if (now != sent) {
+            sent = now;
+            server.sendBlockUpdated(worldPosition, getBlockState(), getBlockState(), 3);
+        }
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
+        return saveCustomOnly(registries);
     }
 
     CareBlock.Kind kind() {
@@ -179,6 +227,7 @@ public final class CareBlockEntity extends BlockEntity {
         if (getBlockState().getValue(CareBlock.STAGE) != (holds ? 1 : 0)) {
             level.setBlock(worldPosition, getBlockState().setValue(CareBlock.STAGE, holds ? 1 : 0), 3);
         }
+        sync();
     }
 
     private List<Entity> nearby() {

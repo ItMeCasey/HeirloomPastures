@@ -4,7 +4,7 @@
    "model": "heirloompastures:block/water_trough_empty"
   },
   "stage=1": {
-   "model": "heirloompastures:block/water_trough_full"
+   "model": "heirloompastures:block/water_trough_empty"
   }
  }
 }

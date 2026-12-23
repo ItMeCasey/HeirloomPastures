@@ -23,32 +23,24 @@ def model(name, textures, elements):
         json.dumps({"parent": "minecraft:block/block", "textures": textures, "elements": elements}, indent=1) + "\n", encoding="utf-8")
 
 
-def trough(fill, level):
-    parts = [box(1, 0, 4, 3, 3, 12, "frame"), box(13, 0, 4, 15, 3, 12, "frame"), box(0, 3, 3, 16, 5, 13, "wood"),
+def trough():
+    return [box(1, 0, 4, 3, 3, 12, "frame"), box(13, 0, 4, 15, 3, 12, "frame"), box(0, 3, 3, 16, 5, 13, "wood"),
              box(0, 5, 3, 16, 9, 5, "wood"), box(0, 5, 11, 16, 9, 13, "wood"), box(0, 5, 5, 2, 9, 11, "wood"), box(14, 5, 5, 16, 9, 11, "wood")]
-    if level:
-        parts.append(box(2, 5, 5, 14, 5 + level, 11, fill))
-    return parts
 
 
 WOOD = {"wood": "spruce_planks", "frame": "stripped_spruce_log"}
-model("feed_trough_empty", WOOD, trough("fill", 0))
-model("feed_trough_full", {**WOOD, "fill": "hay_block_top"}, trough("fill", 3))
-model("water_trough_empty", WOOD, trough("fill", 0))
-model("water_trough_full", {**WOOD, "fill": "blue_stained_glass"}, trough("fill", 3))
+model("feed_trough_empty", WOOD, trough())
+model("water_trough_empty", WOOD, trough())
 nest = [box(1, 0, 1, 15, 2, 15, "wood"), box(1, 2, 1, 15, 7, 3, "wood"), box(1, 2, 13, 15, 7, 15, "wood"), box(1, 2, 3, 3, 7, 13, "wood"),
         box(13, 2, 3, 15, 7, 13, "wood"), box(3, 2, 3, 13, 4, 13, "straw")]
-eggs = [box(5, 4, 5, 8, 7, 8, "egg"), box(9, 4, 7, 12, 7, 10, "egg"), box(6, 4, 9, 9, 7, 12, "egg")]
-NEST = {"wood": "oak_planks", "straw": "hay_block_side", "egg": "mushroom_stem"}
+NEST = {"wood": "oak_planks", "straw": "hay_block_side"}
 model("nesting_box_empty", NEST, nest)
-model("nesting_box_eggs", NEST, nest + eggs)
 model("milking_stool", {"wood": "oak_planks", "leg": "stripped_oak_log"},
       [box(3, 7, 3, 13, 9, 13, "wood"), box(4, 0, 4, 6, 7, 6, "leg"), box(10, 0, 4, 12, 7, 6, "leg"), box(7, 0, 10, 9, 7, 12, "leg")])
 inc = [box(1, 0, 1, 15, 5, 15, "base"), box(2, 5, 2, 14, 6, 14, "straw"), box(1, 5, 1, 2, 13, 2, "base"), box(14, 5, 1, 15, 13, 2, "base"),
        box(1, 5, 14, 2, 13, 15, "base"), box(14, 5, 14, 15, 13, 15, "base"), box(1, 13, 1, 15, 15, 15, "base"), box(6, 11, 6, 10, 13, 10, "lamp")]
-INC = {"base": "cut_copper", "straw": "hay_block_side", "lamp": "redstone_lamp_on", "egg": "mushroom_stem"}
+INC = {"base": "cut_copper", "straw": "hay_block_side", "lamp": "redstone_lamp_on"}
 model("incubator_empty", INC, inc)
-model("incubator_eggs", INC, inc + [box(4, 6, 4, 7, 9, 7, "egg"), box(9, 6, 8, 12, 9, 11, "egg")])
 model("lead_post", {"post": "stripped_spruce_log", "iron": "iron_block"},
       [box(6, 0, 6, 10, 14, 10, "post"), box(5, 11, 5, 11, 13, 11, "iron"), box(7, 14, 7, 9, 16, 9, "iron")])
 model("salt_lick", {"salt": "calcite", "pink": "pink_terracotta", "wood": "oak_planks"},
@@ -57,7 +49,10 @@ crate = [box(1, 0, 1, 15, 2, 15, "wood"), box(1, 12, 1, 15, 14, 15, "wood")]
 crate += [box(x, 2, z, x + 2, 12, z + 2, "frame") for x in (1, 13) for z in (1, 13)]
 crate += [box(x, 2, 1, x + 1, 12, 2, "frame") for x in (5, 10)] + [box(x, 2, 14, x + 1, 12, 15, "frame") for x in (5, 10)]
 crate += [box(1, 2, z, 2, 12, z + 1, "frame") for z in (5, 10)] + [box(14, 2, z, 15, 12, z + 1, "frame") for z in (5, 10)]
-model("animal_crate", {"wood": "oak_planks", "frame": "stripped_dark_oak_log"}, crate)
+CRATE = {"wood": "oak_planks", "frame": "stripped_dark_oak_log"}
+model("animal_crate", CRATE, crate)
+# the item with an animal inside: no middle bars, so the animal shows
+model("animal_crate_filled", CRATE, crate[:6])
 
 
 def vanilla(path):

@@ -18,6 +18,7 @@ public final class ClientAnimals {
             BarelyCoreClient.modelLayer(layer, () -> AnimalModel.layer(species.id()));
             BarelyCoreClient.entityRenderer(type, context -> new AnimalRenderer(context, species, layer));
         });
+        BarelyCoreClient.blockEntityRenderer(() -> Pastures.CARE.get(), CareRenderer::new);
         Ledger.show = page -> Minecraft.getInstance().gui.setScreen(new LedgerScreen(page));
     }
 }

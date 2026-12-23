@@ -87,6 +87,10 @@ public final class Tour {
             names(mc);
             return;
         }
+        if ("holders".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            holders(mc);
+            return;
+        }
         if ("shapes".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
             shapes(mc);
             return;
@@ -286,6 +290,226 @@ public final class Tour {
             next();
         }
     }
+
+    /** The animals crated for the pictures; the last is young. */
+    private static final String[] CRATED = {"minecraft:cow", "minecraft:horse", "minecraft:chicken", "minecraft:sheep",
+            "heirloompastures:deer", "minecraft:cod", "minecraft:rabbit", "heirloompastures:snail", "minecraft:pig"};
+
+    /**
+     * Every block and item that holds something: troughs, nesting boxes and incubators empty, partly filled and full, fed
+     * the way players, pipes and hoppers fill them; then after the chunks come back, after eggs are taken, eaten and
+     * hatched; then filled animal crates in the inventory, in item frames, dropped and in the hand.
+     */
+    private static void holders(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (step == 0) {
+            if (ticks > 60 && mc.gui.screen() == null) {
+                y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                mc.gui.hud.toggle();
+                mc.debugEntries.setStatus(net.minecraft.client.gui.components.debug.DebugScreenEntries.ENTITY_HITBOXES,
+                        net.minecraft.client.gui.components.debug.DebugScreenEntryStatus.NEVER);
+                run("gamerule random_tick_speed 0", "gamerule spawn_mobs false", "time set noon", "weather clear",
+                        "gamemode creative @p", "clear @p");
+                server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    String[] rows = {"feed_trough", "water_trough", "nesting_box", "incubator"};
+                    for (int row = 0; row < rows.length; row++) {
+                        for (int i = 0; i < 3; i++) {
+                            level.setBlock(at(row, i), block(rows[row]), 3);
+                        }
+                    }
+                    // hoppers feed the middle and last feed troughs
+                    level.setBlock(at(0, 1).above(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 3);
+                    level.setBlock(at(0, 2).above(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 3);
+                    ((net.minecraft.world.Container) level.getBlockEntity(at(0, 1).above())).setItem(0, new ItemStack(Items.WHEAT, 4));
+                    ((net.minecraft.world.Container) level.getBlockEntity(at(0, 2).above())).setItem(0, new ItemStack(Items.WHEAT, 16));
+                    pour(level, at(1, 1), 450);
+                    pour(level, at(1, 2), 1000);
+                    String[] eggs = {"minecraft:egg", "heirloompastures:blue_egg", "heirloompastures:brown_egg",
+                            "heirloompastures:speckled_egg", "heirloompastures:duck_egg", "heirloompastures:quail_egg"};
+                    fill(level, at(2, 1), eggs, 5, 1);
+                    fill(level, at(2, 2), eggs, 6, 3);
+                    fill(level, at(3, 1), eggs, 2, 1);
+                    fill(level, at(3, 2), eggs, 4, 1);
+                });
+                next();
+            }
+        } else if (step == 1 && ticks > 200) {
+            server.execute(() -> {
+                server.overworld().removeBlock(at(0, 1).above(), false);
+                server.overworld().removeBlock(at(0, 2).above(), false);
+            });
+            look(2.5, y + 2.6, 3.4, 2.5, y + 0.3, 0.5);
+            fly(mc);
+            next();
+        } else if (step >= 2 && step <= 5 && ticks > 40 && mc.levelRenderer.hasRenderedAllSections()) {
+            String[] names = {"hold_feed", "hold_water", "hold_nest", "hold_incubator"};
+            shot(mc, names[step - 2]);
+            if (step < 5) {
+                int row = step - 1;
+                // the incubator is looked into from between its posts, lower than the rest
+                look(2.5, y + (row == 3 ? 1.5 : 2.6), row * 6 + (row == 3 ? 3.2 : 3.4), 2.5, y + 0.4, row * 6 + 0.5);
+            } else {
+                run("tp @p 2000.5 " + y + " 2000.5");
+            }
+            next();
+        } else if (step == 6 && ticks > 200) {
+            look(2.5, y + 2.6, 15.4, 2.5, y + 0.3, 12.5);
+            fly(mc);
+            next();
+        } else if (step == 7 && ticks > 100 && mc.levelRenderer.hasRenderedAllSections()) {
+            shot(mc, "hold_nest_reloaded");
+            server.execute(() -> {
+                ServerLevel level = server.overworld();
+                // empty the full nest by hand, and let a hopper draw from the other
+                level.getBlockState(at(2, 2)).useWithoutItem(level, server.getPlayerList().getPlayers().get(0),
+                        new net.minecraft.world.phys.BlockHitResult(net.minecraft.world.phys.Vec3.atCenterOf(at(2, 2)), net.minecraft.core.Direction.UP,
+                                at(2, 2), false));
+                level.setBlock(at(2, 1).below(), net.minecraft.world.level.block.Blocks.HOPPER.defaultBlockState(), 3);
+                // a cow comes to eat from the full trough
+                spawn(level, "minecraft:cow", 4.5, 2.5, 0);
+            });
+            run("clear @p");
+            next();
+        } else if (step == 8 && ticks > 30) {
+            shot(mc, "hold_nest_taken");
+            look(2.5, y + 2.6, 3.4, 2.5, y + 0.3, 0.5);
+            run("tick sprint 30000");
+            next();
+        } else if (step == 9 && ticks > 700) {
+            run("kill @e[type=!player]", "time set noon");
+            next();
+        } else if (step == 10 && ticks > 60) {
+            shot(mc, "hold_feed_later");
+            look(2.5, y + 2.6, 9.4, 2.5, y + 0.3, 6.5);
+            next();
+        } else if (step == 11 && ticks > 40) {
+            shot(mc, "hold_water_later");
+            look(2.5, y + 1.5, 21.2, 2.5, y + 0.4, 18.5);
+            next();
+        } else if (step == 12 && ticks > 40) {
+            shot(mc, "hold_incubator_hatched");
+            server.execute(() -> crates(server.overworld(), server.getPlayerList().getPlayers().get(0)));
+            run("tp @p 4.5 " + y + " 33.5 180 8");
+            next();
+        } else if (step == 13 && ticks > 80 && mc.levelRenderer.hasRenderedAllSections()) {
+            shot(mc, "crate_frames");
+            next();
+        } else if (step == 14 && ticks > 4) {
+            mc.gui.setScreen(new net.minecraft.client.gui.screens.inventory.InventoryScreen(mc.player));
+            next();
+        } else if (step == 15 && ticks > 40) {
+            shot(mc, "crate_inventory");
+            next();
+        } else if (step == 16 && ticks > 4) {
+            mc.gui.setScreen(null);
+            mc.gui.hud.toggle();
+            mc.player.getInventory().setSelectedSlot(0);
+            run("tp @p 4.5 " + y + " 36.5 0 40");
+            next();
+        } else if (step == 17 && ticks > 40) {
+            shot(mc, "crate_hand_and_dropped");
+            next();
+        } else if (step == 18 && ticks > 4) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            next();
+        }
+    }
+
+    private static BlockPos at(int row, int i) {
+        return new BlockPos(i * 2, y, row * 6);
+    }
+
+    private static net.minecraft.world.level.block.state.BlockState block(String id) {
+        return BuiltInRegistries.BLOCK.getValue(Identifier.fromNamespaceAndPath("heirloompastures", id)).defaultBlockState();
+    }
+
+    private static void fly(Minecraft mc) {
+        mc.player.getAbilities().flying = true;
+        mc.player.onUpdateAbilities();
+    }
+
+    /** Water in the way a pipe gives it. */
+    private static void pour(ServerLevel level, BlockPos pos, int amount) {
+        var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Fluid.BLOCK, pos, null);
+        try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+            handler.insert(net.neoforged.neoforge.transfer.fluid.FluidResource.of(net.minecraft.world.level.material.Fluids.WATER),
+                    amount, transaction);
+            transaction.commit();
+        }
+    }
+
+    private static void fill(ServerLevel level, BlockPos pos, String[] eggs, int slots, int each) {
+        var container = (net.minecraft.world.level.block.entity.BlockEntity) level.getBlockEntity(pos);
+        var handler = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, pos, null);
+        int total = slots * each;
+        for (int i = 0; i < total; i++) {
+            ItemStack egg = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse(eggs[(i / each) % eggs.length])));
+            if (container.getBlockState().getBlock() instanceof com.itmecasey.heirloompastures.neoforge.CareBlock care
+                    && care.kind() == com.itmecasey.heirloompastures.neoforge.CareBlock.Kind.NESTING_BOX) {
+                // a nesting box only gives eggs out to pipes: lay them in as the box does
+                try {
+                    var add = container.getClass().getDeclaredMethod("addEgg", ItemStack.class, int.class);
+                    add.setAccessible(true);
+                    add.invoke(container, egg, 16 + (i < 15 ? 0 : 3));
+                } catch (ReflectiveOperationException e) {
+                    throw new IllegalStateException(e);
+                }
+            } else {
+                try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                    handler.insert(net.neoforged.neoforge.transfer.item.ItemResource.of(egg), 1, transaction);
+                    transaction.commit();
+                }
+            }
+        }
+    }
+
+    /** A wall of crates in item frames, a row in the inventory, one in hand and two dropped, each with its animal. */
+    private static void crates(ServerLevel level, net.minecraft.server.level.ServerPlayer player) {
+        ItemStack crate = new ItemStack(BuiltInRegistries.ITEM.getValue(Identifier.parse("heirloompastures:animal_crate")));
+        for (int i = 0; i < CRATED.length; i++) {
+            Entity animal = spawn(level, CRATED[i], 4.5, 40.5, i % 4);
+            if (i == CRATED.length - 1) {
+                ((net.minecraft.world.entity.AgeableMob) animal).setBaby(true);
+            }
+            player.getInventory().clearContent();
+            player.getInventory().setItem(9, crate.copy());
+            try {
+                var capture = Class.forName("com.itmecasey.heirloompastures.neoforge.Husbandry").getDeclaredMethod("capture",
+                        net.minecraft.world.entity.player.Player.class, ItemStack.class, Entity.class);
+                capture.setAccessible(true);
+                capture.invoke(null, player, player.getInventory().getItem(9), animal);
+            } catch (ReflectiveOperationException e) {
+                throw new IllegalStateException(e);
+            }
+            ItemStack filled = ItemStack.EMPTY;
+            for (ItemStack held : player.getInventory().getNonEquipmentItems()) {
+                if (held.has(Pastures.CRATE.get())) {
+                    filled = held.copy();
+                }
+            }
+            CRATES.add(filled);
+        }
+        CRATES.add(crate.copy());
+        player.getInventory().clearContent();
+        for (int i = 0; i < CRATES.size(); i++) {
+            player.getInventory().setItem(i < 9 ? i : 9 + i - 9, CRATES.get(i).copy());
+            BlockPos wall = new BlockPos(2 + i % 5, y + 2 - i / 5, 29);
+            level.setBlock(wall, net.minecraft.world.level.block.Blocks.SMOOTH_STONE.defaultBlockState(), 3);
+            var frame = new net.minecraft.world.entity.decoration.ItemFrame(level, wall.south(), net.minecraft.core.Direction.SOUTH);
+            frame.setItem(CRATES.get(i).copy(), false);
+            level.addFreshEntity(frame);
+        }
+        for (int i = 0; i < 2; i++) {
+            var dropped = new net.minecraft.world.entity.item.ItemEntity(level, 4.0 + i, y, 38.0, CRATES.get(i * 4).copy());
+            dropped.setDeltaMovement(0, 0, 0);
+            dropped.setNeverPickUp();
+            level.addFreshEntity(dropped);
+        }
+    }
+
+    private static final List<ItemStack> CRATES = new java.util.ArrayList<>();
 
     /** Each care block state the tour looks at, so its outline is drawn: id and stage. */
     private static final String[] STATES = {"feed_trough:0", "feed_trough:1", "water_trough:0", "water_trough:1", "nesting_box:0",

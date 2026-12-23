@@ -4,7 +4,7 @@
    "model": "heirloompastures:block/feed_trough_empty"
   },
   "stage=1": {
-   "model": "heirloompastures:block/feed_trough_full"
+   "model": "heirloompastures:block/feed_trough_empty"
   }
  }
 }

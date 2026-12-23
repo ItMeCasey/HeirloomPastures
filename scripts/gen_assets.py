@@ -39,12 +39,20 @@ def station(ident, names):
     m.staged(ident, models)
 
 
-station("feed_trough", ["feed_trough_empty", "feed_trough_full"])
-station("water_trough", ["water_trough_empty", "water_trough_full"])
-station("nesting_box", ["nesting_box_empty", "nesting_box_eggs"])
-station("incubator", ["incubator_empty", "incubator_eggs"])
+# one model for both stages: CareRenderer draws what is actually inside
+for n in ("feed_trough", "water_trough", "nesting_box", "incubator"):
+    station(n, [f"{n}_empty", f"{n}_empty"])
 for n in ("milking_stool", "lead_post", "salt_lick", "animal_crate"):
     station(n, [n])
+# a crate with an animal inside shows the animal between its posts
+m.write("models/block/animal_crate_filled.json", json.loads((ART / "models/blocks/animal_crate_filled.json").read_text(encoding="utf-8")))
+crate = {"type": "minecraft:model", "model": f"{ID}:block/animal_crate"}
+m.write("items/animal_crate.json", {"model": {
+    "type": "minecraft:condition", "property": "minecraft:has_component", "component": f"{ID}:crate",
+    "on_false": crate,
+    "on_true": {"type": "minecraft:composite", "models": [
+        {"type": "minecraft:model", "model": f"{ID}:block/animal_crate_filled"},
+        {"type": "minecraft:special", "base": f"{ID}:block/animal_crate", "model": {"type": f"{ID}:crated_animal"}}]}}})
 
 for folder in ("items/produce", "items/filled", "items/empty"):
     for png in sorted((ART / folder).glob("*.png")):

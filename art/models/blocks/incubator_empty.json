@@ -4,7 +4,6 @@
   "base": "minecraft:block/cut_copper",
   "straw": "minecraft:block/hay_block_side",
   "lamp": "minecraft:block/redstone_lamp_on",
-  "egg": "minecraft:block/mushroom_stem",
   "particle": "minecraft:block/cut_copper"
  },
  "elements": [
