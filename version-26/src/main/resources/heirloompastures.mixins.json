@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "package": "com.itmecasey.heirloompastures.mixin",
+  "compatibilityLevel": "JAVA_25",
+  "mixins": ["EntityNameMixin"],
+  "client": ["EntityRendererMixin", "LivingEntityRenderStateMixin", "LivingEntityRendererMixin", "MushroomCowMushroomLayerMixin",
+    "SheepWoolLayerMixin", "SpecialModelRenderersMixin"],
+  "injectors": {"defaultRequire": 1}
+}
