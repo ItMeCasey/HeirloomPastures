@@ -87,6 +87,10 @@ public final class Tour {
             names(mc);
             return;
         }
+        if ("overlay".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
+            overlay(mc);
+            return;
+        }
         if ("holders".equals(System.getenv("HEIRLOOMPASTURES_TOUR"))) {
             holders(mc);
             return;
@@ -287,6 +291,80 @@ public final class Tour {
         } else if (step == 7 && ticks > 4) {
             System.out.println("PASTURES-TOUR DONE");
             mc.stop();
+            next();
+        }
+    }
+
+    private static final String[] OVERLAY = {"cow", "named_cow", "calf", "sheep", "horse", "koi", "hungry_goat", "feed", "water",
+            "water_part", "nest", "incubator"};
+
+    /** What an info overlay says for each kind of animal and care block under the crosshair. */
+    private static void overlay(Minecraft mc) {
+        var server = mc.getSingleplayerServer();
+        if (step == 0) {
+            if (ticks > 60 && mc.gui.screen() == null) {
+                y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
+                run("gamemode creative @p", "gamerule spawn_mobs false", "time set noon", "weather clear", "clear @p");
+                server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    String[] blocks = {"feed_trough", "water_trough", "water_trough", "nesting_box", "incubator"};
+                    for (int i = 0; i < blocks.length; i++) {
+                        level.setBlock(new BlockPos((7 + i) * 6, y, 0), block(blocks[i]), 3);
+                    }
+                    var feed = level.getCapability(net.neoforged.neoforge.capabilities.Capabilities.Item.BLOCK, new BlockPos(42, y, 0), null);
+                    try (var transaction = net.neoforged.neoforge.transfer.transaction.Transaction.openRoot()) {
+                        feed.insert(net.neoforged.neoforge.transfer.item.ItemResource.of(Items.WHEAT), 5, transaction);
+                        transaction.commit();
+                    }
+                    pour(level, new BlockPos(48, y, 0), 1000);
+                    pour(level, new BlockPos(54, y, 0), 450);
+                    fill(level, new BlockPos(60, y, 0), new String[] {"minecraft:egg", "heirloompastures:duck_egg"}, 2, 3);
+                    fill(level, new BlockPos(66, y, 0), new String[] {"minecraft:egg", "heirloompastures:duck_egg"}, 2, 1);
+                });
+                // part of the way to hatching
+                run("tick sprint 9000");
+                next();
+            }
+            return;
+        }
+        if (step == 1) {
+            if (ticks > 300) {
+                run("time set noon");
+                server.execute(() -> {
+                    ServerLevel level = server.overworld();
+                    String[] types = {"cow", "cow", "cow", "sheep", "horse", "salmon", "goat"};
+                    for (int i = 0; i < types.length; i++) {
+                        Entity animal = spawn(level, "minecraft:" + types[i], i * 6 + 0.5, 0.5, i == 5 ? 3 : 1);
+                        if (i != 6) {
+                            animal.setData(Pastures.DATA.get(), animal.getData(Pastures.DATA.get()).withFed(level.getGameTime()));
+                        }
+                        if (i == 1) {
+                            animal.setCustomName(net.minecraft.network.chat.Component.literal("Bessie"));
+                            ((net.minecraft.world.entity.AgeableMob) animal).setAge(6000);
+                        } else if (i == 2) {
+                            ((net.minecraft.world.entity.AgeableMob) animal).setBaby(true);
+                        }
+                    }
+                });
+                next();
+            }
+            return;
+        }
+        int target = (step - 2) / 2;
+        if (target >= OVERLAY.length) {
+            System.out.println("PASTURES-TOUR DONE");
+            mc.stop();
+            return;
+        }
+        if ((step - 2) % 2 == 0) {
+            if (ticks > 4) {
+                fly(mc);
+                double high = target < 7 ? target == 2 || target == 5 ? 0.25 : 0.8 : 0.3;
+                look(target * 6 + 0.5, y + 1.62, -2.0, target * 6 + 0.5, y + high, 0.5);
+                next();
+            }
+        } else if (ticks > 40 && mc.levelRenderer.hasRenderedAllSections()) {
+            shot(mc, "overlay_" + OVERLAY[target]);
             next();
         }
     }

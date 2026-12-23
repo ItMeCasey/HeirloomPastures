@@ -82,15 +82,19 @@ repositories {
 dependencies {
     compileOnly 'com.itmecasey:bei-api:26.3-neoforge-2026.11.7'
     compileOnly 'com.itmecasey:arceffects:26.3-neoforge-2026.12.3'
+    compileOnly 'com.itmecasey:smwti-api:26.3-neoforge-2026.11.7'
+    compileOnly 'curse.maven:jade-324717:9042207'
     compileOnly 'curse.maven:jei-238222:9453343'
     compileOnly 'curse.maven:roughly-enough-items-310111:9090699'
     compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
     compileOnly 'curse.maven:architectury-api-419699:9111315'
 
-    // dev runs only: -PdevMods=jei,rei and -PmodjsJar=<path>
+    // dev runs only: -PdevMods=jei,rei,smwti,jade and -PmodjsJar=<path>
     def devMods = (project.findProperty('devMods') ?: '').split(',') as List
     if (devMods.contains('bei')) localRuntime fileTree('devlibs').matching { include 'bei-*.jar' }
     if (devMods.contains('arceffects')) localRuntime 'com.itmecasey:arceffects:26.3-neoforge-2026.12.3'
+    if (devMods.contains('smwti')) localRuntime 'com.itmecasey:smwti:26.3-neoforge-2026.11.7'
+    if (devMods.contains('jade')) localRuntime 'curse.maven:jade-324717:9042207'
     if (devMods.contains('jei')) localRuntime 'curse.maven:jei-238222:9453343'
     if (devMods.contains('rei')) {
         localRuntime 'curse.maven:roughly-enough-items-310111:9090699'

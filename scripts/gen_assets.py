@@ -132,6 +132,13 @@ for key, text in {"husbandry": "Husbandry", "every": "Every %s days", "every_one
                   "net": "Cast into water", "manure": "Sometimes, when animals eat"}.items():
     m.lang[f"gui.{ID}.{key}"] = text
 
+for key, text in {"breeding": "Breeding", "feed": "Feed: %s / %s", "eggs": "Eggs: %s / %s", "egg": "%s: %s%%",
+                  "water_left": "Days left: %s"}.items():
+    m.lang[f"look.{ID}.{key}"] = text
+# the names of our lines in Jade's own settings
+for key, text in {"": "Heirloom Pastures", ".animal": "Farm animals", ".care_block": "Care blocks"}.items():
+    m.lang[f"config.jade.plugin_{ID}{key}"] = text
+
 # --- sounds: our own events, each one of Minecraft's sounds pitched; no audio files
 
 VOICES = ("ambient", "hurt", "death", "step")

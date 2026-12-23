@@ -66,30 +66,12 @@ public final class Ledger {
     public static Page page(Entity animal, AnimalData data) {
         Species species = Husbandry.species(animal);
         List<Component> lines = new ArrayList<>();
-        lines.add(key(data.champion() ? "champion" : "breed", breed(species, data.breed())));
-        lines.add(stars("size", data.traits().size()));
-        lines.add(stars("yield", data.traits().yield()));
-        lines.add(stars("fertility", data.traits().fertility()));
-        lines.add(stars("temperament", data.traits().temperament()));
-        boolean baby = animal instanceof LivingEntity living && living.isBaby();
-        if (baby) {
+        lines.add(breedLine(species, data));
+        lines.addAll(traits(data.traits()));
+        if (young(animal)) {
             lines.add(key("young"));
         }
-        if (Husbandry.hungry(animal, data)) {
-            lines.add(key("hungry"));
-        } else {
-            lines.add(key("happiness", Husbandry.happiness(animal, data)));
-        }
-        if (!baby) {
-            for (Species.Produce produce : species.produce()) {
-                Component name = key("kind." + produce.kind().name().toLowerCase(java.util.Locale.ROOT));
-                if (produce.item(data.breed()).isEmpty() || lines.stream().anyMatch(c -> c.getString().startsWith(name.getString() + ":"))) {
-                    continue;
-                }
-                boolean ready = Husbandry.ready(animal, data, produce.kind());
-                lines.add(Component.empty().append(name).append(": ").append(key(ready ? "ready" : "waiting")));
-            }
-        }
+        lines.addAll(state(animal, data));
         if (!data.line().isEmpty()) {
             lines.add(key("ancestry"));
             data.line().stream().sorted(java.util.Comparator.comparing(AnimalData.Ancestor::path)).forEach(ancestor ->
@@ -97,5 +79,44 @@ public final class Ledger {
                             .append(breed(species, ancestor.breed())).append("  " + short4(ancestor.traits()))));
         }
         return new Page(animal.getDisplayName(), lines);
+    }
+
+    private static boolean young(Entity animal) {
+        return animal instanceof LivingEntity living && living.isBaby();
+    }
+
+    public static Component breedLine(Species species, AnimalData data) {
+        return key(data.champion() ? "champion" : "breed", breed(species, data.breed()));
+    }
+
+    public static List<Component> traits(Traits traits) {
+        return List.of(stars("size", traits.size()), stars("yield", traits.yield()), stars("fertility", traits.fertility()),
+                stars("temperament", traits.temperament()));
+    }
+
+    /** Hunger or happiness, and whether each thing the animal gives is ready. */
+    public static List<Component> state(Entity animal, AnimalData data) {
+        Species species = Husbandry.species(animal);
+        List<Component> lines = new ArrayList<>();
+        if (Husbandry.hungry(animal, data)) {
+            lines.add(key("hungry"));
+        } else {
+            lines.add(key("happiness", Husbandry.happiness(animal, data)));
+        }
+        if (!young(animal)) {
+            for (Species.Produce produce : species.produce()) {
+                Component name = key("kind." + produce.kind().name().toLowerCase(java.util.Locale.ROOT));
+                if (produce.item(data.breed()).isEmpty() || lines.stream().anyMatch(c -> c.getString().startsWith(name.getString() + ":"))) {
+                    continue;
+                }
+                boolean ready = Husbandry.ready(animal, data, produce.kind());
+                lines.add(readiness(name, ready));
+            }
+        }
+        return lines;
+    }
+
+    public static Component readiness(Component name, boolean ready) {
+        return Component.empty().append(name).append(": ").append(key(ready ? "ready" : "waiting"));
     }
 }

@@ -43,7 +43,7 @@ public final class CareBlockEntity extends BlockEntity {
     /** Feed a hopper or pipe has handed a trough and it has not yet counted. */
     private ItemStack input = ItemStack.EMPTY;
     private final CareStorage items = new CareStorage(this);
-    /** Water a pipe has poured into a water trough; a full bucket of it fills the trough. */
+    /** The water in a water trough. {@code filled} is when it last became full, which starts the time it lasts. */
     private final BarelyCoreTank tank = new BarelyCoreTank(BUCKET, fluid -> fluid == Fluids.WATER, this::setChanged);
     /** What players were last sent, so a resend only happens when something they can see changed. */
     private int sent;
@@ -74,12 +74,38 @@ public final class CareBlockEntity extends BlockEntity {
 
     /** How full a water trough is, from 0 to 1; piped water counts before it makes up a whole bucket. */
     public float water() {
-        return filled >= 0 ? 1.0F : Math.min(1.0F, tank.getStack(0).amount() / (float) BUCKET);
+        return Math.min(1.0F, tank.getStack(0).amount() / (float) BUCKET);
+    }
+
+    /** The share of its time a full water trough has left, or -1 when it is not full. */
+    public double waterLeft() {
+        return filled < 0 ? -1 : Math.clamp(1 - (level.getGameTime() - filled) / (double) Settings.ticks(Settings.waterDays.get()), 0.0, 1.0);
+    }
+
+    /** An egg in the incubator and how far along it is, from 0 to 1. */
+    public record Warming(ItemStack egg, double done) {
+    }
+
+    public List<Warming> warming() {
+        List<Warming> out = new ArrayList<>();
+        for (int i = 0; i < eggs.size(); i++) {
+            if (!eggs.get(i).isEmpty()) {
+                double done = (level.getGameTime() - since.get(i)) / (double) Settings.ticks(Settings.incubateDays.get());
+                out.add(new Warming(eggs.get(i), Math.clamp(done, 0.0, 1.0)));
+            }
+        }
+        return out;
     }
 
     /** Sends the contents to players who can see the block, if they changed. */
     void sync() {
         if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        if (filled >= 0 && !full()) {
+            // a pipe drew water out again
+            filled = -1;
+            changed();
             return;
         }
         int now = 31 * (31 * feed + Float.floatToIntBits(water()));
@@ -158,7 +184,12 @@ public final class CareBlockEntity extends BlockEntity {
         return true;
     }
 
+    private boolean full() {
+        return tank.getStack(0).amount() >= BUCKET;
+    }
+
     void fill() {
+        tank.set(new BarelyCoreFluidStack(Fluids.WATER, BUCKET));
         filled = level.getGameTime();
         changed();
     }
@@ -260,11 +291,11 @@ public final class CareBlockEntity extends BlockEntity {
             case WATER_TROUGH -> {
                 if (filled >= 0 && time - filled >= Settings.ticks(Settings.waterDays.get())) {
                     filled = -1;
+                    tank.set(BarelyCoreFluidStack.EMPTY);
                     changed();
                 }
                 // piped water: here rather than as it arrives, so a transfer that is undone leaves no trace
-                if (filled < 0 && tank.getStack(0).amount() >= BUCKET) {
-                    tank.set(BarelyCoreFluidStack.EMPTY);
+                if (filled < 0 && full()) {
                     fill();
                 }
             }
@@ -347,13 +378,17 @@ public final class CareBlockEntity extends BlockEntity {
         since.addAll(input.read("since", Codec.LONG.listOf()).orElse(List.of()));
         this.input = input.read("input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         tank.load(input, "tank");
+        if (filled >= 0) {
+            // worlds from before the tank kept a full trough's water
+            tank.set(new BarelyCoreFluidStack(Fluids.WATER, BUCKET));
+        }
     }
 
     @Override
     protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
         output.putInt("feed", feed);
-        output.putLong("filled", filled);
+        output.putLong("filled", full() ? filled : -1);
         // empty slots are not saved
         List<ItemStack> saved = new ArrayList<>();
         List<Long> times = new ArrayList<>();

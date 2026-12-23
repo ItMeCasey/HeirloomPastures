@@ -57,11 +57,13 @@ Detailed 32px textures on normal blocks; vanilla shapes for anything vanilla alr
 - Young vanilla animals wear the breed coat made for their young shape; young new animals are half size.
 - Not built, for lack of art or a design: pigs finding truffles, illness, grazing, herding, contests and working dogs.
 - Recipe viewers: BEI, JEI and REI. EMI has no NeoForge 26.3 build. KubeJS has no 26.3 build; its helper script is untried.
+- In-world info: SMWTI and Jade (26.3.5 for NeoForge) show the same lines, worked out in `compat/LookAt`. They leave out what both overlays already say: growing time, breeding rest, stored eggs and the water level.
+- A water trough keeps its bucket of water in its tank while it is full, so pipes and overlays read its real level. A pump can take the water out again, which empties the trough.
 
 ## Compatibility (required for the first release)
 
 - [x] BEI, JEI, REI, EMI (whatever this Minecraft version and loader has), or "adds no items, blocks, fluids or recipes"
-- [ ] SMWTI or Jade, or "adds no blocks or entities"
+- [x] SMWTI or Jade, or "adds no blocks or entities"
 - [x] ModJS global, then the KubeJS bridge and datapack JSON
 
 ## Playtest changes (2026-12-22)

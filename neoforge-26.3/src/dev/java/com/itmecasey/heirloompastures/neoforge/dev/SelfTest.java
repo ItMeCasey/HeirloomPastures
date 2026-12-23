@@ -16,6 +16,7 @@ import com.itmecasey.heirloompastures.neoforge.Pastures;
 import com.itmecasey.heirloompastures.neoforge.Sounds;
 import com.itmecasey.heirloompastures.neoforge.Species;
 import com.itmecasey.heirloompastures.neoforge.Traits;
+import com.itmecasey.heirloompastures.neoforge.compat.LookAt;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -107,7 +108,10 @@ public final class SelfTest {
                 hoppersStart();
             } else if (ticks == 210) {
                 hoppersCheck();
+                lookAt();
             } else if (ticks == 320) {
+                check("a drained water trough is empty", level.getBlockState(WATER).getValue(CareBlock.STAGE) == 0
+                        && ((CareBlockEntity) level.getBlockEntity(WATER)).water() == 0);
                 // past a hundredth of a day, the shortest the incubator allows
                 ((CareBlockEntity) level.getBlockEntity(INCUBATOR)).work();
                 check("the incubator hatches a duckling", level.getEntities((Entity) null, new AABB(INCUBATOR).inflate(3),
@@ -745,6 +749,69 @@ public final class SelfTest {
             check("and no more than a bucket", tank.insert(water, false) == 200);
             ((CareBlockEntity) level.getBlockEntity(WATER)).work();
             check("a piped bucket fills the water trough", level.getBlockState(WATER).getValue(CareBlock.STAGE) == 1);
+            CareBlockEntity filled = (CareBlockEntity) level.getBlockEntity(WATER);
+            check("a full trough holds its bucket and takes no more", filled.water() == 1 && tank.getStack(0).amount() == 1000
+                    && tank.insert(water, false) == 0);
+        }
+    }
+
+    private static List<String> text(List<LookAt.Row> rows) {
+        return rows.stream().map(row -> row.text().getString()).toList();
+    }
+
+    /** What info overlays say, worked out whether or not one is installed, then through each overlay that is. */
+    private static void lookAt() {
+        CareBlockEntity trough = (CareBlockEntity) level.getBlockEntity(HOPPED_TROUGH);
+        check("a feed trough says its feed " + text(LookAt.block(trough, false)), text(LookAt.block(trough, false)).equals(List.of("Feed: 5 / 16"))
+                && LookAt.block(trough, false).get(0).fraction() == 5 / 16F);
+        CareBlockEntity incubator = (CareBlockEntity) level.getBlockEntity(CHAIN_NEST.below().east());
+        List<String> warming = text(LookAt.block(incubator, false));
+        check("an incubator says its eggs and how far each is " + warming, warming.size() == 3 && warming.get(0).equals("Eggs: 2 / 4")
+                && warming.get(1).matches("Duck Egg: \\d+%"));
+        CareBlockEntity nest = (CareBlockEntity) level.getBlockEntity(CHAIN_NEST);
+        check("an empty nesting box says so " + text(LookAt.block(nest, false)), text(LookAt.block(nest, false)).equals(List.of("Eggs: 0 / 16")));
+        CareBlockEntity water = (CareBlockEntity) level.getBlockEntity(WATER);
+        List<String> left = text(LookAt.block(water, false));
+        check("a full water trough says how long it lasts " + left, left.equals(List.of("Days left: 3.0")));
+
+        Entity cow = spawn("minecraft:cow", -20, 8);
+        set(cow, 1, new Traits(2, 3, 4, 5));
+        List<String> hungry = text(LookAt.animal(cow));
+        check("a hungry cow " + hungry, hungry.size() == 7 && hungry.contains("Hungry") && hungry.contains("Milk: not yet")
+                && hungry.contains("Breeding: not yet"));
+        fed(cow);
+        check("a fed cow is ready to breed", text(LookAt.animal(cow)).contains("Breeding: ready"));
+        cow.setCustomName(net.minecraft.network.chat.Component.literal("Bessie"));
+        ((Animal) cow).setAge(600);
+        List<String> named = text(LookAt.animal(cow));
+        check("a fed, named and resting cow " + named, named.get(0).equals("Breed: Hereford") && named.contains("Milk: ready")
+                && named.stream().noneMatch(line -> line.startsWith("Breeding")));
+        ((Animal) cow).setBaby(true);
+        check("a calf gives nothing yet " + text(LookAt.animal(cow)), text(LookAt.animal(cow)).stream().noneMatch(line -> line.startsWith("Milk")));
+        Entity horse = spawn("minecraft:horse", -24, 8);
+        check("a wild horse is not ready to breed", text(LookAt.animal(horse)).stream().noneMatch(line -> line.startsWith("Breeding")));
+        check("nothing for an animal that is not ours", LookAt.animal(spawn("minecraft:wolf", -24, 12)).isEmpty());
+
+        boolean smwti = net.neoforged.fml.ModList.get().isLoaded("smwti");
+        System.out.println("SELFTEST overlays: smwti " + smwti + ", jade " + net.neoforged.fml.ModList.get().isLoaded("jade"));
+        if (smwti) {
+            Overlay.smwti(cow, trough);
+        }
+
+        // a pump takes the water back out
+        var tank = com.itmecasey.barelycore.api.compat.BarelyCoreTransfers.fluids(level, WATER, net.minecraft.core.Direction.NORTH);
+        check("a pump draws a bucket and no more", tank.extract(0, 1000, false).amount() == 1000 && tank.extract(0, 1000, false).isEmpty());
+    }
+
+    /** Only touched when Show Me What This Is is installed. */
+    private static final class Overlay {
+        static void smwti(Entity animal, CareBlockEntity trough) {
+            var tooltip = new com.itmecasey.smwti.api.Tooltip();
+            com.itmecasey.smwti.api.SmwtiApi.serverEntityProviders().forEach(provider -> provider.collect(tooltip, level, animal, false));
+            com.itmecasey.smwti.api.SmwtiApi.serverBlockProviders()
+                    .forEach(provider -> provider.collect(tooltip, level, trough.getBlockPos(), trough, false));
+            List<String> lines = tooltip.lines().stream().map(line -> line.text().getString()).toList();
+            check("SMWTI lists our lines " + lines, lines.contains("Breed: Hereford") && lines.contains("Feed: 5 / 16"));
         }
     }
 
