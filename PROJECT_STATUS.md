@@ -28,7 +28,7 @@ Spend: none
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)
 - [x] Gallery pictures rendered with Diorama and captured in game (w:2)
-- [~] Animal pictures in the gallery to be taken again for the redrawn coats, then Casey's review before upload (w:1)
+- [~] Animal pictures in the gallery taken again with the redrawn coats; Casey's review before upload is left (w:1)
 - [x] CurseForge project created and id recorded (w:1)
 - [x] Wiki built (w:2)
 - [x] Wiki live (w:1)

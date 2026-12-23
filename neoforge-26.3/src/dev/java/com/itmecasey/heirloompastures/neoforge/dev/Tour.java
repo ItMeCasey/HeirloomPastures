@@ -28,6 +28,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.level.GameType;
 import net.minecraft.world.level.LevelSettings;
 import net.minecraft.world.level.WorldDataConfiguration;
+import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.levelgen.Heightmap;
 import net.minecraft.world.level.levelgen.WorldOptions;
 import net.minecraft.world.level.levelgen.presets.WorldPresets;
@@ -41,12 +42,12 @@ public final class Tour {
     private static int step;
     private static int ticks;
     private static int y;
-    /** Two species to a picture, small ones together. */
+    /** Two species to a picture, the lower one in front. */
     private static final Species[][] GROUPS = {
-            {Species.CATTLE, Species.SHEEP}, {Species.PIG, Species.GOAT}, {Species.HORSE, Species.MOOSHROOM},
-            {Species.CHICKEN, Species.RABBIT}, {Species.BEE, Species.CARP}, {Species.TROUT, Species.CRAYFISH},
-            {Species.WATER_BUFFALO, Species.ALPACA}, {Species.DEER, Species.GOOSE}, {Species.TURKEY, Species.DUCK},
-            {Species.QUAIL, Species.SNAIL}, {Species.SILKWORM, null}};
+            {Species.SHEEP, Species.CATTLE}, {Species.PIG, Species.GOAT}, {Species.MOOSHROOM, Species.HORSE},
+            {Species.RABBIT, Species.CHICKEN}, {Species.SILKWORM, Species.BEE}, {Species.CARP, Species.TROUT},
+            {Species.WATER_BUFFALO, Species.ALPACA}, {Species.GOOSE, Species.DEER}, {Species.DUCK, Species.TURKEY},
+            {Species.QUAIL, Species.SNAIL}, {Species.CRAYFISH, null}};
     private static final int SCENES = GROUPS.length + 2;
 
     private Tour() {
@@ -107,6 +108,7 @@ public final class Tour {
             if (ticks > 60 && mc.gui.screen() == null) {
                 y = mc.level.getHeight(Heightmap.Types.MOTION_BLOCKING, 0, 0);
                 mc.gui.hud.toggle();
+                mc.options.fov().set(50);
                 server.execute(() -> build(server.overworld()));
                 camera(0);
                 next();
@@ -677,7 +679,7 @@ public final class Tour {
         // side by side, so no group stands in the back of another's picture
         int x = scene * GAP;
         boolean close = scene < GROUPS.length && small(GROUPS[scene][0]) && (GROUPS[scene][1] == null || small(GROUPS[scene][1]));
-        String at = close ? (x + 3.75) + " " + (y + 1.2) + " -3.2 0 24" : (x + 3.75) + " " + (y + 3.0) + " -6.2 0 26";
+        String at = close ? (x + 3.75) + " " + (y + 1.5) + " -4.0 0 16" : (x + 3.75) + " " + (y + 2.7) + " -6.6 0 15";
         if (scene == GROUPS.length) {
             at = (x + 4.5) + " " + (y + 1.5) + " -4.5 0 25";
         }
@@ -700,7 +702,38 @@ public final class Tour {
         return entity;
     }
 
+    /** A pasture's edge behind the animals: a fence, hay, flowers in the grass and trees. */
+    private static void backdrop(ServerLevel level) {
+        var random = net.minecraft.util.RandomSource.create(7);
+        int end = GROUPS.length * GAP - 8;
+        for (int x = -20; x < end; x++) {
+            level.setBlock(new BlockPos(x, y, 8), Blocks.OAK_FENCE.defaultBlockState(), 3);
+            for (int z = -1; z < 24; z++) {
+                BlockPos at = new BlockPos(x, y, z);
+                float roll = random.nextFloat();
+                boolean clear = z > 4 || Math.floorMod(x + 4, GAP) > 15;
+                if (level.getBlockState(at).isAir() && clear && roll < 0.24F) {
+                    level.setBlock(at, (roll < 0.19F ? Blocks.SHORT_GRASS : roll < 0.205F ? Blocks.POPPY : roll < 0.225F ? Blocks.DANDELION
+                            : Blocks.OXEYE_DAISY).defaultBlockState(), 2);
+                }
+            }
+        }
+        for (int g = 0; g < GROUPS.length; g++) {
+            int x = g * GAP + 9;
+            for (BlockPos at : new BlockPos[] {new BlockPos(x, y, 7), new BlockPos(x + 1, y, 7), new BlockPos(x, y + 1, 7)}) {
+                level.setBlock(at, Blocks.HAY_BLOCK.defaultBlockState(), 3);
+            }
+        }
+        var source = level.getServer().createCommandSourceStack().withLevel(level).withSuppressedOutput();
+        for (int x = -18; x < end; x += 5) {
+            String tree = random.nextInt(3) == 0 ? "birch" : "oak";
+            level.getServer().getCommands().performPrefixedCommand(source,
+                    "place feature minecraft:" + tree + " " + (x + random.nextInt(3)) + " " + y + " " + (13 + random.nextInt(7)));
+        }
+    }
+
     private static void build(ServerLevel level) {
+        backdrop(level);
         for (int g = 0; g < GROUPS.length; g++) {
             boolean close = small(GROUPS[g][0]) && (GROUPS[g][1] == null || small(GROUPS[g][1]));
             double spacing = close ? 1.5 : 2.5;
