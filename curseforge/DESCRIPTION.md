@@ -31,7 +31,9 @@ Growing, breeding, produce, care, spawning, tool and food values can all be chan
 Requires **Barely Core**.
 
 - **BEI, JEI and REI:** husbandry pages.
+- **Show Me What This Is and Jade:** an animal's traits, happiness and what it is ready to give, how full troughs and nesting boxes are, and how far along eggs in an incubator are.
 - **ModJS:** a `HeirloomPastures` script global.
+- **Arc Effects:** its particles when you feed or brush an animal.
 - **Heirloom Kitchen:** cooks with the meat, milk and eggs.
 
 Recipes, drops, spawns and tags are datapack files.
