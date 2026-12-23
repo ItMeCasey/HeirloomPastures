@@ -1,7 +1,7 @@
 # Project Status
 <!-- status-format: 1 -->
 Updated: 2026-12-23
-Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project is made, the wiki is live and CI is green; SMWTI and Jade support is in; Casey's gallery review and the first release are left.
+Summary: Version 2026.12.1 is released on GitHub and uploaded to CurseForge, waiting for moderator approval, with its description and gallery; Jade and KubeJS support added since then is not released.
 Spend: none
 
 ## Artwork
@@ -28,7 +28,7 @@ Spend: none
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)
 - [x] Gallery pictures rendered with Diorama and captured in game (w:2)
-- [~] Animal pictures in the gallery taken again with the redrawn coats; Casey's review before upload is left (w:1)
+- [x] Gallery pictures uploaded to CurseForge and the first ones featured (w:1)
 - [x] CurseForge project created and id recorded (w:1)
 - [x] Wiki built (w:2)
 - [x] Wiki live (w:1)
@@ -37,5 +37,7 @@ Spend: none
 - [x] Shared CI installed and green (w:1)
 - [x] Recipe viewer pages in BEI, JEI and REI checked (w:2)
 - [x] SMWTI and Jade lines for animals and care blocks, self tested with and without them and checked in rendered frames (w:2)
-- [~] ModJS global tested with ModJS; KubeJS helper untried, no 26.3 build (w:3)
-- [ ] First beta on CurseForge (w:1)
+- [x] ModJS global tested with ModJS; KubeJS helper written, never run as there is no 26.3 build (w:3)
+- [~] First release on CurseForge: uploaded, waiting for approval (w:1)
+- [x] Jade lines and a KubeJS bridge, checked with and without Jade; KubeJS has no 26.3 build (w:2)
+- [ ] Release 2026.12.2 with Jade and KubeJS, with its description and wiki updates (w:1)
