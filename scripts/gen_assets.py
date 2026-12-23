@@ -139,54 +139,29 @@ for key, text in {"breeding": "Breeding", "feed": "Feed: %s / %s", "eggs": "Eggs
 for key, text in {"": "Heirloom Pastures", ".animal": "Farm animals", ".care_block": "Care blocks"}.items():
     m.lang[f"config.jade.plugin_{ID}{key}"] = text
 
-# --- sounds: our own events, each one of Minecraft's sounds pitched; no audio files
+# --- sounds: our own clips, in art/sounds with their volumes; footsteps are Minecraft's, pitched
 
-VOICES = ("ambient", "hurt", "death", "step")
-# animal: the vanilla sound behind each voice, as (event, pitch, volume). The game multiplies these by its own random pitch.
-
-
-def same(vanilla, pitch, volume=1.0, step_volume=1.0):
-    return {v: (f"entity.{vanilla}.{v}", pitch, step_volume if v == "step" else volume) for v in VOICES}
-
-
-def small_slime(pitch, volume):
-    return {"ambient": ("entity.slime.squish_small", pitch, volume / 2), "hurt": ("entity.slime.hurt_small", pitch, volume),
-            "death": ("entity.slime.death_small", pitch, volume), "step": ("entity.slime.squish_small", pitch, volume / 2)}
-
-
-SOUNDS = {
-    "duck": same("chicken", 1.25),
-    "goose": same("chicken", 0.6),
-    "turkey": same("chicken", 0.8),
-    "quail": same("chicken", 1.7, 0.7, 0.7),
-    "water_buffalo": same("cow", 0.65),
-    "alpaca": same("llama", 1.35),
-    "deer": same("goat", 1.2, 0.45, 0.6),
-    "snail": small_slime(1.45, 0.5),
-    "silkworm": small_slime(1.75, 0.3),
-    # spider footsteps make the idle clicking; silverfish does the rest
-    "crayfish": {"ambient": ("entity.spider.step", 1.6, 0.5), "hurt": ("entity.silverfish.hurt", 1.4, 0.6),
-                 "death": ("entity.silverfish.death", 1.4, 0.6), "step": ("entity.silverfish.step", 1.5, 0.5)},
-}
 SAID = {"duck": "quacks", "goose": "honks", "turkey": "gobbles", "quail": "chirps", "water_buffalo": "bellows", "alpaca": "hums",
         "deer": "calls", "snail": "squishes", "silkworm": "squishes", "crayfish": "clicks"}
+# the small creatures walk without a sound
+STEPS = {"duck": ("chicken", 1.25, 1.0), "goose": ("chicken", 0.6, 1.0), "turkey": ("chicken", 0.8, 1.0), "quail": ("chicken", 1.7, 0.7),
+         "water_buffalo": ("cow", 0.65, 1.0), "alpaca": ("llama", 1.35, 1.0), "deer": ("goat", 1.2, 0.6)}
+recorded = m.recorded()
 sounds = {}
-
-
-def sound(event, vanilla, pitch, volume, subtitle):
-    sounds[event] = {"subtitle": subtitle,
-                     "sounds": [{"name": "minecraft:" + vanilla, "type": "event", "pitch": pitch, "volume": volume}]}
-
-
-for animal, voices in SOUNDS.items():
+for animal, said in SAID.items():
     name = animal.replace("_", " ").title()
-    for voice, text in (("ambient", SAID[animal]), ("hurt", "hurts"), ("death", "dies")):
-        m.lang[f"subtitles.{ID}.entity.{animal}.{voice}"] = f"{name} {text}"
-    for voice, (vanilla, pitch, volume) in voices.items():
-        key = "subtitles.block.generic.footsteps" if voice == "step" else f"subtitles.{ID}.entity.{animal}.{voice}"
-        sound(f"entity.{animal}.{voice}", vanilla, pitch, volume, key)
+    for voice, text in (("ambient", said), ("hurt", "hurts"), ("death", "dies")):
+        event = f"entity.{animal}.{voice}"
+        if event in recorded:
+            m.lang[f"subtitles.{ID}.{event}"] = f"{name} {text}"
+            sounds[event] = {"subtitle": f"subtitles.{ID}.{event}", "sounds": recorded[event]}
+    if animal in STEPS:
+        vanilla, pitch, volume = STEPS[animal]
+        sounds[f"entity.{animal}.step"] = {"subtitle": "subtitles.block.generic.footsteps", "sounds": [
+            {"name": f"minecraft:entity.{vanilla}.step", "type": "event", "pitch": pitch, "volume": volume}]}
 m.lang[f"subtitles.{ID}.item.hoof_clippers.clip"] = "Hoof clippers snip"
-sound("item.hoof_clippers.clip", "item.shears.snip", 0.8, 1.0, f"subtitles.{ID}.item.hoof_clippers.clip")
+sounds["item.hoof_clippers.clip"] = {"subtitle": f"subtitles.{ID}.item.hoof_clippers.clip", "sounds": recorded["item.hoof_clippers.clip"]}
+assert set(recorded) <= set(sounds), "a clip no event plays"
 m.write("sounds.json", sounds)
 
 m.finish()

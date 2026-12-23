@@ -142,7 +142,7 @@ public final class Tour {
         }
     }
 
-    /** Resolves every sound event of ours to a real Minecraft sound, plays each once and quits. */
+    /** Resolves every sound event of ours to a real sound file, plays each once and quits. */
     private static void sounds(Minecraft mc) {
         if (ticks < 60) {
             return;

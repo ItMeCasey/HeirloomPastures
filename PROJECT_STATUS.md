@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-22
+Updated: 2026-12-23
 Summary: Built on NeoForge 26.3 and approved by Casey; banners, listing and gallery are ready; the CurseForge project is made, the wiki is live and CI is green; SMWTI and Jade support is in; Casey's gallery review and the first release are left.
 Spend: none
 
@@ -24,7 +24,7 @@ Spend: none
 - [x] Casey has played it and approved it (w:1)
 - [x] One box per care block state around its model, animal hitboxes and eye heights follow the models, with no coplanar faces (self test) (w:2)
 - [x] Troughs, nesting box, incubator and filled animal crates show what is inside them, checked in rendered frames (w:2)
-- [~] Sounds for the new animals and hoof clippers from pitched vanilla sounds, not yet heard by Casey (w:2)
+- [x] Sounds for the new animals and hoof clippers: our own clips, picked by Casey; the snail, crayfish and silkworm are mostly silent (w:2)
 
 ## Branding and listing
 - [x] Banners, CurseForge description and listing kit (w:2)

@@ -126,6 +126,9 @@ public final class HeirloomAnimal extends Animal {
 
     @Override
     protected void playStepSound(BlockPos pos, BlockState state) {
-        playSound(getStepSound(), 0.15F, 1.0F);
+        SoundEvent step = getStepSound();
+        if (step != null) {
+            playSound(step, 0.15F, 1.0F);
+        }
     }
 }

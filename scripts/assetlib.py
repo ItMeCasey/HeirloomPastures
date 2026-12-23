@@ -33,6 +33,15 @@ class Mod:
         shutil.copy(ART / source, target)
         return f"{self.id}:{name}"
 
+    def recorded(self):
+        """Copies the clips in art/sounds to sounds/ and returns each event's list for sounds.json."""
+        events = json.loads((ART / "sounds/volumes.json").read_text(encoding="utf-8"))
+        for name in [n for clips in events.values() for n in clips]:
+            target = self.out / f"sounds/{name}.ogg"
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ART / f"sounds/{name}.ogg", target)
+        return {event: [{"name": f"{self.id}:{name}", "volume": volume} for name, volume in clips.items()] for event, clips in events.items()}
+
     def title(self, key, ident, label=None):
         self.lang[f"{key}.{self.id}.{ident}"] = label or ident.replace("_", " ").title()
 

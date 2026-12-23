@@ -1,0 +1,98 @@
+{
+ "entity.duck.ambient": {
+  "entity/duck/ambient1": 0.61,
+  "entity/duck/ambient2": 0.61
+ },
+ "entity.duck.hurt": {
+  "entity/duck/hurt": 1.0
+ },
+ "entity.duck.death": {
+  "entity/duck/death": 1.0
+ },
+ "entity.goose.ambient": {
+  "entity/goose/ambient1": 0.57,
+  "entity/goose/ambient2": 0.57,
+  "entity/goose/ambient3": 0.57
+ },
+ "entity.goose.hurt": {
+  "entity/goose/hurt": 1.0
+ },
+ "entity.goose.death": {
+  "entity/goose/death": 1.0
+ },
+ "entity.turkey.ambient": {
+  "entity/turkey/ambient1": 0.61,
+  "entity/turkey/ambient2": 0.61
+ },
+ "entity.turkey.hurt": {
+  "entity/turkey/hurt": 1.0
+ },
+ "entity.turkey.death": {
+  "entity/turkey/death": 1.0
+ },
+ "entity.quail.ambient": {
+  "entity/quail/ambient1": 0.47,
+  "entity/quail/ambient2": 0.47,
+  "entity/quail/ambient3": 0.47
+ },
+ "entity.quail.hurt": {
+  "entity/quail/hurt": 0.85
+ },
+ "entity.quail.death": {
+  "entity/quail/death": 0.8
+ },
+ "entity.water_buffalo.ambient": {
+  "entity/water_buffalo/ambient1": 1.0,
+  "entity/water_buffalo/ambient2": 1.0
+ },
+ "entity.water_buffalo.hurt": {
+  "entity/water_buffalo/hurt": 1.0
+ },
+ "entity.water_buffalo.death": {
+  "entity/water_buffalo/death": 1.0
+ },
+ "entity.alpaca.ambient": {
+  "entity/alpaca/ambient1": 1.0,
+  "entity/alpaca/ambient2": 1.0,
+  "entity/alpaca/ambient3": 1.0
+ },
+ "entity.alpaca.hurt": {
+  "entity/alpaca/hurt": 1.0
+ },
+ "entity.alpaca.death": {
+  "entity/alpaca/death": 1.0
+ },
+ "entity.deer.ambient": {
+  "entity/deer/ambient": 0.42
+ },
+ "entity.deer.hurt": {
+  "entity/deer/hurt": 0.48
+ },
+ "entity.deer.death": {
+  "entity/deer/death": 0.59
+ },
+ "entity.snail.hurt": {
+  "entity/snail/hurt": 1.0
+ },
+ "entity.snail.death": {
+  "entity/snail/death": 0.59
+ },
+ "entity.crayfish.ambient": {
+  "entity/crayfish/ambient": 0.71
+ },
+ "entity.crayfish.hurt": {
+  "entity/crayfish/hurt": 0.99
+ },
+ "entity.crayfish.death": {
+  "entity/crayfish/death": 1.0
+ },
+ "entity.silkworm.hurt": {
+  "entity/silkworm/hurt": 0.84
+ },
+ "entity.silkworm.death": {
+  "entity/silkworm/death": 0.65
+ },
+ "item.hoof_clippers.clip": {
+  "item/hoof_clippers/clip": 1.0
+ }
+}

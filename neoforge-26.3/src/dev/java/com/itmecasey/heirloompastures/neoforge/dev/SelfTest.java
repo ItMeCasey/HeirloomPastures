@@ -272,40 +272,46 @@ public final class SelfTest {
         }
     }
 
-    /** Our events are registered, each is a pitched vanilla event with a subtitle, and every animal of ours returns its own. */
+    /** Our events are registered, each with a subtitle and clips that are in the mod or a vanilla event, and every animal of ours returns its own. */
     private static void sounds() throws Exception {
         JsonObject json;
         try (var reader = new InputStreamReader(SelfTest.class.getResourceAsStream("/assets/" + ModInfo.ID + "/sounds.json"),
                 StandardCharsets.UTF_8)) {
             json = JsonParser.parseReader(reader).getAsJsonObject();
         }
-        check(Sounds.ALL.size() + " sound events, the same as sounds.json", Sounds.ALL.size() == 41 && json.keySet().equals(Sounds.ALL.keySet()));
+        check(Sounds.ALL.size() + " sound events, the same as sounds.json", Sounds.ALL.size() == 36 && json.keySet().equals(Sounds.ALL.keySet()));
         List<String> wrong = new ArrayList<>();
         for (String path : Sounds.ALL.keySet()) {
             Identifier id = Identifier.fromNamespaceAndPath(ModInfo.ID, path);
             JsonObject entry = json.getAsJsonObject(path);
-            JsonObject sound = entry == null ? null : entry.getAsJsonArray("sounds").get(0).getAsJsonObject();
-            if (!BuiltInRegistries.SOUND_EVENT.containsKey(id) || sound == null || !sound.get("type").getAsString().equals("event")
-                    || !BuiltInRegistries.SOUND_EVENT.containsKey(Identifier.parse(sound.get("name").getAsString()))
+            boolean found = entry != null && !entry.getAsJsonArray("sounds").isEmpty();
+            for (int i = 0; found && i < entry.getAsJsonArray("sounds").size(); i++) {
+                JsonObject sound = entry.getAsJsonArray("sounds").get(i).getAsJsonObject();
+                Identifier name = Identifier.parse(sound.get("name").getAsString());
+                found = sound.has("type") ? BuiltInRegistries.SOUND_EVENT.containsKey(name)
+                        : SelfTest.class.getResource("/assets/" + ModInfo.ID + "/sounds/" + name.getPath() + ".ogg") != null;
+            }
+            if (!BuiltInRegistries.SOUND_EVENT.containsKey(id) || !found
                     || net.minecraft.network.chat.Component.translatable(entry.get("subtitle").getAsString()).getString()
                             .startsWith("subtitles.")) {
                 wrong.add(path);
             }
         }
-        check("every sound event is registered, plays a vanilla event and has a subtitle " + wrong, wrong.isEmpty());
+        check("every sound event is registered, has its clips and has a subtitle " + wrong, wrong.isEmpty());
         for (Species species : Species.values()) {
             if (!species.isOurs()) {
                 continue;
             }
             Entity animal = SPAWNED.get(species.id());
-            List<Object> returned = List.of(voice(animal, "getAmbientSound"),
+            List<Object> returned = java.util.Arrays.asList(voice(animal, "getAmbientSound"),
                     voice(animal, "getHurtSound", level.damageSources().generic()), voice(animal, "getDeathSound"),
                     voice(animal, "getStepSound"));
             List<Object> expected = new ArrayList<>();
             for (Sounds.Voice voice : Sounds.Voice.values()) {
-                expected.add(Sounds.ALL.get(Sounds.path(species, voice)).get());
+                var event = Sounds.ALL.get(Sounds.path(species, voice));
+                expected.add(event == null ? null : event.get());
             }
-            check(species.id() + " has its own ambient, hurt, death and step sounds", returned.equals(expected));
+            check(species.id() + " has its own sounds, or none where it is silent", returned.equals(expected));
         }
     }
 
