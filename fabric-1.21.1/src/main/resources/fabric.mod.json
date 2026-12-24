@@ -24,6 +24,18 @@
     ],
     "bei": [
       "com.itmecasey.heirloompastures.compat.HeirloomBeiPlugin"
+    ],
+    "jei_mod_plugin": [
+      "com.itmecasey.heirloompastures.compat.jei.HeirloomJeiPlugin"
+    ],
+    "rei_client": [
+      "com.itmecasey.heirloompastures.compat.rei.HeirloomReiPlugin"
+    ],
+    "emi": [
+      "com.itmecasey.heirloompastures.compat.emi.HeirloomEmiPlugin"
+    ],
+    "jade": [
+      "com.itmecasey.heirloompastures.compat.jade.HeirloomJadePlugin"
     ]
   },
   "depends": {

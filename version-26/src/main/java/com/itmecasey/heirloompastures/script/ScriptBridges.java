@@ -92,12 +92,15 @@ public final class ScriptBridges {
     private static void helper(Path gameDir, String folder, String method) {
         Path file = gameDir.resolve("kubejs").resolve(folder).resolve("heirloompastures.js");
         try {
-            if (!Files.exists(file)) {
+            String load = "Java.loadClass('" + ScriptBridges.class.getName() + "')." + method + "()\n";
+            String head = "// priority: 1000000\n// Written by Heirloom Pastures. Existing files are never overwritten.\n";
+            // server scripts cannot assign to global, so they get the name itself, as ModJS scripts do
+            boolean server = folder.equals("server_scripts");
+            String broken = head + "global.HeirloomPastures = " + load;
+            if (!Files.exists(file) || server && Files.readString(file, StandardCharsets.UTF_8).equals(broken)) {
                 Files.createDirectories(file.getParent());
                 // the priority makes it load before the scripts that add listeners
-                Files.writeString(file, "// priority: 1000000\n// Written by Heirloom Pastures. Existing files are never overwritten.\n"
-                        + "global.HeirloomPastures = Java.loadClass('" + ScriptBridges.class.getName() + "')." + method + "()\n",
-                        StandardCharsets.UTF_8);
+                Files.writeString(file, head + (server ? "const HeirloomPastures = " : "global.HeirloomPastures = ") + load, StandardCharsets.UTF_8);
             }
         } catch (IOException e) {
             LOG.warning("Heirloom Pastures: could not write the KubeJS helper script: " + e);

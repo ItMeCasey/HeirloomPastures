@@ -101,9 +101,14 @@ dependencies {
     }
     if (devMods.contains('modjs')) {
         modLocalRuntime "com.itmecasey:modjs:1.21.1-fabric-2026.12.18"
+        localRuntime "org.mozilla:rhino:1.7.15"
     }
     if (devMods.contains('arceffects')) {
         modLocalRuntime "com.itmecasey:arceffects:1.21.1-fabric-2026.12.5"
+    }
+    modCompileOnly "curse.maven:jei-238222:7361888"
+    if (devMods.contains('jei')) {
+        modLocalRuntime "curse.maven:jei-238222:7361888"
     }
     if (devMods.contains('rei')) {
         modLocalRuntime "curse.maven:roughly-enough-items-310111:6199139"

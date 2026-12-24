@@ -21,6 +21,13 @@ sourceSets {
     }
     main {
         java.srcDir '../version-1.20.1/src/main/java'
+        java.srcDir '../version-1.20.1/src/bei/java'
+        java.srcDir '../version-1.20.1/src/jei/java'
+        java.srcDir '../version-1.20.1/src/rei/java'
+        java.srcDir '../version-1.20.1/src/reiforge/java'
+        java.srcDir '../version-1.20.1/src/emi/java'
+        java.srcDir '../version-1.20.1/src/jade/java'
+        java.srcDir '../version-1.20.1/src/smwti/java'
         // The other mods' plugins, compiled where those mods have a build.
         java.srcDir '../common/src/main/java'
         resources.srcDir '../version-1.20.1/src/main/resources'

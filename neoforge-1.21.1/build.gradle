@@ -26,6 +26,7 @@ sourceSets {
         java.srcDir '../version-1/src/bei/java'
         java.srcDir '../version-1/src/jei/java'
         java.srcDir '../version-1/src/rei/java'
+        java.srcDir '../version-1/src/reiforge/java'
         java.srcDir '../version-1/src/emi/java'
         java.srcDir '../version-1/src/jade/java'
         java.srcDir '../version-1/src/smwti/java'
