@@ -8,8 +8,7 @@ public final class HeirloomPastures {
     private HeirloomPastures() {
     }
 
-    public static void init(Platform platform) {
-        Platform.Holder.platform = platform;
+    public static void init() {
         Settings.register();
         Sounds.register();
         Content.register();

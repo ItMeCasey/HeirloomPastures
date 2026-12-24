@@ -820,24 +820,19 @@ public final class SelfTest {
         boolean smwti = com.itmecasey.barelycore.api.compat.BarelyCoreMods.isLoaded("smwti");
         System.out.println("SELFTEST overlays: smwti " + smwti + ", jade " + com.itmecasey.barelycore.api.compat.BarelyCoreMods.isLoaded("jade"));
         if (smwti) {
-            Overlay.smwti(cow, trough);
+            // by name: there is no SMWTI build for Fabric, so this class is not in that one
+            try {
+                Class.forName("com.itmecasey.heirloompastures.dev.SmwtiCheck")
+                        .getDeclaredMethod("run", ServerLevel.class, Entity.class, CareBlockEntity.class).invoke(null, level, cow, trough);
+                check("SMWTI lists our lines", true);
+            } catch (ReflectiveOperationException e) {
+                check("SMWTI lists our lines " + e.getCause(), false);
+            }
         }
 
         // a pump takes the water back out
         var tank = com.itmecasey.barelycore.api.compat.BarelyCoreTransfers.fluids(level, WATER, net.minecraft.core.Direction.NORTH);
         check("a pump draws a bucket and no more", tank.extract(0, 1000, false).amount() == 1000 && tank.extract(0, 1000, false).isEmpty());
-    }
-
-    /** Only touched when Show Me What This Is is installed. */
-    private static final class Overlay {
-        static void smwti(Entity animal, CareBlockEntity trough) {
-            var tooltip = new com.itmecasey.smwti.api.Tooltip();
-            com.itmecasey.smwti.api.SmwtiApi.serverEntityProviders().forEach(provider -> provider.collect(tooltip, level, animal, false));
-            com.itmecasey.smwti.api.SmwtiApi.serverBlockProviders()
-                    .forEach(provider -> provider.collect(tooltip, level, trough.getBlockPos(), trough, false));
-            List<String> lines = tooltip.lines().stream().map(line -> line.text().getString()).toList();
-            check("SMWTI lists our lines " + lines, lines.contains("Breed: Hereford") && lines.contains("Feed: 5 / 16"));
-        }
     }
 
     private static void hoppersCheck() {

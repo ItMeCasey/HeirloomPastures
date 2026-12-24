@@ -1,0 +1,140 @@
+// Every plugin and library version here is exact. No ranges, no snapshots.
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-forge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+sourceSets {
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+    main {
+        java.srcDir '../version-26/src/main/java'
+        java.srcDir '../version-26/src/forge/java'
+        java.srcDir '../version-26.1.2/src/main/java'
+        java.srcDir '../common/src/main/java'
+        // no build of these mods for this loader
+        java.exclude '**/compat/HeirloomJadePlugin.java'
+        java.exclude '**/compat/HeirloomJeiPlugin.java'
+        java.exclude '**/compat/HeirloomReiPlugin.java'
+        resources.srcDir '../version-26.1.2/src/main/resources'
+        resources.srcDir '../version-26/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+        resources.exclude 'data/*/neoforge/**'
+    }
+}
+
+// The headless self test and the dev camera tours exist only with -PdevTools; release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir '../version-26/src/dev/java'
+    sourceSets.main.java.srcDir '../version-26.1.2/src/dev/java'
+    sourceSets.main.java.srcDir '../version-26/src/forgeDev/java'
+    sourceSets.main.java.exclude '**/dev/Tour.java'
+}
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+        }
+        register('client') {
+            args '--mixin.config=heirloompastures.mixins.json'
+        }
+        register('server') {
+            args '--nogui', '--mixin.config=heirloompastures.mixins.json'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        content { includeGroup 'com.itmecasey' }
+    }
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey'; includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+    maven { name = 'Cursemaven (fallback)'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+    maven { name = 'BlameJared'; url = 'https://maven.blamejared.com'; content { includeGroup 'mezz.jei' } }
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    implementation "com.itmecasey:barelycore:${minecraft_version}-forge-${barelycore_version}"
+    // optional mods, compiled against only: each plugin loads only when the other mod is installed
+    compileOnly 'com.itmecasey:arceffects:26.1.2-forge-2026.12.3'
+    compileOnly 'com.itmecasey:bei-api:26.1.2-forge-2026.12.9'
+    compileOnly 'com.itmecasey:smwti-api:26.1.2-forge-2026.11.7'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        forge_version: forge_version, minecraft_version: minecraft_version, minecraft_version_range: minecraft_version_range, barelycore_version: barelycore_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// Optional mods in a dev run: -PdevMods=bei,jei,rei,jade,smwti,modjs (whichever this build has). Nothing here ships.
+def devFiles = [bei: 'bei-1783910:10530470', modjs: 'modjs-1783874:10533494', smwti: 'smwti-1781438:9615930']
+if (project.hasProperty('devMods')) {
+    dependencies {
+        project.property('devMods').split(',').each { name -> if (devFiles[name.trim()]) runtimeOnly "curse.maven:${devFiles[name.trim()]}" }
+    }
+}
+
+// Forge loads a mod from one folder, so dev runs need classes and resources together
+sourceSets.configureEach {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+// resources first: on a clean build their copy would otherwise wipe the classes already in the folder
+tasks.named('compileJava') { dependsOn 'processResources' }
+
+// Forge finds mixins by this manifest entry; without it none of them load.
+tasks.named('jar') { manifest { attributes('MixinConfigs': 'heirloompastures.mixins.json') } }
+
+// A stale copy from before the split; not part of the mod.
+sourceSets.main.java.exclude '**/dev_tmp/**'
+
+if (project.hasProperty('devTools')) { sourceSets.main.java.srcDir '../version-26/src/devSmwti/java' }

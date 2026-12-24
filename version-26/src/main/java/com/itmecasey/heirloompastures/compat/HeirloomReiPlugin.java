@@ -19,15 +19,13 @@ import me.shedaniel.rei.api.common.display.DisplaySerializer;
 import me.shedaniel.rei.api.common.display.basic.BasicDisplay;
 import me.shedaniel.rei.api.common.util.EntryIngredients;
 import me.shedaniel.rei.api.common.util.EntryStacks;
-import me.shedaniel.rei.forge.REIPluginClient;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.codec.StreamCodec;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.item.ItemStack;
 
-/** REI: the husbandry pages. REI finds this class by its annotation, so only REI loads it. */
-@REIPluginClient
+/** REI: the husbandry pages. Only REI loads this class, or its NeoForge subclass. */
 public class HeirloomReiPlugin implements REIClientPlugin {
     private static final CategoryIdentifier<PageDisplay> ID = CategoryIdentifier.of(HusbandryPages.CATEGORY);
 

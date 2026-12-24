@@ -4,6 +4,7 @@ import com.itmecasey.barelycore.api.event.BarelyCoreEvents;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
 import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.Identifier;
@@ -37,23 +38,28 @@ public final class Events {
     }
 
     static void register() {
+        Husbandry.register();
+        BarelyCoreEntities.onJoin(Events::join);
+        BarelyCoreEntities.onInteract(Events::interact);
+        BarelyCoreEntities.onBred(Events::breed);
+        BarelyCoreEntities.onDrops(Events::drops);
         BarelyCoreEvents.serverTick(server -> settle());
         BarelyCoreEvents.serverStopping(server -> BORN.clear());
     }
 
     /** An entity was added to a world. */
-    public static void join(Entity entity) {
+    static void join(Entity entity) {
         if (!entity.level().isClientSide()) {
             Husbandry.assign(entity);
         }
     }
 
     /** True when the mod handled the click, so vanilla must not also act. */
-    public static boolean interact(Player player, InteractionHand hand, Entity target) {
+    static boolean interact(Player player, InteractionHand hand, Entity target) {
         return !player.isSpectator() && Husbandry.interact(player, hand, target);
     }
 
-    public static void breed(AgeableMob child, Mob first, Mob second) {
+    static void breed(AgeableMob child, Mob first, Mob second) {
         if (child == null || Husbandry.species(child) == null) {
             return;
         }
@@ -107,7 +113,7 @@ public final class Events {
      * A farm animal drops its extras (a loot table per species), and its meat grows with size and carries its grade. Changes
      * the stacks already in {@code drops} and returns the further item entities, which the caller adds to the world.
      */
-    public static List<ItemEntity> drops(LivingEntity animal, DamageSource source, Collection<ItemEntity> drops) {
+    static List<ItemEntity> drops(LivingEntity animal, DamageSource source, Collection<ItemEntity> drops) {
         Species species = Husbandry.species(animal);
         if (species == null || animal.isBaby() || !(animal.level() instanceof ServerLevel level)) {
             return List.of();

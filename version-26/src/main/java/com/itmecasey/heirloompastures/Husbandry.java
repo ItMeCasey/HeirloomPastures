@@ -5,6 +5,7 @@ import com.itmecasey.heirloompastures.ModInfo;
 import com.itmecasey.heirloompastures.script.ScriptApi;
 import java.util.ArrayList;
 import java.util.List;
+import com.itmecasey.barelycore.api.entity.BarelyCoreEntities;
 import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.component.DataComponents;
@@ -46,6 +47,12 @@ import net.minecraft.world.phys.AABB;
 
 /** The care, produce and breeding of farm animals. */
 public final class Husbandry {
+    private static BarelyCoreEntities.Data<AnimalData> DATA;
+
+    static void register() {
+        DATA = BarelyCoreEntities.data(ModInfo.ID, "animal", AnimalData.CODEC, AnimalData.STREAM_CODEC);
+    }
+
     private Husbandry() {
     }
 
@@ -54,7 +61,7 @@ public final class Husbandry {
     }
 
     public static AnimalData data(Entity entity) {
-        return Platform.Holder.platform.data(entity);
+        return DATA.get(entity);
     }
 
     /** The breed's own name for an animal ("Hereford Cow"), or null when it has no breed. */
@@ -69,7 +76,7 @@ public final class Husbandry {
     }
 
     public static void set(Entity entity, AnimalData data) {
-        Platform.Holder.platform.setData(entity, data);
+        DATA.set(entity, data);
     }
 
     /** Changes a farm animal's data on the server; false when there is none to change. */

@@ -1,0 +1,10 @@
+{
+ "pack": {
+  "description": "Heirloom Pastures",
+  "min_format": 104,
+  "max_format": [
+   129,
+   0
+  ]
+ }
+}

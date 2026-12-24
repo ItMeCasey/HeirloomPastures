@@ -21,6 +21,7 @@ sourceSets {
         java.srcDir '../version-26/src/main/java'
         java.srcDir "../version-${minecraft_version}/src/main/java"
         java.srcDir '../neoforge-26/src/main/java'
+        java.srcDir '../version-26/src/rei-neoforge/java'
         resources.srcDir "../version-${minecraft_version}/src/main/resources"
         resources.srcDir '../version-26/src/main/resources'
         resources.srcDir '../common/src/main/resources'
@@ -140,3 +141,5 @@ sourceSets.main.java.exclude '**/neoforge/Events.java', '**/dev_tmp/**'
 if (project.hasProperty('devTools')) {
     sourceSets.main.java.srcDir '../version-26.3/src/dev/java'
 }
+
+if (project.hasProperty('devTools')) { sourceSets.main.java.srcDir '../version-26/src/devSmwti/java' }

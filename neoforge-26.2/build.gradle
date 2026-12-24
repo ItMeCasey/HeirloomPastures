@@ -21,6 +21,7 @@ sourceSets {
         java.srcDir '../version-26/src/main/java'
         java.srcDir "../version-${minecraft_version}/src/main/java"
         java.srcDir '../neoforge-26/src/main/java'
+        java.srcDir '../version-26/src/rei-neoforge/java'
         resources.srcDir "../version-${minecraft_version}/src/main/resources"
         resources.srcDir '../version-26/src/main/resources'
         resources.srcDir '../common/src/main/resources'
@@ -142,3 +143,5 @@ if (project.hasProperty('devTools')) {
     // the camera tour is written against 26.3's client
     sourceSets.main.java.exclude '**/dev/Tour.java'
 }
+
+if (project.hasProperty('devTools')) { sourceSets.main.java.srcDir '../version-26/src/devSmwti/java' }
