@@ -1,5 +1,6 @@
 package com.itmecasey.heirloompastures.script;
 
+import java.util.List;
 import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
@@ -97,7 +98,9 @@ public final class ScriptBridges {
             // server scripts cannot assign to global, so they get the name itself, as ModJS scripts do
             boolean server = folder.equals("server_scripts");
             String broken = head + "global.HeirloomPastures = " + load;
-            if (!Files.exists(file) || server && Files.readString(file, StandardCharsets.UTF_8).equals(broken)) {
+            // 2026.12.2 wrote it with the class's old package
+            String released = broken.replace(".heirloompastures.script.", ".heirloompastures.neoforge.script.");
+            if (!Files.exists(file) || server && List.of(broken, released).contains(Files.readString(file, StandardCharsets.UTF_8))) {
                 Files.createDirectories(file.getParent());
                 // the priority makes it load before the scripts that add listeners
                 Files.writeString(file, head + (server ? "const HeirloomPastures = " : "global.HeirloomPastures = ") + load, StandardCharsets.UTF_8);
