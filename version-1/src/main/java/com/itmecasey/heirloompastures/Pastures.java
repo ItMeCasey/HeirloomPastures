@@ -56,14 +56,24 @@ public final class Pastures {
     private static void animal(Species species) {
         ModelShapes.Size size = ModelShapes.animal(species.id());
         Supplier<EntityType<HeirloomAnimal>> type = BarelyCoreRegistrations.register(ModInfo.ID, Registries.ENTITY_TYPE, species.id(),
-                name -> EntityType.Builder.<HeirloomAnimal>of(HeirloomAnimal::new, MobCategory.CREATURE)
-                        .sized(size.width(), size.height()).eyeHeight(size.eyeHeight()).clientTrackingRange(10)
-                        .build(name.toString()));
+                name -> build(EntityType.Builder.<HeirloomAnimal>of(HeirloomAnimal::new, MobCategory.CREATURE)
+                        .sized(size.width(), size.height()).eyeHeight(size.eyeHeight()).clientTrackingRange(10), name.toString()));
         ANIMALS.put(species, type);
         BarelyCoreEntities.attributes(type, () -> HeirloomAnimal.attributes(species));
         BarelyCoreEntities.spawnPlacement(type, SpawnPlacementTypes.ON_GROUND, Heightmap.Types.MOTION_BLOCKING_NO_LEAVES,
                 HeirloomAnimal::canSpawn);
         Supplier<Item> egg = BarelyCoreEntities.spawnEgg(ModInfo.ID, species.id() + "_spawn_egg", type, 0xFFFFFF, 0xFFFFFF);
         Content.ITEMS.add(egg);
+    }
+
+    /** On Fabric, Minecraft logs an error for every entity it has no data fixer for; no mod has one, and the other loaders do not check. */
+    private static EntityType<HeirloomAnimal> build(EntityType.Builder<HeirloomAnimal> builder, String name) {
+        boolean check = net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA;
+        net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA = false;
+        try {
+            return builder.build(name);
+        } finally {
+            net.minecraft.SharedConstants.CHECK_DATA_FIXER_SCHEMA = check;
+        }
     }
 }
