@@ -113,7 +113,21 @@ CALLS = [
 ]
 
 
+def sprite_coordinates(text):
+    """getU and getV count from 0 to 16 here, from 0 to 1 later."""
+    out, done = [], 0
+    for found in re.finditer(r'\bsprite\.get[UV]\(', text):
+        depth, end = 1, found.end()
+        while depth:
+            depth += {'(': 1, ')': -1}.get(text[end], 0)
+            end += 1
+        out.append(text[done:found.end()] + '16 * (' + text[found.end():end - 1] + ')')
+        done = end - 1
+    return ''.join(out) + text[done:]
+
+
 def convert(text):
+    text = sprite_coordinates(text)
     text = text.replace('net.minecraft.resources.ResourceLocation.parse(', 'new net.minecraft.resources.ResourceLocation(')
     text = text.replace('net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(', 'new net.minecraft.resources.ResourceLocation(')
     for later, here in CALLS:

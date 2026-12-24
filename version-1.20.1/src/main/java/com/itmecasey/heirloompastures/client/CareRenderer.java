@@ -128,7 +128,7 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
         // the middle of the picture is all shell
         float[][] uv = {{0.38F, 0.38F}, {0.38F, 0.68F}, {0.62F, 0.68F}, {0.62F, 0.38F}};
         for (int i = 0; i < 4; i++) {
-            vertex(buffer, at, corners[i][0], corners[i][1], corners[i][2], sprite.getU(uv[i][0]), sprite.getV(uv[i][1]), 0xFFFFFFFF,
+            vertex(buffer, at, corners[i][0], corners[i][1], corners[i][2], sprite.getU(16 * (uv[i][0])), sprite.getV(16 * (uv[i][1])), 0xFFFFFFFF,
                     light, nx, ny, nz);
         }
     }
