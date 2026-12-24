@@ -39,6 +39,7 @@ public class HeirloomJeiPlugin implements IModPlugin {
     }
 
     /** For the dev check: opens the husbandry pages. */
+    @SuppressWarnings("removal") // JEI for 26.1.2 and 26.2 does not have the replacement, and this class is shared
     public static void show() {
         runtime.getRecipesGui().showTypes(java.util.List.of(TYPE));
     }
