@@ -1,0 +1,159 @@
+// Every plugin and library version here is exact. No ranges, no snapshots.
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-forge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+// The shared code and resources come from ../common, ../version-1 and ../version-1.21.1.
+sourceSets {
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+    main {
+        java.srcDir '../version-1/src/main/java'
+        java.srcDir '../version-1.21.1/src/main/java'
+        // The other mods' plugins, compiled where those mods have a build.
+        java.srcDir '../version-1/src/bei/java'
+        java.srcDir '../version-1/src/jei/java'
+        java.srcDir '../version-1/src/smwti/java'
+        java.srcDir '../common/src/main/java'
+        resources.srcDir '../version-1.21.1/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-1/src/main/resources'
+    }
+}
+
+// The dev checks only exist with -PdevTools; release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDirs '../version-1/src/dev/java', '../version-1.21.1/src/dev/java'
+}
+
+// Forge loads a mod from one folder, so dev runs need classes and resources together
+sourceSets.configureEach {
+    def dir = layout.buildDirectory.dir("sourcesSets/$it.name")
+    it.output.resourcesDir = dir
+    it.java.destinationDirectory = dir
+}
+// resources first: on a clean build their copy would otherwise wipe the classes already in the folder
+tasks.named('compileJava') { dependsOn 'processResources' }
+
+minecraft {
+    mappings channel: 'official', version: '1.21.1'
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+        }
+        register('client') {
+            args '--mixin.config=heirloompastures.mixins.json'
+        }
+        register('server') {
+            args '--nogui', '--mixin.config=heirloompastures.mixins.json'
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        content { includeGroup 'com.itmecasey' }
+    }
+    // the optional mods: our mirror when its login is set, otherwise the public addresses
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+
+def devMods = (project.findProperty('devMods') ?: '').toString().split(',') as List
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    // Barely Core, required: registration, config, storage, menus, screens and events.
+    implementation "com.itmecasey:barelycore:1.21.1-forge-${barelycore_version}"
+    // Optional: nothing here ships, and each plugin loads only when its mod is installed.
+    compileOnly "com.itmecasey:bei-api:1.21.1-forge-2026.12.8"
+    compileOnly "com.itmecasey:arceffects:1.21.1-forge-2026.12.5"
+    compileOnly "com.itmecasey:smwti-api:1.21.1-forge-2026.11.7"
+    compileOnly "curse.maven:jei-238222:9882337"
+    if (devMods.contains('bei')) {
+        runtimeOnly "com.itmecasey:bei:1.21.1-forge-2026.12.8"
+    }
+    if (devMods.contains('modjs')) {
+        runtimeOnly "com.itmecasey:modjs:1.21.1-forge-2026.12.18"
+    }
+    if (devMods.contains('arceffects')) {
+        runtimeOnly "com.itmecasey:arceffects:1.21.1-forge-2026.12.5"
+    }
+    if (devMods.contains('smwti')) {
+        runtimeOnly "com.itmecasey:smwti:1.21.1-forge-2026.11.7"
+    }
+    if (devMods.contains('jei')) {
+        runtimeOnly "curse.maven:jei-238222:9882337"
+    }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    filesMatching('assets/*/models/**/*.json') { filter { line -> line.replace('"neoforge_data"', '"forge_data"') } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version_range: minecraft_version_range, barelycore_version: barelycore_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+        forge_version_range: forge_version_range,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from 'src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '3000' }
+
+// common's data is in the 26.x shape; this version's copy of it is written by scripts/port_data_*.py
+tasks.named('processResources') {
+    exclude { it.file.absolutePath.replace('\\', '/').contains('/common/src/main/resources/data/') }
+}
+
+// Forge finds mixins by this manifest entry; without it none of them load.
+tasks.named('jar') { manifest { attributes('MixinConfigs': 'heirloompastures.mixins.json') } }

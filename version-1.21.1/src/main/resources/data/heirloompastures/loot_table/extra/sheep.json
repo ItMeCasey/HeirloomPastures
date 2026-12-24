@@ -1,0 +1,67 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "heirloompastures:sheepskin",
+     "functions": [
+      {
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+       },
+       "function": "minecraft:set_count"
+      },
+      {
+       "enchantment": "minecraft:looting",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0.0,
+        "max": 1.0
+       },
+       "function": "minecraft:enchanted_count_increase"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "heirloompastures:tallow",
+     "functions": [
+      {
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+       },
+       "function": "minecraft:set_count"
+      },
+      {
+       "enchantment": "minecraft:looting",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0.0,
+        "max": 1.0
+       },
+       "function": "minecraft:enchanted_count_increase"
+      }
+     ]
+    }
+   ],
+   "conditions": [
+    {
+     "chance": 0.25,
+     "condition": "minecraft:random_chance"
+    }
+   ]
+  }
+ ]
+}

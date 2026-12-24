@@ -1,0 +1,11 @@
+{
+ "values": [
+  "heirloompastures:feed_trough",
+  "heirloompastures:water_trough",
+  "heirloompastures:nesting_box",
+  "heirloompastures:incubator",
+  "heirloompastures:milking_stool",
+  "heirloompastures:lead_post",
+  "heirloompastures:animal_crate"
+ ]
+}

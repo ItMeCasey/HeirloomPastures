@@ -1,0 +1,12 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "heirloompastures:turkey_feather"
+  }
+ ],
+ "result": {
+  "item": "minecraft:feather"
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "minecraft:wheat"
+  },
+  {
+   "item": "minecraft:wheat_seeds"
+  },
+  {
+   "item": "minecraft:carrot"
+  }
+ ],
+ "result": {
+  "count": 4,
+  "item": "heirloompastures:animal_feed"
+ }
+}

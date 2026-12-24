@@ -1,0 +1,59 @@
+{
+ "type": "minecraft:entity",
+ "pools": [
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "heirloompastures:animal_hide",
+     "functions": [
+      {
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+       },
+       "function": "minecraft:set_count"
+      },
+      {
+       "function": "minecraft:looting_enchant",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0.0,
+        "max": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "rolls": 1,
+   "entries": [
+    {
+     "type": "minecraft:item",
+     "name": "heirloompastures:alpaca_fleece",
+     "functions": [
+      {
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0,
+        "max": 1
+       },
+       "function": "minecraft:set_count"
+      },
+      {
+       "function": "minecraft:looting_enchant",
+       "count": {
+        "type": "minecraft:uniform",
+        "min": 0.0,
+        "max": 1.0
+       }
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}

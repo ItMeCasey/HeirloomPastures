@@ -1,0 +1,13 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "heirloompastures:silk_cocoons"
+  }
+ ],
+ "result": {
+  "count": 2,
+  "item": "heirloompastures:raw_silk"
+ }
+}

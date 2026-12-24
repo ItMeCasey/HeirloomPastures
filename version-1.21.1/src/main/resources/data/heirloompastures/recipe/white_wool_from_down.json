@@ -1,0 +1,16 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "FF",
+  "FF"
+ ],
+ "key": {
+  "F": {
+   "item": "heirloompastures:down"
+  }
+ },
+ "result": {
+  "id": "minecraft:white_wool"
+ }
+}
