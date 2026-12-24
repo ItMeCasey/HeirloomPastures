@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WHW",
+  "WWW"
+ ],
+ "key": {
+  "W": {
+   "tag": "minecraft:planks"
+  },
+  "H": {
+   "item": "minecraft:wheat"
+  }
+ },
+ "result": {
+  "item": "heirloompastures:nesting_box"
+ }
+}

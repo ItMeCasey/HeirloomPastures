@@ -1,0 +1,10 @@
+{
+ "type": "minecraft:smelting",
+ "category": "food",
+ "cookingtime": 200,
+ "experience": 0.35,
+ "ingredient": {
+  "item": "heirloompastures:raw_venison"
+ },
+ "result": "minecraft:cooked_mutton"
+}

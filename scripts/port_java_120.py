@@ -10,12 +10,40 @@ SOURCES = [(ROOT / 'version-1/src/main/java', ROOT / 'version-1.20.1/src/main/ja
            (ROOT / 'version-1/src/dev/java', ROOT / 'version-1.20.1/src/dev/java')]
 SHARED = [(ROOT / 'version-1.21.1/src/main/java', ROOT / 'version-1.20.1/src/main/java')]
 # from version-1.21.1: these are the same on 1.20.1
-SAME = {'ValueInput.java', 'ValueOutput.java', 'ItemStackTemplate.java'}
+SAME = set()
 OVERRIDE = ROOT / 'version-1.20.1/src/override'
 
 
 # constructors and calls that moved: (as written for 1.21.1, as 1.20.1 wants it)
 CALLS = [
+    ('/data/heirloompastures/tags/block/', '/data/heirloompastures/tags/blocks/'),
+    ('ItemStack.hashItemAndComponents(egg)', 'java.util.Objects.hash(egg.getItem(), egg.getTag())'),
+    ('MobSpawnType.ignoresLightRequirements(reason)', 'reason == MobSpawnType.SPAWNER'),
+    ('new TemptGoal(this, 1.2, this::isFood, false)',
+     'new TemptGoal(this, 1.2, net.minecraft.world.item.crafting.Ingredient.of(foodTag(species())), false)'),
+    ('buffer.addVertex(at, x, y, z).setColor(color)', 'buffer.vertex(at.pose(), x, y, z).color(color)'),
+    ('.setLight(light)\n                .setNormal(at, nx, ny, nz);', '.uv2(light)\n                .normal(at.normal(), nx, ny, nz).endVertex();'),
+    ('reloadableRegistries().getLootTable(', 'getLootData().getLootTable('),
+    ('player.hasInfiniteMaterials()', 'player.getAbilities().instabuild'),
+    ('r.id().getNamespace()', 'r.getId().getNamespace()'),
+    ('import net.minecraft.world.entity.SpawnPlacementTypes;', 'import net.minecraft.world.entity.SpawnPlacements;'),
+    ('SpawnPlacementTypes.ON_GROUND', 'SpawnPlacements.Type.ON_GROUND'),
+    ('net.minecraft.world.ItemInteractionResult.PASS_TO_DEFAULT_BLOCK_INTERACTION', 'null'),
+    ('tank.load(input.tag(), input.registries(), "tank");', 'tank.load(input.tag(), "tank");'),
+    ('tank.save(output.tag(), output.registries(), "tank");', 'tank.save(output.tag(), "tank");'),
+    ('stack.set(DataComponents.LORE, new ItemLore(', 'com.itmecasey.heirloompastures.version.ItemData.lore(stack, first('),
+    ('filled.set(DataComponents.LORE, new ItemLore(', 'com.itmecasey.heirloompastures.version.ItemData.lore(filled, first('),
+    ('filled.set(DataComponents.CUSTOM_MODEL_DATA, new net.minecraft.world.item.component.CustomModelData(1));',
+     'com.itmecasey.heirloompastures.version.ItemData.look(filled, 1);'),
+    ('posts.set(DataComponents.CUSTOM_MODEL_DATA, new CustomModelData(2));',
+     'com.itmecasey.heirloompastures.version.ItemData.look(posts, 2);'),
+    ('        filled.set(DataComponents.MAX_STACK_SIZE, 1);\n', ''),
+    ('.has(net.minecraft.core.component.DataComponents.FOOD)', '.isEdible()'),
+    ('.has(net.minecraft.core.component.DataComponents.LORE)', '.getTagElement("display") != null'),
+    ('!stack.has(DataComponents.FOOD)', '!stack.isEdible()'),
+    ('type.create(level);\n        if (animal', 'type.create(level);\n        if (animal'),
+    ('.build(name.toString()));', '.build(name.toString()));'),
+    ('.eyeHeight(size.eyeHeight())', ''),
     ('CROP = entity("crop",', 'BiomeTagCondition.register();\n        CROP = entity("crop",'),
     ('getUpdateTag(level.registryAccess())', 'getUpdateTag()'),
     ('Blocks.SHORT_GRASS', 'Blocks.GRASS'),
@@ -24,7 +52,7 @@ CALLS = [
     ('new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess())', 'new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer())'),
     ('var tags = server.reloadableRegistries();', 'var tags = server.getLootData();'),
     ('import net.minecraft.network.RegistryFriendlyByteBuf;\n', ''),
-    ('Math.ceilDiv(', 'com.itmecasey.heirloomfields.Clamp.ceilDiv('),
+    ('Math.ceilDiv(', 'com.itmecasey.heirloompastures.Clamp.ceilDiv('),
     ('scraps.removeFirst();', 'scraps.remove(0);'),
     ('ContainerHelper.loadAllItems(input.tag(), items, input.registries());', 'ContainerHelper.loadAllItems(input.tag(), items);'),
     ('ContainerHelper.saveAllItems(output.tag(), items, output.registries());', 'ContainerHelper.saveAllItems(output.tag(), items);'),
@@ -88,12 +116,33 @@ def convert(text):
     text = text.replace('net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(', 'new net.minecraft.resources.ResourceLocation(')
     for later, here in CALLS:
         text = text.replace(later, here)
+    # item components are tag values here: Pastures.X holds how to read and write one
+    for name in ('GRADE', 'HATCH', 'CRATE'):
+        text = re.sub(r'([\w]+(?:\.getItemInHand\(\)|\.getItem\(\))?)\.(get|has)\(Pastures\.' + name + r'\.get\(\)\)', r'Pastures.' + name + r'.\2(\1)', text)
+        text = re.sub(r'([\w]+(?:\.getItem\(\))?)\.getOrDefault\(Pastures\.' + name + r'\.get\(\), ', r'Pastures.' + name + r'.getOrDefault(\1, ', text)
+        text = re.sub(r'([\w]+)\.set\(Pastures\.' + name + r'\.get\(\), ', r'Pastures.' + name + r'.set(\1, ', text)
+    # loot tables are known by plain ids here
+    text = re.sub(r'ResourceKey\.create\(Registries\.LOOT_TABLE,\s*((?:new )?(?:net\.minecraft\.resources\.)?(?:new )?ResourceLocation(?:\.\w+)?\([^;]*?\))\);', r'\1;', text)
+    text = text.replace('ResourceKey<LootTable>', 'ResourceLocation')
+    text = re.sub(r'var result = state\.useItemOn\([^;]*;\s*if \(result == null\) \{\s*state\.useWithoutItem\([^;]*;\s*\}',
+                  'state.use(level, player, InteractionHand.MAIN_HAND, hit);', text)
+    # the three are plain values here, not registered types
+    text = re.sub(r'public static Supplier<DataComponentType<Integer>> GRADE;',
+                  'public static final com.itmecasey.heirloompastures.version.ItemData<Integer> GRADE =\n'
+                  '            new com.itmecasey.heirloompastures.version.ItemData<>("grade", Codec.intRange(1, 5));', text)
+    for name, kind, codec in (('HATCH', 'Hatch', 'Hatch.CODEC'), ('CRATE', 'CompoundTag', 'CompoundTag.CODEC')):
+        text = re.sub(r'public static Supplier<DataComponentType<' + kind + r'>> ' + name + ';',
+                      'public static final com.itmecasey.heirloompastures.version.ItemData<' + kind + '> ' + name + ' =\n'
+                      '            new com.itmecasey.heirloompastures.version.ItemData<>("' + name.lower() + '", ' + codec + ');', text)
+    text = re.sub(r'\n        (HATCH|CRATE|GRADE) = BarelyCoreRegistrations\.register\([^;]*;', '', text)
+    # the one line of lore
+    text = re.sub(r'ItemData\.lore\((\w+), first\(List\.of\(([^;]*)\)\)\);', r'ItemData.lore(\1, \2);', text, flags=re.S)
     # methods later versions added to the game's classes
     text = re.sub(r'@Override\s*\n(\s*)(public boolean isValidBlockState|public int getMaxStackSize\(ItemStack)', r'\n\1\2', text)
     text = text.replace('ResourceLocation.fromNamespaceAndPath(', 'new ResourceLocation(')
     text = text.replace('ResourceLocation.withDefaultNamespace(', 'new ResourceLocation(')
     text = text.replace('ResourceLocation.parse(', 'new ResourceLocation(')
-    text = text.replace('.getFirst()', '.get(0)').replace('Math.clamp(', 'com.itmecasey.heirloomfields.Clamp.of(')
+    text = text.replace('.getFirst()', '.get(0)').replace('Math.clamp(', 'com.itmecasey.heirloompastures.Clamp.of(')
     text = text.replace('ItemStack.OPTIONAL_CODEC', 'ItemStack.CODEC').replace('ItemStack.STRICT_CODEC', 'ItemStack.CODEC')
     text = text.replace('isSameItemSameComponents', 'isSameItemSameTags')
     # one use() on this version: null from useItemOn means "as if the hand were empty"
@@ -114,6 +163,10 @@ def convert(text):
     text = re.sub(r'\n    public static Supplier<DataComponentType<\w+>> \w+;', '', text)
     text = re.sub(r'\n        (TRAITS|GRADE|USES) = BarelyCoreRegistrations[^;]*build\(\)\);', '', text)
     text = re.sub(r'import (net\.minecraft\.core\.component\.DataComponentType|net\.minecraft\.network\.codec\.ByteBufCodecs);\n', '', text)
+    # imports of classes this version lacks, once nothing uses them
+    for found in re.findall(r'\nimport (net\.minecraft\.(?:core|world\.item)\.component\.(\w+));', text):
+        if not re.search(r'(?<![\w.])' + found[1] + r'\b', text.replace('import ' + found[0] + ';', '')):
+            text = text.replace('\nimport ' + found[0] + ';', '')
     return use(text)
 
 

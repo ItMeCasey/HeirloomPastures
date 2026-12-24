@@ -48,6 +48,8 @@ def tables(value):
         return out
     if not isinstance(value, dict):
         return value
+    if value.get('function') == 'minecraft:enchanted_count_increase':
+        value = {'function': 'minecraft:looting_enchant', 'count': value['count']}
     if value.get('type') == 'minecraft:loot_table' and 'value' in value:
         value['name'] = value.pop('value')
     if value.get('condition') == 'minecraft:location_check':
@@ -55,8 +57,8 @@ def tables(value):
         if isinstance(biomes, str) and biomes.startswith('#'):
             tag = biomes[1:]
             if tag in BIOMES:
-                tag = 'heirloomfields:' + tag.split(':')[1]
-            return {'condition': 'heirloomfields:biome_tag', 'tag': tag}
+                tag = 'heirloompastures:' + tag.split(':')[1]
+            return {'condition': 'heirloompastures:biome_tag', 'tag': tag}
     return {k: tables(v) for k, v in value.items()}
 
 
@@ -64,7 +66,7 @@ def biome_tags():
     for tag, vanilla in BIOMES.items():
         name = tag.split(':')[1]
         others = [tag, 'forge:' + name, 'c:' + name[3:], 'c:climate_' + name[3:]]
-        path = OUT / f'data/heirloomfields/tags/worldgen/biome/{name}.json'
+        path = OUT / f'data/heirloompastures/tags/worldgen/biome/{name}.json'
         path.parent.mkdir(parents=True, exist_ok=True)
         values = ['minecraft:' + b for b in vanilla] + [{'id': '#' + t, 'required': False} for t in others]
         path.write_text(json.dumps({'values': values}, indent=1) + '\n', encoding='utf-8', newline='\n')

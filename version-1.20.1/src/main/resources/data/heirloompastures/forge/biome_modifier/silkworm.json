@@ -1,0 +1,17 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:flower_forest",
+  "minecraft:bamboo_jungle",
+  "minecraft:cherry_grove"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:silkworm",
+   "weight": 4,
+   "minCount": 2,
+   "maxCount": 4
+  }
+ ]
+}

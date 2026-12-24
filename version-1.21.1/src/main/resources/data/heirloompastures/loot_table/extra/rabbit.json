@@ -7,31 +7,33 @@
     {
      "type": "minecraft:item",
      "name": "heirloompastures:rabbit_pelt",
-     "modifier": [
+     "functions": [
       {
-       "type": "minecraft:set_count",
        "count": {
         "type": "minecraft:uniform",
         "min": 1,
         "max": 1
-       }
+       },
+       "function": "minecraft:set_count"
       },
       {
-       "type": "minecraft:enchanted_count_increase",
        "enchantment": "minecraft:looting",
        "count": {
         "type": "minecraft:uniform",
         "min": 0.0,
         "max": 1.0
-       }
+       },
+       "function": "minecraft:enchanted_count_increase"
       }
      ]
     }
    ],
-   "condition": {
-    "type": "minecraft:random_chance",
-    "chance": 0.5
-   }
+   "conditions": [
+    {
+     "chance": 0.5,
+     "condition": "minecraft:random_chance"
+    }
+   ]
   }
  ]
 }

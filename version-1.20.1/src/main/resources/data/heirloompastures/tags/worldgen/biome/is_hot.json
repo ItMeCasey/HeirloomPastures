@@ -1,0 +1,27 @@
+{
+ "values": [
+  "minecraft:desert",
+  "minecraft:badlands",
+  "minecraft:eroded_badlands",
+  "minecraft:wooded_badlands",
+  "minecraft:savanna",
+  "minecraft:savanna_plateau",
+  "minecraft:windswept_savanna",
+  {
+   "id": "#c:is_hot",
+   "required": false
+  },
+  {
+   "id": "#forge:is_hot",
+   "required": false
+  },
+  {
+   "id": "#c:hot",
+   "required": false
+  },
+  {
+   "id": "#c:climate_hot",
+   "required": false
+  }
+ ]
+}

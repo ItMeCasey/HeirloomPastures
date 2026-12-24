@@ -1,0 +1,17 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:birch_forest",
+  "minecraft:taiga",
+  "minecraft:flower_forest"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:deer",
+   "weight": 7,
+   "minCount": 2,
+   "maxCount": 4
+  }
+ ]
+}

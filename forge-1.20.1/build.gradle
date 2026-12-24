@@ -179,3 +179,23 @@ tasks.named('processResources') {
 
 // Forge finds mixins by this manifest entry; without it none of them load.
 tasks.named('jar') { manifest { attributes('MixinConfigs': 'heirloompastures.mixins.json') } }
+
+// This version runs on obfuscated names, so the mixins need a map of them, written as they compile.
+dependencies {
+    annotationProcessor 'org.spongepowered:mixin:0.8.5:processor'
+}
+tasks.named('compileJava') {
+    dependsOn 'createMcpToSrg'
+    options.compilerArgs += [
+        "-AreobfTsrgFile=${projectDir}/build/createMcpToSrg/output.tsrg",
+        "-AoutRefMapFile=${destinationDirectory.get().asFile}/heirloompastures.refmap.json",
+        "-AoutTsrgFile=${projectDir}/build/mixin.tsrg",
+        '-AmappingTypes=tsrg',
+        '-AdefaultObfuscationEnv=searge',
+    ]
+}
+tasks.named('processResources') {
+    filesMatching('heirloompastures.mixins.json') {
+        filter { it.replace('"required": true,', '"required": true, "refmap": "heirloompastures.refmap.json",') }
+    }
+}

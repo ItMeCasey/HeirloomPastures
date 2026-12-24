@@ -31,6 +31,32 @@ def recipe(data):
     return data
 
 
+def loot(value):
+    """Later versions name a condition or function by "type" and allow one without a list; here the old names are read, and
+    anything else is silently ignored."""
+    if isinstance(value, list):
+        return [loot(v) for v in value]
+    if not isinstance(value, dict):
+        return value
+    out = {}
+    for key, inner in value.items():
+        if key in ('modifier', 'condition'):
+            name = 'function' if key == 'modifier' else 'condition'
+            out[name + 's'] = [part(v, name) for v in (inner if isinstance(inner, list) else [inner])]
+        else:
+            out[key] = loot(inner)
+    return out
+
+
+def part(value, name):
+    """One condition or function."""
+    out = loot(value)
+    out[name] = out.pop('type')
+    if 'predicate' in out:
+        out['predicate'] = {k.removeprefix('minecraft:'): v for k, v in out['predicate'].items()}
+    return out
+
+
 def write(path, data):
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8', newline='\n')
@@ -44,7 +70,11 @@ def main():
         if 'villager_trade' in name.parts:
             continue
         data = json.loads(source.read_text(encoding='utf-8'))
-        write(OUT / 'data' / name, recipe(data) if 'recipe' in name.parts else data)
+        if 'recipe' in name.parts:
+            data = recipe(data)
+        elif 'loot_table' in name.parts:
+            data = loot(data)
+        write(OUT / 'data' / name, data)
     # NeoForge and Forge here read the list of global loot modifiers from a file; later versions find them
     names = sorted('heirloompastures:' + f.stem for f in (OUT / 'data/heirloompastures/loot_modifiers').glob('*.json'))
     write(OUT / 'data/neoforge/loot_modifiers/global_loot_modifiers.json', {'replace': False, 'entries': names})
