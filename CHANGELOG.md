@@ -2,6 +2,7 @@
 
 ## 2026.12.3
 
+- New: Forge and Fabric, and Minecraft 26.1.2, 26.2 and 26.4.
 - Fixed: the mod logged a mixin configuration error at startup.
 
 ## 2026.12.1

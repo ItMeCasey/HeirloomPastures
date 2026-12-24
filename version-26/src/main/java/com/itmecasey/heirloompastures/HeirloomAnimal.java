@@ -100,7 +100,7 @@ public final class HeirloomAnimal extends Animal {
         return !species().is(Species.Trait.BIRD) && super.causeFallDamage(distance, modifier, source);
     }
 
-    @SuppressWarnings("deprecation") // deprecated on NeoForge only, whose own method asks this one
+    @SuppressWarnings("deprecation") // deprecated on NeoForge and Forge, whose own methods ask this one
     @Override
     public boolean canBreatheUnderwater() {
         return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();
