@@ -1,5 +1,9 @@
 # Changelog
 
+## 2026.12.2
+
+- Fixed: the mod logged a mixin configuration error at startup.
+
 ## 2026.12.1
 
 First release.
