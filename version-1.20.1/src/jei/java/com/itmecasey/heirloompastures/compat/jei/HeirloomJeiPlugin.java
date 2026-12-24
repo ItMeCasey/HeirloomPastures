@@ -38,7 +38,7 @@ public class HeirloomJeiPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return new ResourceLocation("heirloompastures", "jei");
+        return com.itmecasey.heirloompastures.version.Ids.of("heirloompastures", "jei");
     }
 
     @Override

@@ -17,7 +17,7 @@ import net.minecraft.world.entity.LivingEntity;
 /** The lineage ledger: what an animal is and where it comes from. */
 public final class Ledger {
     public record Page(Component title, List<Component> lines) implements BarelyCorePayload {
-        public static final PayloadType<Page> TYPE = new PayloadType<>(new ResourceLocation(ModInfo.ID, "ledger"));
+        public static final PayloadType<Page> TYPE = new PayloadType<>(com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "ledger"));
         public static final PayloadCodec<Page> STREAM_CODEC = PayloadCodec.of((buf, page) -> {
             buf.writeComponent(page.title());
             buf.writeCollection(page.lines(), (b, line) -> b.writeComponent(line));

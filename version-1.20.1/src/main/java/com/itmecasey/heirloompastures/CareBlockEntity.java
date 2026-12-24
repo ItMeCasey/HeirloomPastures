@@ -320,7 +320,7 @@ public final class CareBlockEntity extends SyncedBlockEntity {
     }
 
     private void drop(Entity at, String item) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(new net.minecraft.resources.ResourceLocation("heirloompastures", item)));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of("heirloompastures", item)));
         level.addFreshEntity(new ItemEntity(level, at.getX(), at.getY() + 0.2, at.getZ(), stack));
     }
 
@@ -330,7 +330,7 @@ public final class CareBlockEntity extends SyncedBlockEntity {
         if (species == null) {
             return true;
         }
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(new net.minecraft.resources.ResourceLocation(species.typeId()));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(com.itmecasey.heirloompastures.version.Ids.of(species.typeId()));
         if (!(type.create((ServerLevel) level) instanceof AgeableMob young)) {
             return true;
         }

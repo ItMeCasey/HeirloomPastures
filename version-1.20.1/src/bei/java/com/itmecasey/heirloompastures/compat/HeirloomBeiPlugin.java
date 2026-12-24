@@ -20,7 +20,7 @@ public class HeirloomBeiPlugin implements IBeiPlugin {
     public void registerCategories(ICategoryRegistration registration) {
         category = RecipeCategory.builder(HusbandryPages.CATEGORY).title(HusbandryPages.title())
                 .station(new ItemStack(net.minecraft.core.registries.BuiltInRegistries.ITEM.get(
-                        new net.minecraft.resources.ResourceLocation("heirloompastures:lineage_ledger"))))
+                        com.itmecasey.heirloompastures.version.Ids.of("heirloompastures:lineage_ledger"))))
                 .size(HusbandryPages.WIDTH, HusbandryPages.HEIGHT)
                 .input(HusbandryPages.SOURCE_X, HusbandryPages.SLOT_Y).input(HusbandryPages.TOOL_X, HusbandryPages.SLOT_Y)
                 .output(HusbandryPages.OUTPUT_X, HusbandryPages.SLOT_Y).output(HusbandryPages.OUTPUT_X + 20, HusbandryPages.SLOT_Y)

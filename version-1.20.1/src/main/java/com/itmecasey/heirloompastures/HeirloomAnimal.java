@@ -61,7 +61,7 @@ public final class HeirloomAnimal extends Animal {
 
     /** The items this species eats, breeds with and follows. */
     public static TagKey<Item> foodTag(Species species) {
-        return TagKey.create(Registries.ITEM, new ResourceLocation(ModInfo.ID, "food/" + species.id()));
+        return TagKey.create(Registries.ITEM, com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "food/" + species.id()));
     }
 
     @Override
@@ -96,6 +96,7 @@ public final class HeirloomAnimal extends Animal {
         }
     }
 
+    @SuppressWarnings("deprecation") // deprecated on Forge, whose own method asks this one
     @Override
     public boolean canBreatheUnderwater() {
         return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();

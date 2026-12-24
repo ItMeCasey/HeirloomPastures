@@ -50,7 +50,7 @@ CALLS = [
     ('getUpdateTag(level.registryAccess())', 'getUpdateTag()'),
     ('Blocks.SHORT_GRASS', 'Blocks.GRASS'),
     # a tag from 1.21 on
-    ('    @Override\n    public boolean causeFallDamage(', '    @Override\n    public boolean canBreatheUnderwater() {\n        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();\n    }\n\n    @Override\n    public boolean causeFallDamage('),
+    ('    @Override\n    public boolean causeFallDamage(', '    @SuppressWarnings("deprecation") // deprecated on Forge, whose own method asks this one\n    @Override\n    public boolean canBreatheUnderwater() {\n        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();\n    }\n\n    @Override\n    public boolean causeFallDamage('),
     ('server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,\n                ResourceLocation.withDefaultNamespace("chests/village/village_plains_house")))',
      'server.getLootData().getLootTable(\n                new ResourceLocation("chests/village/village_plains_house"))'),
     ('new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess())', 'new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer())'),
@@ -171,6 +171,9 @@ def convert(text):
     for found in re.findall(r'\nimport (net\.minecraft\.(?:core|world\.item)\.component\.(\w+));', text):
         if not re.search(r'(?<![\w.])' + found[1] + r'\b', text.replace('import ' + found[0] + ';', '')):
             text = text.replace('\nimport ' + found[0] + ';', '')
+    # Forge marks the constructor deprecated; Ids says why it stays
+    if 'class Ids ' not in text:
+        text = re.sub(r'new (net\.minecraft\.resources\.)?ResourceLocation\(', 'com.itmecasey.heirloompastures.version.Ids.of(', text)
     return use(text)
 
 

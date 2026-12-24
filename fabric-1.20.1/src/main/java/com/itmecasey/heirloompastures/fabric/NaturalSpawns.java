@@ -8,7 +8,6 @@ import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.level.biome.Biome;
 
@@ -33,7 +32,7 @@ final class NaturalSpawns {
     private static void add(String id, List<String> biomes, int weight, int min, int max) {
         for (Species species : Species.values()) {
             if (species.id().equals(id)) {
-                List<ResourceKey<Biome>> keys = biomes.stream().map(name -> ResourceKey.create(Registries.BIOME, new ResourceLocation(name))).toList();
+                List<ResourceKey<Biome>> keys = biomes.stream().map(name -> ResourceKey.create(Registries.BIOME, com.itmecasey.heirloompastures.version.Ids.of(name))).toList();
                 // core-bypass: see the import
                 BiomeModifications.addSpawn(BiomeSelectors.includeByKey(keys), MobCategory.CREATURE, Pastures.ANIMALS.get(species).get(),
                         weight, min, max);

@@ -119,7 +119,7 @@ public final class Events {
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, animal)
                 .withParameter(LootContextParams.ORIGIN, animal.position())
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source).create(LootContextParamSets.ENTITY);
-        ResourceLocation extra = new ResourceLocation(ModInfo.ID, "extra/" + species.id());
+        ResourceLocation extra = com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "extra/" + species.id());
         List<ItemEntity> added = new ArrayList<>();
         for (ItemStack stack : level.getServer().getLootData().getLootTable(extra).getRandomItems(params)) {
             added.add(new ItemEntity(level, animal.getX(), animal.getY(), animal.getZ(), stack));

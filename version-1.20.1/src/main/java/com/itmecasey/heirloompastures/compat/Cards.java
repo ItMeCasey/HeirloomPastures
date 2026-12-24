@@ -41,7 +41,7 @@ public final class Cards {
 
     public static List<Kind> kinds() {
         return List.of(new Kind(HusbandryPages.CATEGORY, HusbandryPages.title(), new ItemStack(
-                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(new ResourceLocation("heirloompastures:lineage_ledger")))));
+                net.minecraft.core.registries.BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of("heirloompastures:lineage_ledger")))));
     }
 
     public static List<Card> cards() {

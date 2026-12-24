@@ -24,7 +24,7 @@ import net.minecraft.world.phys.HitResult;
 
 /** Cast into water, the net sometimes brings up a pond fish. */
 public final class FishingNetItem extends Item {
-    public static final ResourceLocation CATCH = new ResourceLocation(ModInfo.ID, "gameplay/fishing_net");
+    public static final ResourceLocation CATCH = com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "gameplay/fishing_net");
 
     public FishingNetItem(Properties properties) {
         super(properties);
