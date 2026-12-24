@@ -1,0 +1,15 @@
+{
+ "type": "minecraft:crafting_shapeless",
+ "category": "misc",
+ "ingredients": [
+  {
+   "item": "heirloompastures:milk_pail"
+  },
+  {
+   "item": "minecraft:bucket"
+  }
+ ],
+ "result": {
+  "id": "minecraft:milk_bucket"
+ }
+}

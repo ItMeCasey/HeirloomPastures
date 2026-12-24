@@ -1,0 +1,39 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${mod_version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": [
+    "${mod_authors}"
+  ],
+  "license": "${mod_license}",
+  "icon": "icon.png",
+  "contact": {
+    "homepage": "https://itmecasey.com/wiki/heirloompastures/",
+    "sources": "https://github.com/ItMeCasey/HeirloomPastures",
+    "issues": "https://github.com/ItMeCasey/HeirloomPastures/issues"
+  },
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "com.itmecasey.heirloompastures.fabric.FabricEntry"
+    ],
+    "client": [
+      "com.itmecasey.heirloompastures.fabric.FabricClientEntry"
+    ],
+    "bei": [
+      "com.itmecasey.heirloompastures.compat.HeirloomBeiPlugin"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=${loader_version}",
+    "minecraft": "~1.20.1",
+    "java": ">=17",
+    "fabric-api": "*",
+    "barelycore": ">=${barelycore_version}"
+  },
+  "mixins": [
+    "heirloompastures.mixins.json"
+  ]
+}

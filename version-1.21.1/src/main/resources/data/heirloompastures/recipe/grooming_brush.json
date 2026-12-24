@@ -1,0 +1,19 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "HHH",
+  "WWW"
+ ],
+ "key": {
+  "H": {
+   "item": "minecraft:wheat"
+  },
+  "W": {
+   "tag": "minecraft:planks"
+  }
+ },
+ "result": {
+  "id": "heirloompastures:grooming_brush"
+ }
+}

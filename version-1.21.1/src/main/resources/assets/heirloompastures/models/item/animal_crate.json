@@ -1,0 +1,17 @@
+{
+ "parent": "heirloompastures:block/animal_crate",
+ "overrides": [
+  {
+   "predicate": {
+    "custom_model_data": 1
+   },
+   "model": "heirloompastures:item/animal_crate_live"
+  },
+  {
+   "predicate": {
+    "custom_model_data": 2
+   },
+   "model": "heirloompastures:block/animal_crate_filled"
+  }
+ ]
+}

@@ -1,0 +1,23 @@
+{
+ "type": "minecraft:crafting_shaped",
+ "category": "misc",
+ "pattern": [
+  "WGW",
+  "WTW",
+  "WWW"
+ ],
+ "key": {
+  "W": {
+   "tag": "minecraft:planks"
+  },
+  "G": {
+   "item": "minecraft:glass"
+  },
+  "T": {
+   "item": "minecraft:torch"
+  }
+ },
+ "result": {
+  "id": "heirloompastures:incubator"
+ }
+}

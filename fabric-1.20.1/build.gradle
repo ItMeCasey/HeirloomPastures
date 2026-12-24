@@ -1,0 +1,155 @@
+// Every plugin and library version here is exact. No ranges, no snapshots.
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'fabric-loom' version '1.9.2'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-fabric-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+// The shared code and resources come from ../common, ../version-1 and ../version-1.20.1.
+sourceSets {
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+    main {
+        java.srcDir '../version-1.20.1/src/main/java'
+        // The other mods' plugins, compiled where those mods have a build.
+        java.srcDir '../common/src/main/java'
+        resources.srcDir '../version-1.20.1/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+        resources.srcDir '../version-1/src/main/resources'
+    }
+}
+
+// SMWTI has no Fabric build for this version, so its plugin stays out.
+sourceSets.main.java.exclude '**/compat/PasturesSmwtiPlugin.java'
+
+// The dev checks only exist with -PdevTools; release jars never contain them.
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDirs '../version-1.20.1/src/dev/java'
+}
+
+loom {
+    runs {
+        configureEach {
+            runDir 'run'
+        }
+        server {
+            programArg '--nogui'
+        }
+    }
+}
+
+repositories {
+    maven { name = 'Fabric'; url = 'https://maven.fabricmc.net/' }
+    mavenCentral()
+    maven {
+        name = 'ItMeCasey Maven'
+        url = 'https://itmecasey.com/maven'
+        content { includeGroup 'com.itmecasey' }
+    }
+    // the optional mods: our mirror when its login is set, otherwise the public addresses
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            name = 'ItMeCasey mirror'
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'curse.maven'; includeGroup 'me.shedaniel.cloth' }
+        }
+    }
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+
+def devMods = (project.findProperty('devMods') ?: '').toString().split(',') as List
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    mappings loom.officialMojangMappings()
+    modImplementation "net.fabricmc:fabric-loader:${loader_version}"
+    modImplementation "net.fabricmc.fabric-api:fabric-api:${fabric_version}"
+    // Barely Core uses this energy standard and carries it in its jar.
+    modLocalRuntime "teamreborn:energy:3.0.0"
+    // Barely Core, required: registration, config, storage, menus, screens and events.
+    modImplementation "com.itmecasey:barelycore:1.20.1-fabric-${barelycore_version}"
+    // Optional: nothing here ships, and each plugin loads only when its mod is installed.
+    modCompileOnly "com.itmecasey:bei:1.20.1-fabric-2026.12.11"
+    modCompileOnly "com.itmecasey:arceffects:1.20.1-fabric-2026.12.5"
+    modCompileOnly "curse.maven:roughly-enough-items-310111:5846921"
+    modCompileOnly "curse.maven:architectury-api-419699:5137936"
+    modCompileOnly "curse.maven:emi-580555:8081374"
+    modCompileOnly "curse.maven:jade-324717:8478743"
+    compileOnly 'me.shedaniel.cloth:basic-math:0.6.1'
+    if (devMods.contains('bei')) {
+        modLocalRuntime "com.itmecasey:bei:1.20.1-fabric-2026.12.11"
+    }
+    if (devMods.contains('modjs')) {
+        modLocalRuntime "com.itmecasey:modjs:1.20.1-fabric-2026.12.18"
+    }
+    if (devMods.contains('arceffects')) {
+        modLocalRuntime "com.itmecasey:arceffects:1.20.1-fabric-2026.12.5"
+    }
+    if (devMods.contains('rei')) {
+        modLocalRuntime "curse.maven:roughly-enough-items-310111:5846921"
+        modLocalRuntime "curse.maven:architectury-api-419699:5137936"
+        modLocalRuntime "curse.maven:cloth-config-348521:10271104"
+    }
+    if (devMods.contains('emi')) {
+        modLocalRuntime "curse.maven:emi-580555:8081374"
+    }
+    if (devMods.contains('jade')) {
+        modLocalRuntime "curse.maven:jade-324717:8478743"
+    }
+    if (devMods.contains('kubejs')) {
+        modLocalRuntime "curse.maven:kubejs-238086:8020594"
+        modLocalRuntime "curse.maven:rhino-416294:6186969"
+        modLocalRuntime "curse.maven:architectury-api-419699:5137936"
+    }
+}
+
+dependencies {
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+processResources {
+    var values = [
+        minecraft_version: minecraft_version, loader_version: loader_version, barelycore_version: barelycore_version,
+        mod_id: mod_id, mod_name: mod_name, mod_version: mod_version, mod_license: mod_license,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties values
+    filesMatching('fabric.mod.json') {
+        expand values
+    }
+}
+
+tasks.withType(JavaCompile).configureEach { options.compilerArgs << '-Xmaxerrs' << '3000' }
+
+// the game runs on Java 17 whatever runs Gradle
+tasks.withType(JavaExec).configureEach {
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+}
+
+// common's data is in the 26.x shape; this version's copy of it is written by scripts/port_data_*.py
+tasks.named('processResources') {
+    exclude { it.file.absolutePath.replace('\\', '/').contains('/common/src/main/resources/data/') }
+}
