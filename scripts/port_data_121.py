@@ -74,6 +74,9 @@ def main():
             data = recipe(data)
         elif 'loot_table' in name.parts:
             data = loot(data)
+        elif 'tags' in name.parts:
+            # one name this version does not know drops the whole tag
+            data['values'] = [v for v in data['values'] if v != 'minecraft:wildflowers']
         write(OUT / 'data' / name, data)
     # NeoForge and Forge here read the list of global loot modifiers from a file; later versions find them
     names = sorted('heirloompastures:' + f.stem for f in (OUT / 'data/heirloompastures/loot_modifiers').glob('*.json'))

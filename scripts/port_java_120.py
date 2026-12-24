@@ -49,6 +49,8 @@ CALLS = [
     ('CROP = entity("crop",', 'BiomeTagCondition.register();\n        CROP = entity("crop",'),
     ('getUpdateTag(level.registryAccess())', 'getUpdateTag()'),
     ('Blocks.SHORT_GRASS', 'Blocks.GRASS'),
+    # a tag from 1.21 on
+    ('    @Override\n    public boolean causeFallDamage(', '    @Override\n    public boolean canBreatheUnderwater() {\n        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();\n    }\n\n    @Override\n    public boolean causeFallDamage('),
     ('server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,\n                ResourceLocation.withDefaultNamespace("chests/village/village_plains_house")))',
      'server.getLootData().getLootTable(\n                new ResourceLocation("chests/village/village_plains_house"))'),
     ('new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess())', 'new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer())'),

@@ -97,6 +97,11 @@ public final class HeirloomAnimal extends Animal {
     }
 
     @Override
+    public boolean canBreatheUnderwater() {
+        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();
+    }
+
+    @Override
     public boolean causeFallDamage(float distance, float modifier, DamageSource source) {
         return !species().is(Species.Trait.BIRD) && super.causeFallDamage(distance, modifier, source);
     }
