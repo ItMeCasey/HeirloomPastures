@@ -56,6 +56,12 @@ final class PastureFood extends Item {
         return stack;
     }
 
+    /** Honey takes as long as the honey bottle of the game. */
+    @Override
+    public int getUseDuration(ItemStack stack) {
+        return name.equals("honey") ? 40 : super.getUseDuration(stack);
+    }
+
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return drink ? UseAnim.DRINK : UseAnim.EAT;
@@ -69,9 +75,6 @@ final class PastureFood extends Item {
     /** What the item holds so that it can be eaten at all. */
     static FoodProperties placeholder(boolean drink, boolean meat) {
         FoodProperties.Builder how = new FoodProperties.Builder().nutrition(1).saturationMod(0.5F);
-        if (drink) {
-            how.alwaysEat();
-        }
         if (meat) {
             how.meat();
         }

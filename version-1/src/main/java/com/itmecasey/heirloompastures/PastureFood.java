@@ -35,6 +35,12 @@ final class PastureFood extends Item {
         return result;
     }
 
+    /** Honey takes as long as the honey bottle of the game. */
+    @Override
+    public int getUseDuration(ItemStack stack, LivingEntity entity) {
+        return name.equals("honey") ? 40 : super.getUseDuration(stack, entity);
+    }
+
     @Override
     public UseAnim getUseAnimation(ItemStack stack) {
         return drink ? UseAnim.DRINK : UseAnim.EAT;
