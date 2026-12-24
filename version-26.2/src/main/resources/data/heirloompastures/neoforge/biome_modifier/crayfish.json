@@ -1,0 +1,16 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": [
+  "minecraft:river",
+  "minecraft:swamp",
+  "minecraft:mangrove_swamp"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:crayfish",
+   "weight": 6,
+   "minCount": 2,
+   "maxCount": 4
+  }
+ ]
+}

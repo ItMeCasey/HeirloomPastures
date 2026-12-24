@@ -1,0 +1,20 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:flower_forest",
+  "minecraft:bamboo_jungle",
+  "minecraft:cherry_grove"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:silkworm",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+   },
+   "weight": 4
+  }
+ ]
+}

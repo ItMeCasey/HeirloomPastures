@@ -1,0 +1,19 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": [
+  "minecraft:river",
+  "minecraft:swamp",
+  "minecraft:mangrove_swamp"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:crayfish",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+   },
+   "weight": 6
+  }
+ ]
+}

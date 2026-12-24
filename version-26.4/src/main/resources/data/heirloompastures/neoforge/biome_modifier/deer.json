@@ -1,0 +1,20 @@
+{
+ "type": "neoforge:add_spawns",
+ "biomes": [
+  "minecraft:forest",
+  "minecraft:birch_forest",
+  "minecraft:taiga",
+  "minecraft:flower_forest"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:deer",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+   },
+   "weight": 7
+  }
+ ]
+}

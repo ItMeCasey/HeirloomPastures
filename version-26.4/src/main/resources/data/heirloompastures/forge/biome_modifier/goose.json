@@ -1,0 +1,19 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": [
+  "minecraft:plains",
+  "minecraft:sunflower_plains",
+  "minecraft:meadow"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:goose",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 2,
+    "max_inclusive": 4
+   },
+   "weight": 5
+  }
+ ]
+}

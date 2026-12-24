@@ -1,0 +1,147 @@
+// Every plugin and library version here is exact. No ranges, no snapshots; a new plugin version is mirrored to our Maven first.
+plugins {
+    id 'java-library'
+    id 'idea'
+    id 'net.neoforged.moddev' version '2.0.150'
+}
+
+version = mod_version
+group = mod_group
+
+base {
+    archivesName = "${mod_id}-neoforge-mc${minecraft_version}"
+}
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+// Shared code: ../common (assets and data), ../version-26 (all of 26.x), ../version-<mc> (one version), ../neoforge-26 (loader).
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        java.srcDir '../version-26/src/main/java'
+        java.srcDir "../version-${minecraft_version}/src/main/java"
+        java.srcDir '../neoforge-26/src/main/java'
+        java.srcDir '../version-26/src/rei-neoforge/java'
+        resources.srcDir "../version-${minecraft_version}/src/main/resources"
+        resources.srcDir '../version-26/src/main/resources'
+        resources.srcDir '../common/src/main/resources'
+        resources.exclude 'data/*/forge/**'
+        // The headless self test only exists with -PdevTools; release jars never contain it.
+        if (project.hasProperty('devTools')) {
+            java.srcDir '../version-26/src/dev/java'
+            java.srcDir '../neoforge-26/src/dev/java'
+        }
+    }
+    test {
+        java.srcDir '../common/src/test/java'
+    }
+}
+
+neoForge {
+    version = neo_version
+    runs {
+        configureEach {
+            gameDirectory = layout.projectDirectory.dir('run')
+        }
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+    }
+    mods {
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+repositories {
+    def imcUser = System.getenv('IMC_MAVEN_USER') ?: project.findProperty('imcMavenUser')
+    def imcPass = System.getenv('IMC_MAVEN_PASSWORD') ?: project.findProperty('imcMavenPassword')
+    if (imcUser && imcPass) {
+        maven {
+            url = 'https://itmecasey.com/maven'
+            credentials { username = imcUser; password = imcPass }
+            content { includeGroup 'com.itmecasey' }
+        }
+    }
+}
+
+dependencies {
+    implementation "com.itmecasey:barelycore:${minecraft_version}-neoforge-${barelycore_version}"
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+// Optional recipe viewers: compiled against, loaded by the viewer when it is installed.
+repositories {
+    maven { name = 'Cursemaven'; url = 'https://cursemaven.com'; content { includeGroup 'curse.maven' } }
+    maven { name = 'Shedaniel'; url = 'https://maven.shedaniel.me'; content { includeGroup 'me.shedaniel.cloth' } }
+}
+
+dependencies {
+    compileOnly "com.itmecasey:bei-api:${minecraft_version}-neoforge-${bei_api_version}"
+    compileOnly "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
+    compileOnly "com.itmecasey:smwti-api:${minecraft_version}-neoforge-${smwti_api_version}"
+    compileOnly "curse.maven:jade-324717:${jade_file}"
+    compileOnly "curse.maven:jei-238222:${jei_file}"
+    compileOnly "curse.maven:roughly-enough-items-310111:${rei_file}"
+    compileOnly "me.shedaniel.cloth:basic-math:${cloth_math_version}"
+    compileOnly "curse.maven:architectury-api-419699:${architectury_file}"
+
+    // dev runs only: -PdevMods=jei,rei,smwti,jade and -PmodjsJar=<path>
+    def devMods = (project.findProperty('devMods') ?: '').split(',') as List
+    if (devMods.contains('bei')) localRuntime fileTree('devlibs').matching { include 'bei-*.jar' }
+    if (devMods.contains('arceffects')) localRuntime "com.itmecasey:arceffects:${minecraft_version}-neoforge-${arceffects_version}"
+    if (devMods.contains('smwti')) localRuntime "com.itmecasey:smwti:${minecraft_version}-neoforge-${smwti_api_version}"
+    if (devMods.contains('jade')) localRuntime "curse.maven:jade-324717:${jade_file}"
+    if (devMods.contains('jei')) localRuntime "curse.maven:jei-238222:${jei_file}"
+    if (devMods.contains('rei')) {
+        localRuntime "curse.maven:roughly-enough-items-310111:${rei_file}"
+        localRuntime "curse.maven:architectury-api-419699:${architectury_file}"
+        localRuntime "me.shedaniel.cloth:cloth-config-neoforge:${cloth_config_version}"
+    }
+    if (project.hasProperty('modjsJar')) localRuntime files(project.property('modjsJar'))
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+}
+
+var generateModMetadata = tasks.register('generateModMetadata', ProcessResources) {
+    var replaceProperties = [
+        minecraft_version_range: minecraft_version_range, neo_version_range: neo_version_range,
+        loader_version_range: loader_version_range, barelycore_version: barelycore_version,
+        mod_id: mod_id, mod_name: mod_name, mod_license: mod_license, mod_version: mod_version,
+        mod_authors: mod_authors, mod_description: mod_description,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from '../neoforge-26/src/main/templates'
+    into 'build/generated/sources/modMetadata'
+}
+sourceSets.main.resources.srcDir generateModMetadata
+
+// Leftover copies from before the split; not part of the mod.
+sourceSets.main.java.exclude '**/neoforge/Events.java', '**/dev_tmp/**'
+
+if (project.hasProperty('devTools')) {
+    sourceSets.main.java.srcDir '../version-26.2/src/dev/java'
+    // the camera tour is written against 26.3's client
+    sourceSets.main.java.exclude '**/dev/Tour.java'
+}
+
+if (project.hasProperty('devTools')) { sourceSets.main.java.srcDir '../version-26/src/devSmwti/java' }

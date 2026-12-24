@@ -1,0 +1,20 @@
+{
+ "type": "forge:add_spawns",
+ "biomes": [
+  "minecraft:swamp",
+  "minecraft:forest",
+  "minecraft:dark_forest",
+  "minecraft:flower_forest"
+ ],
+ "spawners": [
+  {
+   "type": "heirloompastures:snail",
+   "count": {
+    "type": "minecraft:uniform",
+    "min_inclusive": 1,
+    "max_inclusive": 3
+   },
+   "weight": 4
+  }
+ ]
+}

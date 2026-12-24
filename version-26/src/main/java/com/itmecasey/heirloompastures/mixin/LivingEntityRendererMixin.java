@@ -1,0 +1,21 @@
+package com.itmecasey.heirloompastures.mixin;
+
+import com.itmecasey.heirloompastures.client.CoatState;
+import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.state.LivingEntityRenderState;
+import net.minecraft.resources.Identifier;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.injection.At;
+
+/** Vanilla farm animals wear their breed's coat. */
+@Mixin(LivingEntityRenderer.class)
+public abstract class LivingEntityRendererMixin {
+    @ModifyExpressionValue(method = "getRenderType", at = @At(value = "INVOKE",
+            target = "Lnet/minecraft/client/renderer/entity/LivingEntityRenderer;getTextureLocation(Lnet/minecraft/client/renderer/entity/state/LivingEntityRenderState;)Lnet/minecraft/resources/Identifier;"))
+    private Identifier heirloompastures$coat(Identifier vanilla, LivingEntityRenderState state, boolean visible, boolean transparent,
+            boolean glowing) {
+        Identifier coat = ((CoatState) state).heirloompastures$coat();
+        return coat == null ? vanilla : coat;
+    }
+}

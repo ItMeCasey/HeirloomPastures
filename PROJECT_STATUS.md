@@ -33,6 +33,13 @@ Spend: none
 - [x] Wiki built (w:2)
 - [x] Wiki live (w:1)
 
+## Ports
+- [x] NeoForge, Forge and Fabric on 26.1.2, 26.2, 26.3 and 26.4: all 12 pass the self test, on Barely Core 2026.12.29 (w:5)
+- [ ] The new builds seen on a real client (w:3)
+- [ ] CI green for all 12 (w:1)
+- [ ] Ports released (w:2)
+- [ ] 1.21.1 and 1.20.1 on NeoForge, Forge and Fabric (w:5)
+
 ## Testing and release
 - [x] Shared CI installed and green (w:1)
 - [x] Recipe viewer pages in BEI, JEI and REI checked (w:2)
