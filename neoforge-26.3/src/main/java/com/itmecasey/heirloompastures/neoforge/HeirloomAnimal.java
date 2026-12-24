@@ -101,6 +101,7 @@ public final class HeirloomAnimal extends Animal {
     }
 
     @Override
+    // core-bypass: NeoForge asks the animal itself through this method; it registers no fluid
     public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
         return !(type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() && species().is(Species.Trait.AQUATIC)) && super.canDrownInFluidType(type);
     }
