@@ -101,8 +101,8 @@ public final class HeirloomAnimal extends Animal {
     }
 
     @Override
-    public boolean canBreatheUnderwater() {
-        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();
+    public boolean canDrownInFluidType(net.neoforged.neoforge.fluids.FluidType type) {
+        return !(type == net.neoforged.neoforge.common.NeoForgeMod.WATER_TYPE.value() && species().is(Species.Trait.AQUATIC)) && super.canDrownInFluidType(type);
     }
 
     @Override

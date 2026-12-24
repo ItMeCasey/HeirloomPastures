@@ -3,6 +3,7 @@
 ## 2026.12.2
 
 - Fixed: the mod logged a mixin configuration error at startup.
+- Replaced a call that NeoForge has deprecated.
 
 ## 2026.12.1
 
