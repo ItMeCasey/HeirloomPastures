@@ -86,7 +86,8 @@ def main():
     shutil.rmtree(OUT, ignore_errors=True)
     for source in SOURCE.rglob('*.json'):
         parts = list(source.relative_to(SOURCE).parts)
-        if 'data_maps' in parts:
+        # this version has no such tag; the animal says it itself (port_java_120.py)
+        if 'data_maps' in parts or source.name == 'can_breathe_under_water.json':
             continue
         text = source.read_text(encoding='utf-8')
         # Forge names these biome tags its own way on this version
@@ -100,10 +101,17 @@ def main():
                 data = predicates(tables(data))
             elif parts[2] == 'tags':
                 parts[3] = TAGS.get(parts[3], parts[3])
+                data['values'] = ['minecraft:grass' if v == 'minecraft:short_grass' else v for v in data['values']]
             parts[2] = FOLDERS.get(parts[2], parts[2])
         path = OUT.joinpath(*parts)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(data, indent=1) + '\n', encoding='utf-8', newline='\n')
+    # Forge names these tags its own way on this version
+    for name in ('eggs', 'feathers'):
+        common = OUT / f'data/c/tags/items/{name}.json'
+        forge = OUT / f'data/forge/tags/items/{name}.json'
+        forge.parent.mkdir(parents=True, exist_ok=True)
+        forge.write_bytes(common.read_bytes())
     biome_tags()
 
 

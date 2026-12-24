@@ -24,7 +24,7 @@ import net.minecraft.world.item.ItemStack;
  * page is: the animal (its spawn egg) or block, what is used on it, what comes out, and a line saying how.
  */
 public final class HusbandryPages {
-    public static final ResourceLocation CATEGORY = new ResourceLocation(ModInfo.ID, "husbandry");
+    public static final ResourceLocation CATEGORY = com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "husbandry");
     public static final int WIDTH = 150;
     public static final int HEIGHT = 38;
     public static final int SOURCE_X = 2;
@@ -45,7 +45,7 @@ public final class HusbandryPages {
     }
 
     private static ItemStack stack(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id.contains(":") ? id : ModInfo.ID + ":" + id)));
+        return new ItemStack(BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of(id.contains(":") ? id : ModInfo.ID + ":" + id)));
     }
 
     private static ItemStack egg(Species species) {
@@ -71,7 +71,7 @@ public final class HusbandryPages {
     private static void add(List<Page> pages, String id, ItemStack source, List<ItemStack> tool, List<ItemStack> outputs, Component note) {
         // four output slots fit a page
         for (int from = 0, part = 0; from < outputs.size(); from += 4, part++) {
-            pages.add(new Page(new ResourceLocation(ModInfo.ID, "husbandry/" + id + (part == 0 ? "" : "_" + part)), source,
+            pages.add(new Page(com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "husbandry/" + id + (part == 0 ? "" : "_" + part)), source,
                     tool, outputs.subList(from, Math.min(from + 4, outputs.size())), note));
         }
     }

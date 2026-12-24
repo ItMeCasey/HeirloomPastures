@@ -64,9 +64,9 @@ final class CareStorage implements WorldlyContainer {
     @Override
     public void setItem(int slot, ItemStack stack) {
         if (trough()) {
-            care.setInput(stack);
+            care.setInput(stack.copy());
         } else {
-            care.setEgg(slot, stack);
+            care.setEgg(slot, stack.copy());
         }
         if (!CareBlockEntity.transactions) {
             setChanged();

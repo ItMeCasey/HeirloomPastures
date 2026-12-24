@@ -12,7 +12,8 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(Player.class)
 public abstract class PlayerMixin {
-    @Inject(method = "interactOn", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "interactOn", cancellable = true, at = @At(value = "INVOKE", ordinal = 0,
+            target = "Lnet/minecraft/world/entity/player/Player;getItemInHand(Lnet/minecraft/world/InteractionHand;)Lnet/minecraft/world/item/ItemStack;"))
     private void heirloompastures$interact(Entity target, InteractionHand hand, CallbackInfoReturnable<InteractionResult> callback) {
         if (Events.interact((Player) (Object) this, hand, target)) {
             callback.setReturnValue(InteractionResult.SUCCESS);

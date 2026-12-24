@@ -320,5 +320,16 @@
   "trait.heirloompastures.size": "Size %s",
   "trait.heirloompastures.temperament": "Temperament %s",
   "trait.heirloompastures.yield": "Yield %s",
-  "config.jade.plugin_heirloompastures.block": "Heirloom Pastures"
+  "config.jade.plugin_heirloompastures.block": "Heirloom Pastures",
+  "tag.item.heirloompastures.feed": "Animal Feed",
+  "tag.item.heirloompastures.food.duck": "Duck Food",
+  "tag.item.heirloompastures.food.alpaca": "Alpaca Food",
+  "tag.item.heirloompastures.food.goose": "Goose Food",
+  "tag.item.heirloompastures.food.snail": "Snail Food",
+  "tag.item.heirloompastures.food.quail": "Quail Food",
+  "tag.item.heirloompastures.food.turkey": "Turkey Food",
+  "tag.item.heirloompastures.food.silkworm": "Silkworm Food",
+  "tag.item.heirloompastures.food.water_buffalo": "Water Buffalo Food",
+  "tag.item.heirloompastures.food.crayfish": "Crayfish Food",
+  "tag.item.heirloompastures.food.deer": "Deer Food"
 }

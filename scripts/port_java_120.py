@@ -16,6 +16,9 @@ OVERRIDE = ROOT / 'version-1.20.1/src/override'
 
 # constructors and calls that moved: (as written for 1.21.1, as 1.20.1 wants it)
 CALLS = [
+    # wolves eat what the item's own food calls meat on this version
+    ('PastureFood.placeholder(true)', 'PastureFood.placeholder(true, false)'),
+    ('properties.food(PastureFood.placeholder(false))', 'properties.food(PastureFood.placeholder(false, food.equals("rawMeat")))'),
     ('Component.Serializer.toJson(line, level.registryAccess())', 'Component.Serializer.toJson(line)'),
     ('Component.Serializer.fromJson(line.getAsString(), level.registryAccess())', 'Component.Serializer.fromJson(line.getAsString())'),
     ('/data/heirloompastures/tags/block/', '/data/heirloompastures/tags/blocks/'),
@@ -49,6 +52,8 @@ CALLS = [
     ('CROP = entity("crop",', 'BiomeTagCondition.register();\n        CROP = entity("crop",'),
     ('getUpdateTag(level.registryAccess())', 'getUpdateTag()'),
     ('Blocks.SHORT_GRASS', 'Blocks.GRASS'),
+    # a tag from 1.21 on
+    ('    @Override\n    public boolean causeFallDamage(', '    @SuppressWarnings("deprecation") // deprecated on Forge, whose own method asks this one\n    @Override\n    public boolean canBreatheUnderwater() {\n        return species().is(Species.Trait.AQUATIC) || super.canBreatheUnderwater();\n    }\n\n    @Override\n    public boolean causeFallDamage('),
     ('server.reloadableRegistries().getLootTable(ResourceKey.create(Registries.LOOT_TABLE,\n                ResourceLocation.withDefaultNamespace("chests/village/village_plains_house")))',
      'server.getLootData().getLootTable(\n                new ResourceLocation("chests/village/village_plains_house"))'),
     ('new RegistryFriendlyByteBuf(Unpooled.buffer(), server.registryAccess())', 'new net.minecraft.network.FriendlyByteBuf(Unpooled.buffer())'),
@@ -183,6 +188,9 @@ def convert(text):
     for found in re.findall(r'\nimport (net\.minecraft\.(?:core|world\.item)\.component\.(\w+));', text):
         if not re.search(r'(?<![\w.])' + found[1] + r'\b', text.replace('import ' + found[0] + ';', '')):
             text = text.replace('\nimport ' + found[0] + ';', '')
+    # Forge marks the constructor deprecated; Ids says why it stays
+    if 'class Ids ' not in text:
+        text = re.sub(r'new (net\.minecraft\.resources\.)?ResourceLocation\(', 'com.itmecasey.heirloompastures.version.Ids.of(', text)
     return use(text)
 
 

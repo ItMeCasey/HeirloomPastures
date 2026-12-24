@@ -30,6 +30,15 @@ final class PastureFood extends Item {
             player.getFoodData().eat(nutrition,
                     com.itmecasey.heirloompastures.Settings.saturation(name) / Math.max(1, nutrition * 2.0F));
         }
+        if (name.equals("honey") && !level.isClientSide()) {
+            entity.removeEffect(net.minecraft.world.effect.MobEffects.POISON);
+        }
+        // what eating does besides feeding, which the game only does for its own food
+        if (entity instanceof net.minecraft.server.level.ServerPlayer player) {
+            net.minecraft.advancements.CriteriaTriggers.CONSUME_ITEM.trigger(player, stack);
+            player.awardStat(net.minecraft.stats.Stats.ITEM_USED.get(this));
+        }
+        entity.gameEvent(net.minecraft.world.level.gameevent.GameEvent.EAT);
         level.playSound(null, entity.getX(), entity.getY(), entity.getZ(), getEatingSound(), entity.getSoundSource(), 1.0F, 1.0F);
         if (!instant) {
             stack.shrink(1);
@@ -58,10 +67,13 @@ final class PastureFood extends Item {
     }
 
     /** What the item holds so that it can be eaten at all. */
-    static FoodProperties placeholder(boolean drink) {
+    static FoodProperties placeholder(boolean drink, boolean meat) {
         FoodProperties.Builder how = new FoodProperties.Builder().nutrition(1).saturationMod(0.5F);
         if (drink) {
             how.alwaysEat();
+        }
+        if (meat) {
+            how.meat();
         }
         return how.build();
     }

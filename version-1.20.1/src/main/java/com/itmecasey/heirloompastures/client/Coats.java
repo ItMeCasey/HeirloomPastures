@@ -14,7 +14,7 @@ public final class Coats {
     }
 
     public static ResourceLocation texture(Species species, int breed, String suffix) {
-        return new ResourceLocation(ModInfo.ID,
+        return com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID,
                 "textures/entity/" + species.id() + "_" + species.breed(breed) + suffix + ".png");
     }
 
@@ -26,7 +26,7 @@ public final class Coats {
         }
         Species species = Husbandry.species((LivingEntity) entity);
         // these were painted on this version's models
-        return new ResourceLocation(ModInfo.ID, "textures/entity/v1/" + species.id() + (fleece ? "_fleece" : "")
+        return com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "textures/entity/v1/" + species.id() + (fleece ? "_fleece" : "")
                 + "_" + species.breed(data.breed()) + ".png");
     }
 

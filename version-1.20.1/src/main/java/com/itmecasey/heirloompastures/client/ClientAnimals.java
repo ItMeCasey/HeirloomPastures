@@ -14,7 +14,7 @@ public final class ClientAnimals {
 
     public static void register() {
         Pastures.ANIMALS.forEach((species, type) -> {
-            ModelLayerLocation layer = new ModelLayerLocation(new ResourceLocation(ModInfo.ID, species.id()), "main");
+            ModelLayerLocation layer = new ModelLayerLocation(com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, species.id()), "main");
             BarelyCoreClient.modelLayer(layer, () -> AnimalModel.layer(species.id()));
             BarelyCoreClient.entityRenderer(type, context -> new AnimalRenderer(context, species, layer));
         });

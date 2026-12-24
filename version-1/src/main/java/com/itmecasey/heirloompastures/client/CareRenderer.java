@@ -55,7 +55,7 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
         } else {
             List<TextureAtlasSprite> eggs = new ArrayList<>();
             for (ItemStack egg : care.shownEggs(kind == CareBlock.Kind.NESTING_BOX ? NEST_SHOWN : INCUBATOR_SHOWN)) {
-                eggs.add(Minecraft.getInstance().getItemRenderer().getModel(egg, care.getLevel(), null, 0).getParticleIcon());
+                eggs.add(sprite(Minecraft.getInstance().getItemRenderer().getModel(egg, care.getLevel(), null, 0)));
             }
             if (kind == CareBlock.Kind.NESTING_BOX) {
                 // four rows of four on the straw, the middle filling first
@@ -137,5 +137,10 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
             int light, float nx, float ny, float nz) {
         buffer.addVertex(at, x, y, z).setColor(color).setUv(u, v).setOverlay(OverlayTexture.NO_OVERLAY).setLight(light)
                 .setNormal(at, nx, ny, nz);
+    }
+
+    @SuppressWarnings("deprecation") // only Forge and NeoForge mark it; their replacement takes their own model data
+    private static TextureAtlasSprite sprite(net.minecraft.client.resources.model.BakedModel model) {
+        return model.getParticleIcon();
     }
 }

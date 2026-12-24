@@ -86,6 +86,7 @@ public final class SelfTest {
                 clear();
                 registration(server);
                 spawnAll();
+                generated();
                 sounds();
                 names();
                 shapes();
@@ -197,6 +198,15 @@ public final class SelfTest {
             check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
                     data != null && data.breed() >= 0 && data.breed() <= 3);
         }
+    }
+
+    /** Animals generated with the terrain never pass through addFreshEntity. */
+    private static void generated() {
+        Entity cow = BuiltInRegistries.ENTITY_TYPE.get(ResourceLocation.parse("minecraft:cow")).create(level);
+        cow.moveTo(100.5, Y, 16.5, 0.0F, 0.0F);
+        level.addWorldGenChunkEntities(java.util.stream.Stream.of(cow));
+        check("a cow generated with the terrain has a breed", Husbandry.data(cow) != null);
+        cow.discard();
     }
 
     /** Every care block, in every state, is outlined and solid as one box around its model, built once. */

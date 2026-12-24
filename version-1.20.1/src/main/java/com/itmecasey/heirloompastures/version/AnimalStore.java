@@ -26,7 +26,7 @@ public final class AnimalStore {
     }
 
     private record Sync(int entity, AnimalData data) implements BarelyCorePayload {
-        static final PayloadType<Sync> TYPE = new PayloadType<>(new ResourceLocation(ModInfo.ID, "animal"));
+        static final PayloadType<Sync> TYPE = new PayloadType<>(com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "animal"));
         static final PayloadCodec<Sync> CODEC = PayloadCodec.of((buf, sync) -> {
             buf.writeVarInt(sync.entity());
             CompoundTag tag = new CompoundTag();

@@ -109,7 +109,8 @@ public final class Events {
      */
     public static List<ItemEntity> drops(LivingEntity animal, DamageSource source, Collection<ItemEntity> drops) {
         Species species = Husbandry.species(animal);
-        if (species == null || animal.isBaby() || !(animal.level() instanceof ServerLevel level)) {
+        if (species == null || animal.isBaby() || !(animal.level() instanceof ServerLevel level)
+                || !level.getGameRules().getBoolean(net.minecraft.world.level.GameRules.RULE_DOMOBLOOT)) {
             return List.of();
         }
         AnimalData data = Husbandry.data(animal);
@@ -119,7 +120,7 @@ public final class Events {
         LootParams params = new LootParams.Builder(level).withParameter(LootContextParams.THIS_ENTITY, animal)
                 .withParameter(LootContextParams.ORIGIN, animal.position())
                 .withParameter(LootContextParams.DAMAGE_SOURCE, source).create(LootContextParamSets.ENTITY);
-        ResourceLocation extra = new ResourceLocation(ModInfo.ID, "extra/" + species.id());
+        ResourceLocation extra = com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "extra/" + species.id());
         List<ItemEntity> added = new ArrayList<>();
         for (ItemStack stack : level.getServer().getLootData().getLootTable(extra).getRandomItems(params)) {
             added.add(new ItemEntity(level, animal.getX(), animal.getY(), animal.getZ(), stack));

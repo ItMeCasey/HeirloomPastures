@@ -24,8 +24,8 @@ import snownee.jade.api.config.IPluginConfig;
 /** Jade finds this by its annotation, so nothing here loads without it. The server sends the finished lines. */
 @WailaPlugin
 public class HeirloomJadePlugin implements IWailaPlugin {
-    private static final ResourceLocation BLOCK_UID = new ResourceLocation("heirloompastures", "block");
-    private static final ResourceLocation ANIMAL_UID = new ResourceLocation("heirloompastures", "animal");
+    private static final ResourceLocation BLOCK_UID = com.itmecasey.heirloompastures.version.Ids.of("heirloompastures", "block");
+    private static final ResourceLocation ANIMAL_UID = com.itmecasey.heirloompastures.version.Ids.of("heirloompastures", "animal");
     private static final String KEY = "heirloompastures";
 
     private static List<Component> block(BlockAccessor accessor) {

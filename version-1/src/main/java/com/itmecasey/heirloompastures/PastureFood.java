@@ -29,6 +29,9 @@ final class PastureFood extends Item {
                 before.usingConvertsTo(), List.of()));
         ItemStack result = super.finishUsingItem(stack, level, entity);
         stack.set(DataComponents.FOOD, before);
+        if (name.equals("honey") && !level.isClientSide()) {
+            entity.removeEffect(net.minecraft.world.effect.MobEffects.POISON);
+        }
         return result;
     }
 

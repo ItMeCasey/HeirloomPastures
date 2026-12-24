@@ -115,7 +115,8 @@ public final class Events {
      */
     static List<ItemEntity> drops(LivingEntity animal, DamageSource source, Collection<ItemEntity> drops) {
         Species species = Husbandry.species(animal);
-        if (species == null || animal.isBaby() || !(animal.level() instanceof ServerLevel level)) {
+        if (species == null || animal.isBaby() || !(animal.level() instanceof ServerLevel level)
+                || !level.getGameRules().get(net.minecraft.world.level.gamerules.GameRules.MOB_DROPS)) {
             return List.of();
         }
         AnimalData data = Husbandry.data(animal);

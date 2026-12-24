@@ -31,6 +31,7 @@ public final class FishingNetItem extends Item {
         super(properties);
     }
 
+    @SuppressWarnings("deprecation") // 26.4 marks the water tag without a replacement; its own glass bottle still asks for it
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         BlockHitResult hit = getPlayerPOVHitResult(level, player, ClipContext.Fluid.SOURCE_ONLY);

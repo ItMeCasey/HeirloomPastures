@@ -86,6 +86,7 @@ public final class SelfTest {
                 clear();
                 registration(server);
                 spawnAll();
+                generated();
                 sounds();
                 names();
                 shapes();
@@ -155,7 +156,7 @@ public final class SelfTest {
     }
 
     private static Entity spawn(String type, int x, int z) {
-        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(type));
+        EntityType<?> entityType = BuiltInRegistries.ENTITY_TYPE.get(com.itmecasey.heirloompastures.version.Ids.of(type));
         Entity entity = entityType.create(level);
         entity.moveTo(x + 0.5, Y, z + 0.5, 0.0F, 0.0F);
         entity.setNoGravity(true);
@@ -197,6 +198,15 @@ public final class SelfTest {
             check(species.id() + " joins with a breed: " + (data == null ? "none" : species.breed(data.breed())),
                     data != null && data.breed() >= 0 && data.breed() <= 3);
         }
+    }
+
+    /** Animals generated with the terrain never pass through addFreshEntity. */
+    private static void generated() {
+        Entity cow = BuiltInRegistries.ENTITY_TYPE.get(com.itmecasey.heirloompastures.version.Ids.of("minecraft:cow")).create(level);
+        cow.moveTo(100.5, Y, 16.5, 0.0F, 0.0F);
+        level.addWorldGenChunkEntities(java.util.stream.Stream.of(cow));
+        check("a cow generated with the terrain has a breed", Husbandry.data(cow) != null);
+        cow.discard();
     }
 
     /** Every care block, in every state, is outlined and solid as one box around its model, built once. */
@@ -301,12 +311,12 @@ public final class SelfTest {
         check(Sounds.ALL.size() + " sound events, the same as sounds.json", Sounds.ALL.size() == 36 && json.keySet().equals(Sounds.ALL.keySet()));
         List<String> wrong = new ArrayList<>();
         for (String path : Sounds.ALL.keySet()) {
-            ResourceLocation id = new ResourceLocation(ModInfo.ID, path);
+            ResourceLocation id = com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, path);
             JsonObject entry = json.getAsJsonObject(path);
             boolean found = entry != null && !entry.getAsJsonArray("sounds").isEmpty();
             for (int i = 0; found && i < entry.getAsJsonArray("sounds").size(); i++) {
                 JsonObject sound = entry.getAsJsonArray("sounds").get(i).getAsJsonObject();
-                ResourceLocation name = new ResourceLocation(sound.get("name").getAsString());
+                ResourceLocation name = com.itmecasey.heirloompastures.version.Ids.of(sound.get("name").getAsString());
                 found = sound.has("type") ? BuiltInRegistries.SOUND_EVENT.containsKey(name)
                         : SelfTest.class.getResource("/assets/" + ModInfo.ID + "/sounds/" + name.getPath() + ".ogg") != null;
             }
@@ -385,7 +395,7 @@ public final class SelfTest {
     }
 
     private static int has(String item) {
-        Item wanted = BuiltInRegistries.ITEM.get(new ResourceLocation(item));
+        Item wanted = BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of(item));
         int count = 0;
         for (int i = 0; i < player.getInventory().getContainerSize(); i++) {
             ItemStack stack = player.getInventory().getItem(i);
@@ -401,7 +411,7 @@ public final class SelfTest {
     }
 
     private static ItemStack stack(String id) {
-        return new ItemStack(BuiltInRegistries.ITEM.get(new ResourceLocation(id.contains(":") ? id : ModInfo.ID + ":" + id)));
+        return new ItemStack(BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of(id.contains(":") ? id : ModInfo.ID + ":" + id)));
     }
 
     private static void fed(Entity entity) {
@@ -489,7 +499,7 @@ public final class SelfTest {
         orchardHoney(bee);
         for (var milky : level.registryAccess().lookupOrThrow(net.minecraft.core.registries.Registries.ITEM)
                 .get(net.minecraft.tags.TagKey.create(net.minecraft.core.registries.Registries.ITEM,
-                        new ResourceLocation("c:drinks/milk"))).stream().flatMap(named -> named.stream()).toList()) {
+                        com.itmecasey.heirloompastures.version.Ids.of("c:drinks/milk"))).stream().flatMap(named -> named.stream()).toList()) {
             ItemStack drink = new ItemStack(milky);
             check(BuiltInRegistries.ITEM.getKey(drink.getItem()) + " in the milk drinks tag can be drunk",
                     drink.getUseAnimation() == net.minecraft.world.item.UseAnim.DRINK);
@@ -546,7 +556,7 @@ public final class SelfTest {
         BlockPos beside = bee.blockPosition().offset(2, 0, 0);
         level.setBlock(beside, Blocks.AIR.defaultBlockState(), 2);
         for (String fruit : new String[] {"apple_red", "sweet_cherry"}) {
-            var block = BuiltInRegistries.BLOCK.getOptional(new ResourceLocation("heirloomorchards:hanging_" + fruit));
+            var block = BuiltInRegistries.BLOCK.getOptional(com.itmecasey.heirloompastures.version.Ids.of("heirloomorchards:hanging_" + fruit));
             if (block.isEmpty()) {
                 System.out.println("SELFTEST SKIP orchard honey by " + fruit + ": Orchards is not installed");
                 continue;
@@ -561,7 +571,7 @@ public final class SelfTest {
     }
 
     private static BlockState block(String id) {
-        return BuiltInRegistries.BLOCK.get(new ResourceLocation(ModInfo.ID, id)).defaultBlockState();
+        return BuiltInRegistries.BLOCK.get(com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, id)).defaultBlockState();
     }
 
     private static CareBlockEntity place(String id, BlockPos pos) {
@@ -910,7 +920,7 @@ public final class SelfTest {
     private static final List<Entity> VICTIMS = new ArrayList<>();
 
     private static int dropped(Entity at, String item) {
-        Item wanted = BuiltInRegistries.ITEM.get(new ResourceLocation(item));
+        Item wanted = BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of(item));
         return level.getEntitiesOfClass(ItemEntity.class, new AABB(at.blockPosition()).inflate(3), e -> e.getItem().is(wanted))
                 .stream().mapToInt(e -> e.getItem().getCount()).sum();
     }

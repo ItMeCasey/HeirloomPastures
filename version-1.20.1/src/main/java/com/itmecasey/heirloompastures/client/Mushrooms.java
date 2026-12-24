@@ -28,7 +28,7 @@ public final class Mushrooms {
         pose.translate(0.5F, 1.5F, 0.5F);
         pose.mulPose(Axis.ZP.rotationDegrees(180.0F));
         model.render(pose, buffers.getBuffer(RenderType.entityCutout(
-                new ResourceLocation(ModInfo.ID, "textures/entity/mushroom_" + name + ".png"))),
+                com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "textures/entity/mushroom_" + name + ".png"))),
                 name.equals("glowcap") ? FULL_BRIGHT : light, overlay);
         pose.popPose();
     }

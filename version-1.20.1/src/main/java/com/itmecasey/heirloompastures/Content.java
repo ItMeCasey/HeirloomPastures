@@ -71,7 +71,7 @@ public final class Content {
         }
         if (id.endsWith("_milk_bottle") || id.endsWith("_honey")) {
             return new PastureFood(id.endsWith("_honey") ? "honey" : "milk", true, properties.stacksTo(16)
-                    .food(PastureFood.placeholder(true)).craftRemainder(Items.GLASS_BOTTLE));
+                    .food(PastureFood.placeholder(true, false)).craftRemainder(Items.GLASS_BOTTLE));
         }
         String food = switch (id) {
             case "raw_carp", "raw_catfish", "raw_perch", "raw_tilapia", "raw_trout", "raw_crayfish" -> "rawFish";
@@ -80,7 +80,7 @@ public final class Content {
             default -> null;
         };
         if (food != null) {
-            return new PastureFood(food, false, properties.food(PastureFood.placeholder(false)));
+            return new PastureFood(food, false, properties.food(PastureFood.placeholder(false, food.equals("rawMeat"))));
         }
         return new Item(properties);
     }

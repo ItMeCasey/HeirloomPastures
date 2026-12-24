@@ -42,7 +42,7 @@ public final class CrateRenderer {
         if (animal != null && animal.level() == level) {
             return animal;
         }
-        var type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(crate.getString("type")));
+        var type = BuiltInRegistries.ENTITY_TYPE.get(com.itmecasey.heirloompastures.version.Ids.of(crate.getString("type")));
         animal = type.create(level);
         if (animal != null) {
             // it has no id from the server; renderers ask for one

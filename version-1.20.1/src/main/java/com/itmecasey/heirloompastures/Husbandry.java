@@ -113,7 +113,7 @@ public final class Husbandry {
     }
 
     public static boolean isFeed(ItemStack stack) {
-        return stack.is(TagKey.create(Registries.ITEM, new ResourceLocation(ModInfo.ID, "feed")));
+        return stack.is(TagKey.create(Registries.ITEM, com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "feed")));
     }
 
     static boolean eats(Entity entity, ItemStack stack) {
@@ -240,14 +240,14 @@ public final class Husbandry {
     }
 
     private static Item item(String id) {
-        return BuiltInRegistries.ITEM.get(new ResourceLocation(id));
+        return BuiltInRegistries.ITEM.get(com.itmecasey.heirloompastures.version.Ids.of(id));
     }
 
     /** Honey takes after the flowers around the bee. */
     private static String honey(Entity bee) {
         BlockPos pos = bee.blockPosition();
         for (String kind : new String[] {"orchard", "lavender", "clover", "buckwheat"}) {
-            TagKey<Block> tag = TagKey.create(Registries.BLOCK, new ResourceLocation(ModInfo.ID, "honey/" + kind));
+            TagKey<Block> tag = TagKey.create(Registries.BLOCK, com.itmecasey.heirloompastures.version.Ids.of(ModInfo.ID, "honey/" + kind));
             for (BlockPos at : BlockPos.betweenClosed(pos.offset(-5, -3, -5), pos.offset(5, 3, 5))) {
                 if (bee.level().getBlockState(at).is(tag)) {
                     return ModInfo.ID + ":" + kind + "_honey";
@@ -608,7 +608,7 @@ public final class Husbandry {
 
     static boolean release(ServerLevel level, ItemStack crate, BlockPos pos) {
         CompoundTag tag = Pastures.CRATE.get(crate);
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(new ResourceLocation(tag.contains("type") ? tag.getString("type") : "minecraft:pig"));
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.get(com.itmecasey.heirloompastures.version.Ids.of(tag.contains("type") ? tag.getString("type") : "minecraft:pig"));
         Entity entity = type.create(level);
         if (entity == null) {
             return false;

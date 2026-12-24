@@ -23,8 +23,8 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
     /** A full nesting box of the default size shows every egg; a bigger one stops here. */
     private static final int NEST_SHOWN = 16;
     private static final int INCUBATOR_SHOWN = 9;
-    private static final ResourceLocation HAY = new ResourceLocation("textures/block/hay_block_top.png");
-    private static final ResourceLocation WATER = new ResourceLocation("textures/block/water_still.png");
+    private static final ResourceLocation HAY = com.itmecasey.heirloompastures.version.Ids.of("textures/block/hay_block_top.png");
+    private static final ResourceLocation WATER = com.itmecasey.heirloompastures.version.Ids.of("textures/block/water_still.png");
     /** water_still is a strip of this many square frames. */
     private static final int WATER_FRAMES = 32;
     private static final float PIXEL = 1.0F / 16.0F;
@@ -55,7 +55,7 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
         } else {
             List<TextureAtlasSprite> eggs = new ArrayList<>();
             for (ItemStack egg : care.shownEggs(kind == CareBlock.Kind.NESTING_BOX ? NEST_SHOWN : INCUBATOR_SHOWN)) {
-                eggs.add(Minecraft.getInstance().getItemRenderer().getModel(egg, care.getLevel(), null, 0).getParticleIcon());
+                eggs.add(sprite(Minecraft.getInstance().getItemRenderer().getModel(egg, care.getLevel(), null, 0)));
             }
             if (kind == CareBlock.Kind.NESTING_BOX) {
                 // four rows of four on the straw, the middle filling first
@@ -137,5 +137,10 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
             int light, float nx, float ny, float nz) {
         buffer.vertex(at.pose(), x, y, z).color(color).uv(u, v).overlayCoords(OverlayTexture.NO_OVERLAY).uv2(light)
                 .normal(at.normal(), nx, ny, nz).endVertex();
+    }
+
+    @SuppressWarnings("deprecation") // only Forge and NeoForge mark it; their replacement takes their own model data
+    private static TextureAtlasSprite sprite(net.minecraft.client.resources.model.BakedModel model) {
+        return model.getParticleIcon();
     }
 }
