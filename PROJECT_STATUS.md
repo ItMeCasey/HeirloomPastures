@@ -49,3 +49,4 @@ Spend: none
 - [~] First release on CurseForge: uploaded, waiting for approval (w:1)
 - [x] Jade lines and a KubeJS bridge, checked with and without Jade; KubeJS has no 26.3 build (w:2)
 - [ ] Release 2026.12.2 with Jade and KubeJS, with its description and wiki updates (w:1)
+- [x] Released as 2026.12.3 on GitHub, Maven and CurseForge (w:1)
