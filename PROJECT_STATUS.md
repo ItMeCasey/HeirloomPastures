@@ -1,6 +1,6 @@
 # Project Status
 <!-- status-format: 1 -->
-Updated: 2026-12-24
+Updated: 2026-12-25
 Summary: Every loader and version from 1.20.1 to 26.x is built and passes the self test; the new builds are not pushed, not seen on a real client and not released.
 Spend: none
 
