@@ -24,7 +24,7 @@ public final class Ledger {
         public static final Type<Page> TYPE = new Type<>(Identifier.fromNamespaceAndPath(ModInfo.ID, "ledger"));
         public static final StreamCodec<RegistryFriendlyByteBuf, Page> STREAM_CODEC = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC, Page::title,
-                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list()), Page::lines, Page::new);
+                ComponentSerialization.STREAM_CODEC.apply(ByteBufCodecs.list(256)), Page::lines, Page::new);
 
         @Override
         public Type<Page> type() {

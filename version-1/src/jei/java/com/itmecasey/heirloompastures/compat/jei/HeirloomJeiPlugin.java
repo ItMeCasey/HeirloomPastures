@@ -1,6 +1,7 @@
 package com.itmecasey.heirloompastures.compat.jei;
 
 import com.itmecasey.barelycore.api.compat.BarelyCoreMods;
+import com.itmecasey.heirloompastures.ModInfo;
 import com.itmecasey.heirloompastures.compat.Cards;
 import java.util.HashMap;
 import java.util.List;
@@ -38,7 +39,7 @@ public class HeirloomJeiPlugin implements IModPlugin {
 
     @Override
     public ResourceLocation getPluginUid() {
-        return ResourceLocation.fromNamespaceAndPath("heirloompastures", "jei");
+        return ResourceLocation.fromNamespaceAndPath(ModInfo.ID, "jei");
     }
 
     @Override

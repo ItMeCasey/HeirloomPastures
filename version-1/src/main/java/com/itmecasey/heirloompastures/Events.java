@@ -83,10 +83,15 @@ public final class Events {
             int grow = -(int) Settings.ticks(Settings.growDays.get());
             birth.child.setAge(grow);
             AnimalData first = Husbandry.data(birth.first);
+            AnimalData second = Husbandry.data(birth.second);
             for (Mob parent : new Mob[] {birth.first, birth.second}) {
-                if (parent instanceof AgeableMob ageable) {
-                    ageable.setAge((int) Husbandry.restTicks(Husbandry.data(parent)));
+                AnimalData parentData = parent == birth.first ? first : second;
+                if (parent instanceof AgeableMob ageable && parentData != null) {
+                    ageable.setAge((int) Husbandry.restTicks(parentData));
                 }
+            }
+            if (first == null || second == null) {
+                continue;
             }
             double twins = Settings.twinChancePerStar.get() * (first.traits().fertility() - 1);
             if (level.getRandom().nextDouble() < twins && birth.first instanceof AgeableMob mother && birth.second instanceof AgeableMob father) {
@@ -94,7 +99,7 @@ public final class Events {
                 if (twin != null) {
                     twin.moveTo(mother.getX(), mother.getY(), mother.getZ(), 0.0F, 0.0F);
                     twin.setAge(grow);
-                    Husbandry.set(twin, Husbandry.offspring(first, Husbandry.data(birth.second), level.getRandom()));
+                    Husbandry.set(twin, Husbandry.offspring(first, second, level.getRandom()));
                     Husbandry.plainCoat(twin);
                     if (level.addFreshEntity(twin)) {
                         Husbandry.born(twin);

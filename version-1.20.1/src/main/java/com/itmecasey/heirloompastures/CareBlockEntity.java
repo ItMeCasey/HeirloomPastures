@@ -365,6 +365,9 @@ public final class CareBlockEntity extends SyncedBlockEntity {
         since.clear();
         eggs.addAll(input.read("eggs", ItemStack.CODEC.listOf()).orElse(List.of()));
         since.addAll(input.read("since", Codec.LONG.listOf()).orElse(List.of()));
+        while (since.size() < eggs.size()) {
+            since.add(0L);
+        }
         this.input = input.read("input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         tank.load(input.tag(), "tank");
         if (filled >= 0) {

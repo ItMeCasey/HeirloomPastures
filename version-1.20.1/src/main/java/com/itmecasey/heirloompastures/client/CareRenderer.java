@@ -116,21 +116,26 @@ public final class CareRenderer implements BlockEntityRenderer<CareBlockEntity> 
         float x1 = x + half;
         float z0 = z - half;
         float z1 = z + half;
-        face(buffer, at, new float[][] {{x0, y1, z0}, {x0, y1, z1}, {x1, y1, z1}, {x1, y1, z0}}, sprite, light, 0, 1, 0);
-        face(buffer, at, new float[][] {{x1, y1, z0}, {x1, y0, z0}, {x0, y0, z0}, {x0, y1, z0}}, sprite, light, 0, 0, -1);
-        face(buffer, at, new float[][] {{x0, y1, z1}, {x0, y0, z1}, {x1, y0, z1}, {x1, y1, z1}}, sprite, light, 0, 0, 1);
-        face(buffer, at, new float[][] {{x0, y1, z0}, {x0, y0, z0}, {x0, y0, z1}, {x0, y1, z1}}, sprite, light, -1, 0, 0);
-        face(buffer, at, new float[][] {{x1, y1, z1}, {x1, y0, z1}, {x1, y0, z0}, {x1, y1, z0}}, sprite, light, 1, 0, 0);
+        float u0 = sprite.getU(16 * 0.38F);
+        float u1 = sprite.getU(16 * 0.62F);
+        float v0 = sprite.getV(16 * 0.38F);
+        float v1 = sprite.getV(16 * 0.68F);
+        face(buffer, at, x0, y1, z0, x0, y1, z1, x1, y1, z1, x1, y1, z0, u0, u1, v0, v1, light, 0, 1, 0);
+        face(buffer, at, x1, y1, z0, x1, y0, z0, x0, y0, z0, x0, y1, z0, u0, u1, v0, v1, light, 0, 0, -1);
+        face(buffer, at, x0, y1, z1, x0, y0, z1, x1, y0, z1, x1, y1, z1, u0, u1, v0, v1, light, 0, 0, 1);
+        face(buffer, at, x0, y1, z0, x0, y0, z0, x0, y0, z1, x0, y1, z1, u0, u1, v0, v1, light, -1, 0, 0);
+        face(buffer, at, x1, y1, z1, x1, y0, z1, x1, y0, z0, x1, y1, z0, u0, u1, v0, v1, light, 1, 0, 0);
     }
 
-    private static void face(VertexConsumer buffer, PoseStack.Pose at, float[][] corners, TextureAtlasSprite sprite, int light,
-            float nx, float ny, float nz) {
+    private static void face(VertexConsumer buffer, PoseStack.Pose at,
+            float x0, float y0, float z0, float x1, float y1, float z1,
+            float x2, float y2, float z2, float x3, float y3, float z3,
+            float u0, float u1, float v0, float v1, int light, float nx, float ny, float nz) {
         // the middle of the picture is all shell
-        float[][] uv = {{0.38F, 0.38F}, {0.38F, 0.68F}, {0.62F, 0.68F}, {0.62F, 0.38F}};
-        for (int i = 0; i < 4; i++) {
-            vertex(buffer, at, corners[i][0], corners[i][1], corners[i][2], sprite.getU(16 * (uv[i][0])), sprite.getV(16 * (uv[i][1])), 0xFFFFFFFF,
-                    light, nx, ny, nz);
-        }
+        vertex(buffer, at, x0, y0, z0, u0, v0, 0xFFFFFFFF, light, nx, ny, nz);
+        vertex(buffer, at, x1, y1, z1, u0, v1, 0xFFFFFFFF, light, nx, ny, nz);
+        vertex(buffer, at, x2, y2, z2, u1, v1, 0xFFFFFFFF, light, nx, ny, nz);
+        vertex(buffer, at, x3, y3, z3, u1, v0, 0xFFFFFFFF, light, nx, ny, nz);
     }
 
     private static void vertex(VertexConsumer buffer, PoseStack.Pose at, float x, float y, float z, float u, float v, int color,

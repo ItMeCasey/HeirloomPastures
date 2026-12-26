@@ -21,7 +21,15 @@ public final class Ledger {
         public static final PayloadCodec<Page> STREAM_CODEC = PayloadCodec.of((buf, page) -> {
             buf.writeComponent(page.title());
             buf.writeCollection(page.lines(), (b, line) -> b.writeComponent(line));
-        }, buf -> new Page(buf.readComponent(), buf.readCollection(ArrayList::new, b -> b.readComponent())));
+        }, buf -> {
+            Component title = buf.readComponent();
+            int size = Math.min(buf.readVarInt(), 256);
+            List<Component> lines = new ArrayList<>(Math.max(0, size));
+            for (int i = 0; i < size; i++) {
+                lines.add(buf.readComponent());
+            }
+            return new Page(title, lines);
+        });
 
         @Override
         public PayloadType<Page> type() {

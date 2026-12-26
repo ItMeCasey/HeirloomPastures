@@ -1,5 +1,6 @@
 package com.itmecasey.heirloompastures.compat.jade;
 
+import com.itmecasey.heirloompastures.ModInfo;
 import com.itmecasey.heirloompastures.compat.LookAt;
 import java.util.List;
 import net.minecraft.nbt.CompoundTag;
@@ -24,9 +25,9 @@ import snownee.jade.api.config.IPluginConfig;
 /** Jade finds this by its annotation, so nothing here loads without it. The server sends the finished lines. */
 @WailaPlugin
 public class HeirloomJadePlugin implements IWailaPlugin {
-    private static final ResourceLocation BLOCK_UID = ResourceLocation.fromNamespaceAndPath("heirloompastures", "block");
-    private static final ResourceLocation ANIMAL_UID = ResourceLocation.fromNamespaceAndPath("heirloompastures", "animal");
-    private static final String KEY = "heirloompastures";
+    private static final ResourceLocation BLOCK_UID = ResourceLocation.fromNamespaceAndPath(ModInfo.ID, "block");
+    private static final ResourceLocation ANIMAL_UID = ResourceLocation.fromNamespaceAndPath(ModInfo.ID, "animal");
+    private static final String KEY = ModInfo.ID;
 
     private static List<Component> block(BlockAccessor accessor) {
         return accessor.getBlockEntity() instanceof com.itmecasey.heirloompastures.CareBlockEntity care

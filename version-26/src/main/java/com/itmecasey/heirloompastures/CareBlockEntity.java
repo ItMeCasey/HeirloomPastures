@@ -147,7 +147,7 @@ public final class CareBlockEntity extends SyncedBlockEntity {
             since.add(0L);
         }
         eggs.set(slot, egg);
-        since.set(slot, level.getGameTime());
+        since.set(slot, level == null ? 0L : level.getGameTime());
     }
 
     /** After a hopper or pipe moved something in or out. */
@@ -316,7 +316,7 @@ public final class CareBlockEntity extends SyncedBlockEntity {
     }
 
     private void drop(Entity at, String item) {
-        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath("heirloompastures", item)));
+        ItemStack stack = new ItemStack(BuiltInRegistries.ITEM.getValue(net.minecraft.resources.Identifier.fromNamespaceAndPath(ModInfo.ID, item)));
         level.addFreshEntity(new ItemEntity(level, at.getX(), at.getY() + 0.2, at.getZ(), stack));
     }
 
@@ -361,6 +361,9 @@ public final class CareBlockEntity extends SyncedBlockEntity {
         since.clear();
         eggs.addAll(input.read("eggs", ItemStack.CODEC.listOf()).orElse(List.of()));
         since.addAll(input.read("since", Codec.LONG.listOf()).orElse(List.of()));
+        while (since.size() < eggs.size()) {
+            since.add(0L);
+        }
         this.input = input.read("input", ItemStack.CODEC).orElse(ItemStack.EMPTY);
         tank.load(input, "tank");
         if (filled >= 0) {

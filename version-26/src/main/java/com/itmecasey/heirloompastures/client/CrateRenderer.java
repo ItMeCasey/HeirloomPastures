@@ -2,7 +2,6 @@ package com.itmecasey.heirloompastures.client;
 
 import com.itmecasey.heirloompastures.Pastures;
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.mojang.serialization.MapCodec;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -34,6 +33,7 @@ public final class CrateRenderer implements SpecialModelRenderer<CompoundTag> {
     private static final float TALL = 10.0F / 16.0F;
     private static final float ACROSS = 12.0F / 16.0F;
     private static final int KEPT = 64;
+    private static final CameraRenderState CAMERA = new CameraRenderState();
     private static int nextId = -1_000_000;
 
     /** One animal for each crate seen lately; it is never added to the world. */
@@ -74,7 +74,11 @@ public final class CrateRenderer implements SpecialModelRenderer<CompoundTag> {
         if (animal != null && animal.level() == level) {
             return animal;
         }
-        var type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(crate.getStringOr("type", "minecraft:pig")));
+        Identifier typeId = Identifier.tryParse(crate.getStringOr("type", "minecraft:pig"));
+        if (typeId == null) {
+            return null;
+        }
+        var type = BuiltInRegistries.ENTITY_TYPE.getValue(typeId);
         animal = type.create(level, EntitySpawnReason.LOAD);
         if (animal != null) {
             // it has no id from the server; renderers ask for one
@@ -121,7 +125,7 @@ public final class CrateRenderer implements SpecialModelRenderer<CompoundTag> {
         pose.pushPose();
         pose.translate(0.5F, 2.0F / 16.0F, 0.5F);
         pose.scale(scale, scale, scale);
-        dispatcher.submit(state, new CameraRenderState(), 0.0, 0.0, 0.0, pose, collector);
+        dispatcher.submit(state, CAMERA, 0.0, 0.0, 0.0, pose, collector);
         pose.popPose();
     }
 }

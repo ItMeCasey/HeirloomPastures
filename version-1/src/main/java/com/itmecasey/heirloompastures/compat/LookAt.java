@@ -35,7 +35,7 @@ public final class LookAt {
     public record Row(Component text, float fraction, int color) {
         public static final StreamCodec<RegistryFriendlyByteBuf, List<Row>> LIST_CODEC = StreamCodec.composite(
                 ComponentSerialization.STREAM_CODEC, Row::text, ByteBufCodecs.FLOAT, Row::fraction, ByteBufCodecs.INT, Row::color,
-                Row::new).apply(ByteBufCodecs.list());
+                Row::new).apply(ByteBufCodecs.list(128));
 
         public boolean bar() {
             return fraction >= 0;

@@ -134,5 +134,6 @@ final class CareStorage implements WorldlyContainer {
         for (int i = 0; i < getContainerSize(); i++) {
             setItem(i, ItemStack.EMPTY);
         }
+        setChanged();
     }
 }

@@ -628,7 +628,14 @@ public final class Husbandry {
 
     static boolean release(ServerLevel level, ItemStack crate, BlockPos pos) {
         CompoundTag tag = crate.get(Pastures.CRATE.get());
-        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(Identifier.parse(tag.getStringOr("type", "minecraft:pig")));
+        if (tag == null) {
+            return false;
+        }
+        Identifier typeId = Identifier.tryParse(tag.getStringOr("type", "minecraft:pig"));
+        if (typeId == null) {
+            return false;
+        }
+        EntityType<?> type = BuiltInRegistries.ENTITY_TYPE.getValue(typeId);
         Entity entity = type.create(level, EntitySpawnReason.BUCKET);
         if (entity == null) {
             return false;
